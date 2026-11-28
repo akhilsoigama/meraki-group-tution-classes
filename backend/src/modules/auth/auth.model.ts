@@ -1,0 +1,22 @@
+/**
+ * Auth Domain Model
+ * Encapsulates authentication credentials, JWT payloads, and role identities.
+ */
+
+export type Role = "ADMIN" | "TEACHER" | "STUDENT";
+
+export interface AuthUserModel {
+  id: number;
+  name: string;
+  phone: string;
+  role: Role;
+  className?: "9th" | "10th" | "11th" | "12th";
+  batch?: string;
+  rollNo?: string;
+}
+
+export interface AuthSessionModel {
+  token: string;
+  user: AuthUserModel;
+  expiresIn: string;
+}

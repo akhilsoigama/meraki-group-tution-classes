@@ -1,0 +1,9 @@
+packages:
+  - "backend"
+  - "frontend"
+  - "packages/*"
+allowBuilds:
+  '@heroui/shared-utils': true
+  bcrypt: true
+  es5-ext: true
+  esbuild: true

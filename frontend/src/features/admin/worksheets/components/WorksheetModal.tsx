@@ -1,0 +1,242 @@
+import React, { useState, useEffect } from "react";
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Button,
+} from "@heroui/react";
+import {
+  FileText,
+  Upload,
+  Pencil,
+  BookOpen,
+  GraduationCap,
+  CheckCircle2,
+} from "lucide-react";
+import { toast } from "sonner";
+import {
+  useCreateWorksheetMutation,
+  useUpdateWorksheetMutation,
+} from "../worksheets.queries";
+import { worksheetFormSchema } from "../worksheets.schema";
+import {
+  CommonInput,
+  CommonSelect,
+  CommonFileDropzone,
+} from "../../../../components/common";
+import { WorksheetItem } from "@meraki/shared";
+
+interface WorksheetModalProps {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+  worksheet?: WorksheetItem | null;
+  onSuccess?: () => void;
+}
+
+export const WorksheetModal: React.FC<WorksheetModalProps> = ({
+  isOpen,
+  onOpenChange,
+  worksheet,
+  onSuccess,
+}) => {
+  const isEdit = Boolean(worksheet?.id);
+  const createMutation = useCreateWorksheetMutation();
+  const updateMutation = useUpdateWorksheetMutation();
+
+  const [className, setClassName] = useState("10th");
+  const [chapter, setChapter] = useState("");
+  const [title, setTitle] = useState("");
+  const [fileUrl, setFileUrl] = useState<string>("");
+  const [fileSize, setFileSize] = useState<string>("");
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [errors, setErrors] = useState<Record<string, string>>({});
+
+  useEffect(() => {
+    if (worksheet) {
+      setClassName(worksheet.className || "10th");
+      setChapter(worksheet.chapter || "");
+      setTitle(worksheet.title || "");
+      setFileUrl(worksheet.fileUrl || "");
+      setFileSize(worksheet.fileSize || "");
+    } else {
+      setClassName("10th");
+      setChapter("");
+      setTitle("");
+      setFileUrl("");
+      setFileSize("");
+    }
+    setSelectedFile(null);
+    setErrors({});
+  }, [worksheet, isOpen]);
+
+  const onClose = () => onOpenChange(false);
+
+  const handleDropzoneChange = (file: File | null) => {
+    setSelectedFile(file);
+    if (!file) {
+      if (!isEdit) {
+        setFileUrl("");
+        setFileSize("");
+      }
+      return;
+    }
+    const sizeInMb = (file.size / (1024 * 1024)).toFixed(1) + " MB";
+    setFileSize(sizeInMb);
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      setFileUrl(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleSubmit = async () => {
+    setErrors({});
+    const parseResult = worksheetFormSchema.safeParse({
+      className,
+      chapter,
+      title,
+    });
+
+    if (!parseResult.success) {
+      const errs: Record<string, string> = {};
+      parseResult.error.errors.forEach((e) => {
+        if (e.path[0]) errs[String(e.path[0])] = e.message;
+      });
+      setErrors(errs);
+      toast.error(parseResult.error.errors[0]?.message || "Please fix validation errors");
+      return;
+    }
+
+    const payload = {
+      className: parseResult.data.className,
+      chapter: parseResult.data.chapter,
+      title: parseResult.data.title,
+      fileUrl: fileUrl || (isEdit ? worksheet?.fileUrl : undefined),
+      fileSize: fileSize || (isEdit ? worksheet?.fileSize : undefined),
+    };
+
+    try {
+      if (isEdit && worksheet?.id) {
+        await updateMutation.mutateAsync({ id: Number(worksheet.id), data: payload });
+        toast.success("Worksheet updated successfully!");
+      } else {
+        await createMutation.mutateAsync(payload);
+        toast.success("Worksheet PDF uploaded successfully!");
+      }
+      onClose();
+      onSuccess?.();
+    } catch (err: any) {
+      toast.error(err.message || `Failed to ${isEdit ? "update" : "upload"} worksheet`);
+    }
+  };
+
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+      placement="center"
+      size="lg"
+      scrollBehavior="inside"
+      classNames={{
+        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-meraki-surface dark:bg-zinc-900 mx-3 my-auto max-h-[92vh]",
+        header: "border-b border-meraki-border dark:border-zinc-800 pb-3",
+        footer: "border-t border-meraki-border dark:border-zinc-800 pt-3",
+      }}
+    >
+      <ModalContent>
+        <ModalHeader className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <div className="w-8 h-8 rounded-lg bg-meraki-teal/10 dark:bg-teal-950/50 text-meraki-teal dark:text-teal-400 flex items-center justify-center">
+              {isEdit ? <Pencil className="w-4 h-4" /> : <Upload className="w-4 h-4" />}
+            </div>
+            <h2 className="text-base font-extrabold text-meraki-deep-teal dark:text-white font-heading">
+              {isEdit ? "Edit Worksheet" : "Upload Worksheet PDF"}
+            </h2>
+          </div>
+          <p className="text-xs text-meraki-muted dark:text-zinc-400 font-normal">
+            {isEdit
+              ? "Update target class, chapter, title or replace PDF document."
+              : "Add chapter practice questions and numerical sheet to student portal."}
+          </p>
+        </ModalHeader>
+
+        <ModalBody className="gap-4 py-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <CommonSelect
+              label="Target Class"
+              required
+              placeholder="Select Class"
+              value={className}
+              onValueChange={setClassName}
+              startContent={<GraduationCap size={15} className="text-meraki-teal shrink-0" />}
+              options={[
+                { value: "9th", label: "Class 9th" },
+                { value: "10th", label: "Class 10th" },
+                { value: "11th", label: "Class 11th" },
+                { value: "12th", label: "Class 12th" },
+              ]}
+            />
+
+            <CommonInput
+              label="Chapter Name"
+              required
+              placeholder="e.g. Ch 1: Real Numbers"
+              value={chapter}
+              onValueChange={(val) => {
+                setChapter(val);
+                if (errors.chapter) setErrors({ ...errors, chapter: undefined as any });
+              }}
+              error={errors.chapter}
+              startContent={<BookOpen size={15} className={errors.chapter ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+            />
+          </div>
+
+          <CommonInput
+            label="Worksheet Title"
+            required
+            placeholder="e.g. Exercise 1.1 to 1.4 Practice & Numericals"
+            value={title}
+            onValueChange={(val) => {
+              setTitle(val);
+              if (errors.title) setErrors({ ...errors, title: undefined as any });
+            }}
+            error={errors.title}
+            startContent={<FileText size={15} className={errors.title ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+          />
+
+          <CommonFileDropzone
+            label="Worksheet PDF Document (Practice Questions)"
+            required
+            value={selectedFile}
+            currentFileUrl={fileUrl || worksheet?.fileUrl}
+            onFileChange={handleDropzoneChange}
+            helperText="Max 15MB • PDF"
+            accept={{ "application/pdf": [".pdf"] }}
+          />
+        </ModalBody>
+
+        <ModalFooter className="flex items-center justify-between sm:justify-end gap-2">
+          <Button variant="light" size="sm" onPress={onClose} className="rounded-xl font-semibold text-meraki-muted">
+            Cancel
+          </Button>
+          <Button
+            className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs shadow-xs h-9 px-5 font-heading"
+            size="sm"
+            isLoading={isSubmitting}
+            onPress={handleSubmit}
+            startContent={!isSubmitting && <CheckCircle2 size={15} />}
+          >
+            {isEdit ? "Update Worksheet" : "Upload Worksheet"}
+          </Button>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
+  );
+};
+
+export default WorksheetModal;

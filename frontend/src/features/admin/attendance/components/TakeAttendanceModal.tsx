@@ -1,0 +1,470 @@
+import React, { useState, useEffect, useMemo } from "react";
+import {
+  Modal,
+  ModalContent,
+  ModalHeader,
+  ModalBody,
+  ModalFooter,
+  Button,
+  Avatar,
+} from "@heroui/react";
+import {
+  Calendar,
+  CheckCircle2,
+  XCircle,
+  AlertCircle,
+  CheckCheck,
+  RefreshCw,
+} from "lucide-react";
+import { toast } from "sonner";
+import {
+  useAttendanceQuery,
+  useRecordBulkAttendanceMutation,
+} from "../attendance.queries";
+import {
+  AttendanceStatus,
+  CLASS_OPTIONS,
+  BATCH_OPTIONS,
+  StudentAttendanceItem,
+  formatDateDMY,
+} from "../attendance.types";
+import {
+  CommonDatePicker,
+  CommonSelect,
+  CommonInput,
+  CommonButton,
+  PrimaryActionButton,
+  CommonSearchBar,
+} from "../../../../components/common";
+
+interface TakeAttendanceModalProps {
+  isOpen: boolean;
+  onClose: () => void;
+  initialStandard?: string;
+  onSuccess?: () => void;
+}
+
+export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
+  isOpen,
+  onClose,
+  initialStandard = "10th",
+  onSuccess,
+}) => {
+  const todayStr = useMemo(() => new Date().toISOString().split("T")[0], []);
+  const [selectedDate, setSelectedDate] = useState<string>(todayStr);
+  const [selectedClass, setSelectedClass] = useState<string>(
+    initialStandard === "ALL" ? "10th" : initialStandard
+  );
+  const [selectedBatch, setSelectedBatch] = useState<string>("ALL");
+  const [selectedSlot, setSelectedSlot] = useState<string>("SLOT_1");
+  const [topicCovered, setTopicCovered] = useState<string>("");
+  const [searchFilter, setSearchFilter] = useState("");
+
+  useEffect(() => {
+    if (initialStandard && initialStandard !== "ALL") {
+      setSelectedClass(initialStandard);
+    }
+  }, [initialStandard]);
+
+  // Fetch student roster & existing records for this date/batch
+  const {
+    data: existingRecords = [],
+    isLoading,
+    refetch,
+  } = useAttendanceQuery(
+    selectedDate,
+    selectedBatch !== "ALL" ? selectedBatch : undefined
+  );
+
+  const bulkMutation = useRecordBulkAttendanceMutation();
+
+  const [attendanceMap, setAttendanceMap] = useState<
+    Record<number, { status: AttendanceStatus; remark: string }>
+  >({});
+
+  // Derive students list
+  const students: StudentAttendanceItem[] = useMemo(() => {
+    if (!Array.isArray(existingRecords)) return [];
+    return existingRecords
+      .filter((rec: any) => {
+        if (!selectedClass || selectedClass === "ALL") return true;
+        const b = rec.currentBatch || rec.batch || "";
+        return b.toLowerCase().includes(selectedClass.toLowerCase());
+      })
+      .map((rec: any) => ({
+        id: Number(rec.studentId),
+        name: rec.studentName || rec.name || "Student",
+        rollNo: rec.rollNo || "—",
+        batch: rec.currentBatch || rec.batch || "",
+        currentBatch: rec.currentBatch,
+        phone: rec.phone || "",
+        parentPhone: rec.parentPhone || "",
+      }));
+  }, [existingRecords, selectedClass]);
+
+  // Check if attendance session already exists on this date for this selection
+  const isAlreadyRegistered = useMemo(() => {
+    if (!Array.isArray(existingRecords) || existingRecords.length === 0) return false;
+    return existingRecords.some((r: any) => {
+      const b = r.currentBatch || r.batch || "";
+      const matchesClass = !selectedClass || selectedClass === "ALL" || b.toLowerCase().includes(selectedClass.toLowerCase());
+      return matchesClass && Boolean(r.status);
+    });
+  }, [existingRecords, selectedClass]);
+
+  // Initialize attendanceMap: Default to PRESENT if not yet marked
+  useEffect(() => {
+    if (!Array.isArray(existingRecords) || students.length === 0) return;
+    const map: Record<number, { status: AttendanceStatus; remark: string }> = {};
+
+    students.forEach((s) => {
+      const match = existingRecords.find(
+        (r: any) => Number(r.studentId) === s.id
+      );
+      if (match && match.status) {
+        map[s.id] = {
+          status: match.status as AttendanceStatus,
+          remark: match.remark || "",
+        };
+      } else {
+        // Fast optimistic default: Mark Present
+        map[s.id] = { status: "PRESENT", remark: "" };
+      }
+    });
+
+    setAttendanceMap(map);
+  }, [existingRecords, selectedClass]);
+
+  // Filtered students for quick search inside modal
+  const filteredStudents = useMemo(() => {
+    if (!searchFilter.trim()) return students;
+    const q = searchFilter.toLowerCase();
+    return students.filter(
+      (s) =>
+        s.name.toLowerCase().includes(q) || (s.rollNo || "").toLowerCase().includes(q)
+    );
+  }, [students, searchFilter]);
+
+  // Real-time KPI counts
+  const counts = useMemo(() => {
+    let present = 0;
+    let absent = 0;
+    let late = 0;
+    students.forEach((s) => {
+      const cur = attendanceMap[s.id]?.status || "PRESENT";
+      if (cur === "PRESENT") present++;
+      else if (cur === "ABSENT") absent++;
+      else if (cur === "LATE") late++;
+    });
+    return { present, absent, late, total: students.length };
+  }, [students, attendanceMap]);
+
+  const handleStatusChange = (studentId: number, status: AttendanceStatus) => {
+    setAttendanceMap((prev) => ({
+      ...prev,
+      [studentId]: {
+        status,
+        remark: prev[studentId]?.remark || "",
+      },
+    }));
+  };
+
+  const handleRemarkChange = (studentId: number, remark: string) => {
+    setAttendanceMap((prev) => ({
+      ...prev,
+      [studentId]: {
+        status: prev[studentId]?.status || "PRESENT",
+        remark,
+      },
+    }));
+  };
+
+  const handleMarkAll = (status: AttendanceStatus) => {
+    const nextMap: Record<number, { status: AttendanceStatus; remark: string }> = {};
+    students.forEach((s) => {
+      nextMap[s.id] = {
+        status,
+        remark: attendanceMap[s.id]?.remark || "",
+      };
+    });
+    setAttendanceMap(nextMap);
+    toast.success(`All ${students.length} students marked ${status}!`);
+  };
+
+  const handleSaveAttendance = async () => {
+    if (students.length === 0) {
+      toast.error("No students to mark attendance for!");
+      return;
+    }
+
+    const payload = {
+      date: selectedDate,
+      slot: selectedSlot === "SLOT_1" ? "Slot 1 (3:30 PM – 5:30 PM)" : "Slot 2 (5:30 PM – 7:30 PM)",
+      topicCovered: topicCovered.trim() || undefined,
+      records: students.map((s) => ({
+        studentId: s.id,
+        status: attendanceMap[s.id]?.status || "PRESENT",
+        remark: attendanceMap[s.id]?.remark || undefined,
+      })),
+    };
+
+    try {
+      await bulkMutation.mutateAsync(payload);
+      toast.success(
+        `Attendance recorded for ${students.length} students (${counts.present} Present, ${counts.absent} Absent)!`
+      );
+      if (onSuccess) onSuccess();
+      onClose();
+    } catch (err: any) {
+      toast.error(err.message || "Failed to save attendance");
+    }
+  };
+
+  return (
+    <Modal
+      isOpen={isOpen}
+      onOpenChange={(open) => !open && onClose()}
+      placement="center"
+      size="3xl"
+      scrollBehavior="inside"
+      classNames={{
+        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-2 sm:mx-3 my-auto max-h-[92vh]",
+        header: "border-b border-meraki-border dark:border-zinc-800 pb-3",
+        footer: "border-t border-meraki-border dark:border-zinc-800 pt-3",
+      }}
+    >
+      <ModalContent>
+        <ModalHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0">
+              <Calendar className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-sm sm:text-base font-extrabold text-meraki-deep-teal dark:text-white font-heading">
+                Take Daily Attendance
+              </h2>
+              <p className="text-xs text-meraki-muted font-normal font-mono">
+                {formatDateDMY(selectedDate)} • {students.length} Enrolled Students
+              </p>
+            </div>
+          </div>
+        </ModalHeader>
+
+        <ModalBody className="p-3.5 sm:p-5 gap-3.5">
+          {/* Controls Bar: Class, Batch, Slot, Date (Using Reusable Common Controls) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 p-3.5 rounded-2xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-700/80">
+            <CommonSelect
+              label="Standard / Class"
+              value={selectedClass}
+              onValueChange={(val) => setSelectedClass(val)}
+              options={CLASS_OPTIONS.filter((c) => c.value !== "ALL")}
+            />
+
+            <CommonSelect
+              label="Batch Cycle"
+              value={selectedBatch}
+              onValueChange={(val) => setSelectedBatch(val)}
+              options={BATCH_OPTIONS}
+            />
+
+            <CommonSelect
+              label="Class Daily Slot"
+              value={selectedSlot}
+              onValueChange={(val) => setSelectedSlot(val)}
+              options={[
+                { value: "SLOT_1", label: "Slot 1 (3:30 – 5:30 PM)" },
+                { value: "SLOT_2", label: "Slot 2 (5:30 – 7:30 PM)" },
+              ]}
+            />
+
+            <CommonDatePicker
+              label="Attendance Date"
+              value={selectedDate}
+              onChange={(val) => setSelectedDate(val)}
+              helperText="Date of class session"
+            />
+          </div>
+
+          {/* Today's Topic Covered / Class Diary */}
+          <div className="p-3 rounded-2xl bg-teal-50/50 dark:bg-zinc-800/30 border border-teal-200/50 dark:border-zinc-700/60">
+            <CommonInput
+              label="Today's Topic Covered (Class Diary)"
+              placeholder="e.g. Chapter 4: Quadratic Equations — Ex 4.2 & Word Problems completed"
+              value={topicCovered}
+              onChange={(e) => setTopicCovered(e.target.value)}
+              helperText="Recorded in session history & displayed on student attendance timeline"
+            />
+          </div>
+
+          {/* Duplicate Session Notice: Single Daily Session Enforcement */}
+          {isAlreadyRegistered && (
+            <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-heading">
+              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <span>
+                <strong>Attendance Already Registered:</strong> A record for {selectedClass} on {formatDateDMY(selectedDate)} exists. Submitting will update the existing session.
+              </span>
+            </div>
+          )}
+
+          {/* Quick Actions & Search Bar */}
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-1">
+            <div className="flex-1 max-w-sm">
+              <CommonSearchBar
+                size="sm"
+                placeholder="Search student or roll no..."
+                value={searchFilter}
+                onValueChange={setSearchFilter}
+              />
+            </div>
+
+            <div className="flex items-center gap-2 self-end sm:self-auto">
+              <Button
+                size="sm"
+                variant="flat"
+                startContent={<CheckCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+                onPress={() => handleMarkAll("PRESENT")}
+                className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 hover:bg-emerald-200/60 dark:bg-emerald-950/60 rounded-xl font-heading shadow-2xs cursor-pointer"
+              >
+                1-Click Mark All Present
+              </Button>
+              <Button
+                size="sm"
+                variant="light"
+                startContent={<XCircle className="w-4 h-4 text-rose-500" />}
+                onPress={() => handleMarkAll("ABSENT")}
+                className="text-xs font-bold text-rose-600 dark:text-rose-400 rounded-xl cursor-pointer"
+              >
+                All Absent
+              </Button>
+            </div>
+          </div>
+
+          {/* Student Roster List */}
+          {isLoading ? (
+            <div className="p-8 text-center text-xs text-meraki-muted space-y-2">
+              <RefreshCw className="w-6 h-6 animate-spin mx-auto text-meraki-teal" />
+              <p>Loading enrolled students...</p>
+            </div>
+          ) : filteredStudents.length === 0 ? (
+            <div className="p-8 text-center text-xs text-meraki-muted border border-dashed border-slate-200 dark:border-zinc-800 rounded-2xl">
+              No students found for {selectedClass} on {formatDateDMY(selectedDate)}.
+            </div>
+          ) : (
+            <div className="space-y-2 max-h-[380px] overflow-y-auto pr-1">
+              {filteredStudents.map((s, idx) => {
+                const currentStatus = attendanceMap[s.id]?.status || "PRESENT";
+                const currentRemark = attendanceMap[s.id]?.remark || "";
+
+                return (
+                  <div
+                    key={s.id}
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl border transition-all ${
+                      currentStatus === "PRESENT"
+                        ? "bg-white dark:bg-zinc-800/40 border-slate-200/80 dark:border-zinc-800"
+                        : currentStatus === "ABSENT"
+                        ? "bg-rose-50/40 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/60"
+                        : "bg-amber-50/40 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/60"
+                    }`}
+                  >
+                    {/* Student Info */}
+                    <div className="flex items-center gap-2.5 min-w-[200px]">
+                      <span className="w-5 text-right font-mono text-[10px] text-meraki-muted">
+                        {idx + 1}.
+                      </span>
+                      <Avatar
+                        name={s.name.charAt(0)}
+                        size="sm"
+                        className="w-7 h-7 text-[10px] bg-meraki-teal/15 text-meraki-teal font-bold shrink-0"
+                      />
+                      <div>
+                        <span className="text-xs font-bold text-meraki-deep-teal dark:text-white block font-heading">
+                          {s.name}
+                        </span>
+                        <div className="flex items-center gap-2 text-[10px] text-meraki-muted font-mono">
+                          <span>Roll: {s.rollNo}</span>
+                          <span>•</span>
+                          <span>{s.batch}</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Segmented HeroUI ButtonGroup & Remarks */}
+                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
+                      <div className="w-full sm:w-40">
+                        <CommonInput
+                          placeholder="Remark (optional)..."
+                          value={currentRemark}
+                          onValueChange={(val) => handleRemarkChange(s.id, val)}
+                        />
+                      </div>
+
+                      {/* Segmented Pill Group for P / A / L */}
+                      <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-zinc-800/90 rounded-xl gap-1 border border-slate-200/80 dark:border-zinc-700/80 shrink-0 self-end sm:self-auto shadow-2xs">
+                        <button
+                          type="button"
+                          onClick={() => handleStatusChange(s.id, "PRESENT")}
+                          title="Mark Present"
+                          className={`w-8 h-8 rounded-lg font-bold font-mono text-xs transition-all cursor-pointer flex items-center justify-center ${
+                            currentStatus === "PRESENT"
+                              ? "bg-emerald-600 text-white shadow-xs"
+                              : "text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40"
+                          }`}
+                        >
+                          P
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStatusChange(s.id, "ABSENT")}
+                          title="Mark Absent"
+                          className={`w-8 h-8 rounded-lg font-bold font-mono text-xs transition-all cursor-pointer flex items-center justify-center ${
+                            currentStatus === "ABSENT"
+                              ? "bg-rose-600 text-white shadow-xs"
+                              : "text-zinc-500 dark:text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                          }`}
+                        >
+                          A
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleStatusChange(s.id, "LATE")}
+                          title="Mark Late"
+                          className={`w-8 h-8 rounded-lg font-bold font-mono text-xs transition-all cursor-pointer flex items-center justify-center ${
+                            currentStatus === "LATE"
+                              ? "bg-amber-500 text-white shadow-xs"
+                              : "text-zinc-500 dark:text-zinc-400 hover:text-amber-500 hover:bg-amber-50 dark:hover:bg-amber-950/40"
+                          }`}
+                        >
+                          L
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </ModalBody>
+
+        <ModalFooter className="flex items-center justify-between sm:justify-end gap-2">
+          <CommonButton
+            variant="light"
+            size="sm"
+            onPress={onClose}
+          >
+            Cancel
+          </CommonButton>
+
+          <PrimaryActionButton
+            isLoading={bulkMutation.isPending}
+            onPress={handleSaveAttendance}
+            startIcon={<CheckCircle2 className="w-4 h-4" />}
+          >
+            {isAlreadyRegistered ? "Update Attendance" : "Save Attendance"}
+          </PrimaryActionButton>
+        </ModalFooter>
+      </ModalContent>
+    </Modal>
+  );
+};
+
+export default TakeAttendanceModal;
