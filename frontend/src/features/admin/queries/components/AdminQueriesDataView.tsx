@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, Skeleton } from "@heroui/react";
-import { HelpCircle } from "lucide-react";
+import { InfoCircleIcon } from "@heroui/shared-icons";
 import { AdminQueryItem } from "../queries.types";
 import { AdminQueryCard } from "./AdminQueryCard";
 
@@ -35,7 +35,7 @@ export const AdminQueriesDataView: React.FC<AdminQueriesDataViewProps> = ({
   if (queries.length === 0) {
     return (
       <div className="p-12 text-center border border-dashed border-meraki-border dark:border-zinc-800 rounded-2xl bg-meraki-surface dark:bg-zinc-900">
-        <HelpCircle className="w-8 h-8 text-meraki-muted mx-auto mb-2" />
+        <InfoCircleIcon fill="currentColor" className="w-8 h-8 text-meraki-muted mx-auto mb-2" />
         <p className="text-sm font-bold text-meraki-text dark:text-zinc-300 font-heading">
           No doubts found
         </p>

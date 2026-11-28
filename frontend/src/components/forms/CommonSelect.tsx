@@ -1,6 +1,6 @@
 import React from "react";
 import { Select, SelectItem } from "@heroui/react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDownIcon } from "@heroui/shared-icons";
 
 export interface CommonSelectOption {
   value: string;
@@ -88,7 +88,7 @@ export default function CommonSelect({
           if (onChange) onChange(e as any);
         }}
         startContent={startContent}
-        selectorIcon={<ChevronDown className="w-4 h-4 text-slate-600 dark:text-zinc-200 shrink-0 pointer-events-none transition-transform" />}
+        selectorIcon={<ChevronDownIcon className="w-4 h-4 text-slate-600 dark:text-zinc-200 shrink-0 pointer-events-none transition-transform" />}
         popoverProps={{
           classNames: {
             base: "bg-white dark:bg-zinc-900 shadow-xl rounded-2xl border border-slate-200 dark:border-zinc-800 p-0 overflow-hidden",

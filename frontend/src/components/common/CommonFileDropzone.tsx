@@ -1,6 +1,6 @@
 import React, { useCallback } from "react";
 import { useDropzone, DropzoneOptions } from "react-dropzone";
-import { Upload, FileText, CheckCircle2, X, AlertCircle } from "lucide-react";
+import { AddNoteBulkIcon, NewFile, SuccessIcon, CloseIcon, InfoCircleIcon } from "@heroui/shared-icons";
 import { Chip, Button } from "@heroui/react";
 import { toast } from "sonner";
 
@@ -91,7 +91,7 @@ export const CommonFileDropzone: React.FC<CommonFileDropzoneProps> = ({
         <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-teal-300 dark:border-teal-700/80 shadow-xs">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-meraki-teal flex items-center justify-center shrink-0 border border-teal-200/50 dark:border-teal-800/40">
-              <FileText className="w-5 h-5" />
+              <NewFile fill="currentColor" className="w-5 h-5" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-meraki-deep-teal dark:text-white truncate">
@@ -103,7 +103,7 @@ export const CommonFileDropzone: React.FC<CommonFileDropzoneProps> = ({
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <Chip size="sm" variant="flat" color="success" startContent={<CheckCircle2 size={12} />} className="text-[10px] font-bold">
+            <Chip size="sm" variant="flat" color="success" startContent={<SuccessIcon fill="currentColor" width={12} height={12} />} className="text-[10px] font-bold">
               Selected
             </Chip>
             <Button
@@ -114,7 +114,7 @@ export const CommonFileDropzone: React.FC<CommonFileDropzoneProps> = ({
               className="text-zinc-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 h-8 w-8 min-w-8 rounded-xl"
               title="Remove File"
             >
-              <X size={15} />
+              <CloseIcon width={15} height={15} />
             </Button>
           </div>
         </div>
@@ -123,7 +123,7 @@ export const CommonFileDropzone: React.FC<CommonFileDropzoneProps> = ({
         <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-teal-50/50 dark:bg-teal-950/30 border border-teal-200/60 dark:border-teal-900/40 shadow-xs">
           <div className="flex items-center gap-3 min-w-0 flex-1">
             <div className="w-10 h-10 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center shrink-0">
-              <FileText className="w-5 h-5" />
+              <NewFile fill="currentColor" className="w-5 h-5" />
             </div>
             <div className="min-w-0 flex-1">
               <p className="text-xs font-bold text-meraki-deep-teal dark:text-white truncate">
@@ -156,9 +156,9 @@ export const CommonFileDropzone: React.FC<CommonFileDropzoneProps> = ({
           <input {...getInputProps()} />
           <div className="w-10 h-10 rounded-2xl bg-teal-50 dark:bg-teal-950/50 text-meraki-teal border border-teal-200/50 dark:border-teal-900/40 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
             {isDragReject ? (
-              <AlertCircle className="w-5 h-5 text-rose-500" />
+              <InfoCircleIcon fill="currentColor" className="w-5 h-5 text-rose-500" />
             ) : (
-              <Upload className="w-5 h-5" />
+              <AddNoteBulkIcon className="w-5 h-5" />
             )}
           </div>
           <p className="text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 font-heading">

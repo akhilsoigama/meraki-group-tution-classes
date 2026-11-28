@@ -17,25 +17,21 @@ import {
   Tab,
 } from "@heroui/react";
 import {
-  FileText,
-  Upload,
-  Plus,
-  Eye,
-  Download,
-  Trash2,
-  Calendar,
-  Award,
-  CheckCircle2,
-  Image as ImageIcon,
-  X,
-  Printer,
-  FileCheck,
-  ZoomIn,
-  ZoomOut,
-  RotateCw,
-  Maximize2,
-  ChevronRight,
-} from "lucide-react";
+  NewFile,
+  AddNoteBulkIcon,
+  EyeIcon,
+  ForwardIcon,
+  DeleteIcon,
+  Camera,
+  CloseIcon,
+  CopyDocumentBulkIcon,
+  PlusFilledIcon,
+  Minus,
+  LoadingIcon,
+  AlignVerticallyBoldIcon,
+  ChevronRightIcon,
+  CheckIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { SEOHead } from "../../../components/common/SEOHead";
 import {
@@ -431,7 +427,7 @@ export default function StudentMarksheetPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0 shadow-2xs">
-            <FileText className="w-5 h-5" />
+            <NewFile className="w-5 h-5" />
           </div>
           <div>
             <h1 className="text-lg sm:text-xl font-extrabold text-meraki-deep-teal dark:text-white font-heading">
@@ -445,7 +441,7 @@ export default function StudentMarksheetPage() {
 
         <PrimaryActionButton
           onPress={handleOpenUpload}
-          startIcon={<Upload size={15} />}
+          startIcon={<AddNoteBulkIcon width={15} height={15} fill="currentColor" />}
           className="h-9 px-4 text-xs font-heading font-bold self-start sm:self-auto"
         >
           Upload Marksheet
@@ -523,7 +519,7 @@ export default function StudentMarksheetPage() {
       {/* 4. Empty State */}
       {!isLoadingMarksheets && !isLoadingStudents && groupedStudents.length === 0 && (
         <div className="p-12 text-center bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-2xs space-y-3">
-          <ImageIcon className="w-12 h-12 text-meraki-muted mx-auto opacity-30" />
+          <Camera className="w-12 h-12 text-meraki-muted mx-auto opacity-30" />
           <h3 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
             No Students or Marksheets Found
           </h3>
@@ -590,7 +586,7 @@ export default function StudentMarksheetPage() {
                 {/* Bottom: Action hint with smooth arrow */}
                 <div className="pt-2 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between text-xs text-meraki-muted dark:text-zinc-400 font-heading group-hover:text-meraki-teal transition-colors">
                   <span className="text-[11px] font-semibold">View Documents</span>
-                  <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1 text-zinc-400 group-hover:text-meraki-teal" />
+                  <ChevronRightIcon className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1 text-zinc-400 group-hover:text-meraki-teal" />
                 </div>
               </div>
             );
@@ -606,7 +602,8 @@ export default function StudentMarksheetPage() {
         size="3xl"
         scrollBehavior="inside"
         classNames={{
-          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-2 my-auto max-h-[90vh]",
+          wrapper: "p-4 sm:p-6",
+          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto max-h-[85vh]",
           header: "border-b border-meraki-border dark:border-zinc-800 p-4 sm:p-5 pr-14",
           body: "p-4 sm:p-5",
           footer: "border-t border-meraki-border dark:border-zinc-800 p-3 sm:p-4",
@@ -650,7 +647,7 @@ export default function StudentMarksheetPage() {
                   <Button
                     size="sm"
                     color="primary"
-                    startContent={<Upload size={14} />}
+                    startContent={<AddNoteBulkIcon width={14} height={14} fill="currentColor" />}
                     onPress={() => {
                       handleOpenUploadForStudent(student.id, activeStudentGroup.standard);
                     }}
@@ -663,7 +660,7 @@ export default function StudentMarksheetPage() {
                 <ModalBody className="space-y-4">
                   {docs.length === 0 ? (
                     <div className="py-12 px-4 text-center rounded-2xl border border-dashed border-slate-200 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-950/40 space-y-3">
-                      <FileText className="w-10 h-10 text-meraki-muted mx-auto opacity-40" />
+                      <NewFile className="w-10 h-10 text-meraki-muted mx-auto opacity-40" />
                       <h4 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
                         No Documents Attached Yet
                       </h4>
@@ -673,6 +670,7 @@ export default function StudentMarksheetPage() {
                       <Button
                         size="sm"
                         color="primary"
+                        startContent={<AddNoteBulkIcon width={14} height={14} />}
                         onPress={() => handleOpenUploadForStudent(student.id, activeStudentGroup.standard)}
                         className="bg-meraki-teal text-white font-bold text-xs rounded-xl h-8 px-4 font-heading"
                       >
@@ -697,7 +695,7 @@ export default function StudentMarksheetPage() {
                               <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-100 dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700/80 flex items-center justify-center group-hover:brightness-95 transition-all">
                                 {isPdf ? (
                                   <div className="flex flex-col items-center justify-center text-meraki-teal gap-1.5">
-                                    <FileCheck className="w-10 h-10" />
+                                    <AddNoteBulkIcon className="w-10 h-10" />
                                     <span className="text-[10px] font-mono font-bold uppercase">PDF Document</span>
                                   </div>
                                 ) : (
@@ -721,7 +719,7 @@ export default function StudentMarksheetPage() {
                                 </div>
 
                                 <div className="absolute inset-0 bg-meraki-deep-teal/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center text-white gap-2 font-heading font-bold text-xs">
-                                  <Eye className="w-4 h-4" />
+                                  <EyeIcon className="w-4 h-4" />
                                   <span>View Certificate</span>
                                 </div>
                               </div>
@@ -758,7 +756,7 @@ export default function StudentMarksheetPage() {
                                   title="Download"
                                   className="w-7 h-7 min-w-7 text-zinc-500 hover:text-meraki-teal"
                                 >
-                                  <Download className="w-3.5 h-3.5" />
+                                  <ForwardIcon className="w-3.5 h-3.5" />
                                 </Button>
                                 <Button
                                   isIconOnly
@@ -768,7 +766,7 @@ export default function StudentMarksheetPage() {
                                   title="Delete"
                                   className="w-7 h-7 min-w-7 text-zinc-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5" />
+                                  <DeleteIcon className="w-3.5 h-3.5" />
                                 </Button>
                               </div>
                             </CardFooter>
@@ -806,15 +804,16 @@ export default function StudentMarksheetPage() {
         size="2xl"
         scrollBehavior="inside"
         classNames={{
-          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-2 my-auto max-h-[92vh]",
+          wrapper: "p-4 sm:p-6",
+          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto max-h-[85vh]",
           header: "border-b border-meraki-border dark:border-zinc-800 pb-3",
-          footer: "border-t border-meraki-border dark:border-zinc-800 pt-3",
+          footer: "border-t border-meraki-border dark:border-zinc-800 p-3",
         }}
       >
         <ModalContent>
           <ModalHeader className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0">
-              <Upload className="w-5 h-5" />
+              <AddNoteBulkIcon className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base font-extrabold text-meraki-deep-teal dark:text-white font-heading">
@@ -908,6 +907,7 @@ export default function StudentMarksheetPage() {
             <PrimaryActionButton
               onPress={handleSaveUpload}
               isLoading={uploadMutation.isPending}
+              startIcon={<CheckIcon width={15} height={15} />}
               className="h-9 px-4 text-xs font-bold"
             >
               Upload & Save Marksheet
@@ -936,7 +936,7 @@ export default function StudentMarksheetPage() {
             <ModalHeader className="flex items-center justify-between gap-2 sm:gap-3 text-white">
               <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
                 <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-500/15 text-teal-400 border border-teal-500/20 flex items-center justify-center shrink-0">
-                  <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <NewFile className="w-4 h-4 sm:w-5 sm:h-5" />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -947,7 +947,7 @@ export default function StudentMarksheetPage() {
                       size="sm"
                       color="success"
                       variant="flat"
-                      startContent={<FileCheck className="w-3 h-3" />}
+                      startContent={<AddNoteBulkIcon className="w-3 h-3" />}
                       className="font-mono font-bold text-[10px] h-5 hidden xs:inline-flex shrink-0"
                     >
                       Official
@@ -966,7 +966,7 @@ export default function StudentMarksheetPage() {
                   variant="flat"
                   onPress={() => handlePrint(activePreview)}
                   className="bg-zinc-800 text-zinc-200 hover:bg-zinc-700 text-xs font-heading font-bold min-w-8 sm:min-w-0 px-2 sm:px-3 h-8"
-                  startContent={<Printer className="w-3.5 h-3.5" />}
+                  startContent={<CopyDocumentBulkIcon className="w-3.5 h-3.5" />}
                 >
                   <span className="hidden sm:inline">Print</span>
                 </Button>
@@ -975,7 +975,7 @@ export default function StudentMarksheetPage() {
                   color="primary"
                   onPress={(e) => handleDownload(e as any, activePreview)}
                   className="bg-meraki-teal hover:bg-meraki-teal-hover text-white text-xs font-heading font-bold shadow-xs min-w-8 sm:min-w-0 px-2 sm:px-3 h-8"
-                  startContent={<Download className="w-3.5 h-3.5" />}
+                  startContent={<ForwardIcon className="w-3.5 h-3.5" />}
                 >
                   <span className="hidden sm:inline">Download</span>
                 </Button>
@@ -987,7 +987,7 @@ export default function StudentMarksheetPage() {
                   className="text-zinc-400 hover:text-white min-w-8 w-8 h-8 rounded-xl"
                   title="Close"
                 >
-                  <X className="w-4 h-4" />
+                  <CloseIcon className="w-4 h-4" />
                 </Button>
               </div>
             </ModalHeader>
@@ -998,7 +998,7 @@ export default function StudentMarksheetPage() {
               <div className="w-full h-full flex items-center justify-center p-3 sm:p-6 overflow-auto max-h-[66vh] scrollbar-thin scrollbar-thumb-zinc-700">
                 {activePreview.fileType?.includes("pdf") || activePreview.fileUrl?.endsWith(".pdf") ? (
                   <div className="text-center p-8 sm:p-12 space-y-4">
-                    <FileCheck className="w-16 h-16 sm:w-20 sm:h-20 text-meraki-teal mx-auto opacity-80" />
+                    <AddNoteBulkIcon className="w-16 h-16 sm:w-20 sm:h-20 text-meraki-teal mx-auto opacity-80" />
                     <div>
                       <h3 className="text-sm sm:text-base font-bold font-heading">PDF Document Marksheet</h3>
                       <p className="text-xs text-zinc-400 mt-1">Official board certificate PDF file.</p>
@@ -1009,7 +1009,7 @@ export default function StudentMarksheetPage() {
                       target="_blank"
                       rel="noreferrer"
                       color="primary"
-                      startContent={<Download className="w-4 h-4" />}
+                      startContent={<ForwardIcon className="w-4 h-4" />}
                       className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold text-xs shadow-md"
                     >
                       Open PDF Document
@@ -1047,7 +1047,7 @@ export default function StudentMarksheetPage() {
                     title="Zoom In"
                     className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
                   >
-                    <ZoomIn className="w-4 h-4" />
+                    <PlusFilledIcon className="w-4 h-4" />
                   </Button>
                   <div className="flex items-center justify-center px-2 text-[11px] font-mono font-bold text-zinc-300 min-w-[42px] select-none">
                     {Math.round(zoomLevel * 100)}%
@@ -1060,7 +1060,7 @@ export default function StudentMarksheetPage() {
                     title="Zoom Out"
                     className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
                   >
-                    <ZoomOut className="w-4 h-4" />
+                    <Minus className="w-4 h-4" />
                   </Button>
                   <div className="w-[1px] h-4 bg-zinc-700 self-center mx-0.5" />
                   <Button
@@ -1071,7 +1071,7 @@ export default function StudentMarksheetPage() {
                     title="Rotate 90°"
                     className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
                   >
-                    <RotateCw className="w-4 h-4" />
+                    <LoadingIcon className="w-4 h-4" />
                   </Button>
                   <Button
                     isIconOnly
@@ -1081,7 +1081,7 @@ export default function StudentMarksheetPage() {
                     title="Reset View"
                     className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
                   >
-                    <Maximize2 className="w-4 h-4" />
+                    <AlignVerticallyBoldIcon className="w-4 h-4" />
                   </Button>
                 </ButtonGroup>
               </div>
@@ -1127,7 +1127,8 @@ export default function StudentMarksheetPage() {
         size="sm"
         backdrop="blur"
         classNames={{
-          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-3 my-auto shadow-xl",
+          wrapper: "p-4 sm:p-6",
+          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto shadow-xl",
           header: "pb-2",
           footer: "pt-3",
         }}
@@ -1137,7 +1138,7 @@ export default function StudentMarksheetPage() {
             <>
               <ModalHeader className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 flex items-center justify-center shrink-0">
-                  <Trash2 className="w-4 h-4" />
+                  <DeleteIcon className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-meraki-deep-teal dark:text-white font-heading">
@@ -1183,7 +1184,7 @@ export default function StudentMarksheetPage() {
                   isLoading={deleteMutation.isPending}
                   onPress={handleDeleteConfirm}
                   className="sm:w-auto h-9 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white text-xs font-heading shadow-xs cursor-pointer"
-                  startContent={!deleteMutation.isPending && <Trash2 className="w-3.5 h-3.5" />}
+                  startContent={!deleteMutation.isPending && <DeleteIcon className="w-3.5 h-3.5" />}
                 >
                   Delete Marksheet
                 </Button>

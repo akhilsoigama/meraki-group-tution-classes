@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Card, CardBody, Skeleton } from "@heroui/react";
-import { CalendarCheck, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { CalendarBoldIcon, SuccessIcon, ClockCircleLinearIcon, DangerIcon } from "@heroui/shared-icons";
 import { getSession } from "../../../lib/auth";
 import { useStudentAttendanceQuery } from "./attendance.queries";
 import { CommonTableView } from "../../../components/common/CommonTableView";
@@ -66,17 +66,16 @@ export default function StudentAttendancePage() {
         const status = item.status || "PRESENT";
         return (
           <span
-            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold ${
-              status === "PRESENT"
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold ${status === "PRESENT"
                 ? "bg-meraki-teal/10 text-meraki-teal"
                 : status === "LATE"
-                ? "bg-amber-50 text-amber-700 border border-amber-200"
-                : "bg-rose-50 text-rose-600 border border-rose-200"
-            }`}
+                  ? "bg-amber-50 text-amber-700 border border-amber-200"
+                  : "bg-rose-50 text-rose-600 border border-rose-200"
+              }`}
           >
-            {status === "PRESENT" && <CheckCircle2 size={12} />}
-            {status === "LATE" && <Clock size={12} />}
-            {status === "ABSENT" && <XCircle size={12} />}
+            {status === "PRESENT" && <SuccessIcon fill="currentColor" width={12} height={12} />}
+            {status === "LATE" && <ClockCircleLinearIcon width={12} height={12} />}
+            {status === "ABSENT" && <DangerIcon fill="currentColor" width={12} height={12} />}
             {status}
           </span>
         );
@@ -96,20 +95,22 @@ export default function StudentAttendancePage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-meraki-border dark:border-zinc-800">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight flex items-center gap-2.5 font-heading">
-            <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <CalendarCheck className="w-5 h-5" />
-            </div>
-            My Attendance Calendar
-          </h1>
-          <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-1">
-            Session attendance report for Class {studentClass} ({studentBatch}).
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <CalendarBoldIcon width={20} height={20} />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
+              My Attendance Calendar
+            </h1>
+            <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-0.5">
+              Session attendance report for Class {studentClass} ({studentBatch}).
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 self-start sm:self-auto">
           <div className="px-3 py-1.5 rounded-xl bg-meraki-teal/10 border border-meraki-teal/20 text-meraki-teal text-xs font-bold font-heading">
             Rate: {rate}
           </div>
@@ -118,37 +119,49 @@ export default function StudentAttendancePage() {
 
       {/* Stats Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs">
-          <CardBody className="p-5">
-            <span className="text-xs font-semibold text-meraki-muted">Total Classes</span>
-            <p className="text-2xl font-black text-meraki-deep-teal dark:text-white font-mono mt-1">
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs dark:shadow-none hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-meraki-muted dark:text-zinc-400 font-heading">Total Classes</span>
+            <p className="text-xl sm:text-2xl font-black text-meraki-deep-teal dark:text-white font-mono mt-1">
               {isLoading ? <Skeleton className="h-8 w-12 rounded-lg" /> : totalClasses}
             </p>
           </CardBody>
         </Card>
 
-        <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs">
-          <CardBody className="p-5">
-            <span className="text-xs font-semibold text-meraki-muted">Classes Attended</span>
-            <p className="text-2xl font-black text-meraki-teal font-mono mt-1">
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs dark:shadow-none hover:border-meraki-teal/40 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-meraki-muted dark:text-zinc-400 font-heading">Attended</span>
+            <p className="text-xl sm:text-2xl font-black text-meraki-teal font-mono mt-1">
               {isLoading ? <Skeleton className="h-8 w-12 rounded-lg" /> : present}
             </p>
           </CardBody>
         </Card>
 
-        <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs">
-          <CardBody className="p-5">
-            <span className="text-xs font-semibold text-meraki-muted">Absent / Leaves</span>
-            <p className="text-2xl font-black text-rose-500 font-mono mt-1">
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs dark:shadow-none hover:border-rose-300/60 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-meraki-muted dark:text-zinc-400 font-heading">Absent</span>
+            <p className="text-xl sm:text-2xl font-black text-rose-500 font-mono mt-1">
               {isLoading ? <Skeleton className="h-8 w-12 rounded-lg" /> : absent}
             </p>
           </CardBody>
         </Card>
 
-        <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs">
-          <CardBody className="p-5">
-            <span className="text-xs font-semibold text-meraki-muted">Late Arrivals</span>
-            <p className="text-2xl font-black text-amber-500 font-mono mt-1">
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs dark:shadow-none hover:border-amber-300/60 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-meraki-muted dark:text-zinc-400 font-heading">Late</span>
+            <p className="text-xl sm:text-2xl font-black text-amber-500 font-mono mt-1">
               {isLoading ? <Skeleton className="h-8 w-12 rounded-lg" /> : late}
             </p>
           </CardBody>
@@ -179,17 +192,16 @@ export default function StudentAttendancePage() {
                   </span>
                 </div>
                 <span
-                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${
-                    status === "PRESENT"
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold shrink-0 ${status === "PRESENT"
                       ? "bg-meraki-teal/10 text-meraki-teal dark:bg-teal-950/60 dark:text-teal-300"
                       : status === "LATE"
-                      ? "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/60"
-                      : "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60"
-                  }`}
+                        ? "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200/60"
+                        : "bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-300 border border-rose-200/60"
+                    }`}
                 >
-                  {status === "PRESENT" && <CheckCircle2 size={11} />}
-                  {status === "LATE" && <Clock size={11} />}
-                  {status === "ABSENT" && <XCircle size={11} />}
+                  {status === "PRESENT" && <SuccessIcon fill="currentColor" width={11} height={11} />}
+                  {status === "LATE" && <ClockCircleLinearIcon width={11} height={11} />}
+                  {status === "ABSENT" && <DangerIcon fill="currentColor" width={11} height={11} />}
                   {status}
                 </span>
               </div>

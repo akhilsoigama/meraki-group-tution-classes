@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { HelpCircle } from "lucide-react";
+import { InfoCircleIcon } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { useQueriesQuery, useResolveQueryMutation } from "./queries.queries";
 import { AdminQueryFilterStatus } from "./queries.types";
@@ -35,17 +35,19 @@ export default function StudentQueriesPage() {
   return (
     <div className="space-y-6">
       {/* Header & Filter Controls */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-meraki-border dark:border-zinc-800">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight flex items-center gap-2.5 font-heading">
-            <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <HelpCircle className="w-5 h-5" />
-            </div>
-            Student Query Resolution System (R.S.)
-          </h1>
-          <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-1">
-            Resolve academic doubts, worksheet queries, and syllabus questions submitted by students.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <InfoCircleIcon fill="currentColor" width={20} height={20} />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
+              Student Query Resolution System (R.S.)
+            </h1>
+            <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-0.5">
+              Resolve academic doubts, worksheet queries, and syllabus questions submitted by students.
+            </p>
+          </div>
         </div>
 
         <AdminQueriesFilterBar

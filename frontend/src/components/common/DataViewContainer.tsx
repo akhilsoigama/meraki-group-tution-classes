@@ -10,8 +10,13 @@ import {
   TableRow,
   TableCell,
 } from "@heroui/react";
-import { LayoutGrid, List, Inbox } from "lucide-react";
-import { SearchIcon, CloseIcon } from "@heroui/shared-icons";
+import {
+  SearchIcon,
+  CloseIcon,
+  AlignHorizontallyBoldIcon,
+  AlignLeftBoldIcon,
+  CopyDocumentBulkIcon,
+} from "@heroui/shared-icons";
 import { TableColumn, ViewMode, FilterOption } from "@meraki/shared";
 
 export interface DataViewContainerProps<T> {
@@ -166,7 +171,7 @@ export default function DataViewContainer<T>({
                 }`}
                 title="Card View"
               >
-                <LayoutGrid size={15} />
+                <AlignHorizontallyBoldIcon width={15} height={15} />
                 <span className="hidden sm:inline">Cards</span>
               </button>
               <button
@@ -178,7 +183,7 @@ export default function DataViewContainer<T>({
                 }`}
                 title="Table View"
               >
-                <List size={15} />
+                <AlignLeftBoldIcon width={15} height={15} />
                 <span className="hidden sm:inline">Table</span>
               </button>
             </div>
@@ -247,7 +252,7 @@ export default function DataViewContainer<T>({
         // Empty State
         <div className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl p-10 text-center shadow-xs dark:shadow-none">
           <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-zinc-800 flex items-center justify-center mx-auto text-meraki-muted mb-3">
-            <Inbox size={24} />
+            <CopyDocumentBulkIcon width={24} height={24} />
           </div>
           <h3 className="text-base font-bold text-meraki-deep-teal dark:text-white font-heading">
             {emptyTitle}

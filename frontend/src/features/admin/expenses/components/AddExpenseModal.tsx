@@ -1,5 +1,5 @@
 import React, { useState, useRef } from "react";
-import { ReceiptText, Camera } from "lucide-react";
+import { CopyDocumentBulkIcon, Camera, CheckIcon } from "@heroui/shared-icons";
 import { Button } from "@heroui/react";
 import { toast } from "sonner";
 import {
@@ -120,7 +120,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       size="lg"
-      icon={<ReceiptText className="w-5 h-5 text-rose-600 dark:text-rose-400" />}
+      icon={<CopyDocumentBulkIcon className="w-5 h-5 text-rose-600 dark:text-rose-400" />}
       title="Record Classroom Expense (Kharch Entry)"
       subtitle="Log institute operational running costs, vendor invoices, and bills."
       footer={
@@ -132,6 +132,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
             variant="primary"
             onPress={handleSubmit}
             isLoading={createMutation.isPending}
+            startContent={!createMutation.isPending && <CheckIcon className="w-4 h-4" />}
             className="h-10 px-5 font-bold"
           >
             Record Expense
@@ -230,7 +231,7 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
             <Button
               size="sm"
               variant="flat"
-              startContent={<Camera className="w-3.5 h-3.5 text-meraki-teal" />}
+              startContent={<Camera fill="currentColor" className="w-3.5 h-3.5 text-meraki-teal" />}
               className="w-full text-xs font-bold text-meraki-teal bg-meraki-teal/10 hover:bg-meraki-teal/20 rounded-lg cursor-pointer font-heading"
               onPress={() => fileInputRef.current?.click()}
             >

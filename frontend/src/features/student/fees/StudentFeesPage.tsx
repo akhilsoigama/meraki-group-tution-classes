@@ -11,7 +11,14 @@ import {
   useDisclosure,
   Skeleton,
 } from "@heroui/react";
-import { CreditCard, Download, CheckCircle2, Printer, ShieldCheck, FileText } from "lucide-react";
+import {
+  InvalidCardIcon,
+  ForwardIcon,
+  SuccessIcon,
+  CopyDocumentBulkIcon,
+  ShieldSecurityIcon,
+  NewFile,
+} from "@heroui/shared-icons";
 import { getSession } from "../../../lib/auth";
 import { useStudentFeesQuery } from "./fees.queries";
 import { CommonTableView } from "../../../components/common/CommonTableView";
@@ -165,7 +172,7 @@ export default function StudentFeesPage() {
         <Button
           size="sm"
           variant="flat"
-          startContent={<Download className="w-3.5 h-3.5" />}
+          startContent={<ForwardIcon className="w-3.5 h-3.5" />}
           className="rounded-xl font-bold text-meraki-teal hover:bg-meraki-teal/10 text-xs font-heading"
           onPress={() => handleOpenReceipt(item)}
         >
@@ -178,58 +185,69 @@ export default function StudentFeesPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-meraki-border dark:border-zinc-800">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight flex items-center gap-2.5 font-heading">
-            <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <CreditCard className="w-5 h-5" />
-            </div>
-            Fee Status & Official Receipts
-          </h1>
-          <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-1">
-            Review your tuition fee installments, payment dates, and download official fee slips.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <InvalidCardIcon width={20} height={20} />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
+              Fee Status & Official Receipts
+            </h1>
+            <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-0.5">
+              Review your tuition fee installments, payment dates, and download official fee slips.
+            </p>
+          </div>
         </div>
 
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-meraki-soft-lavender border border-purple-200/60 text-meraki-lavender text-xs font-bold shrink-0 font-heading">
-          <CheckCircle2 className="w-4 h-4 text-meraki-lavender" />
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-meraki-soft-lavender dark:bg-purple-950/50 border border-purple-200/60 dark:border-purple-800/50 text-meraki-lavender dark:text-purple-300 text-xs font-bold shrink-0 self-start sm:self-auto font-heading">
+          <SuccessIcon fill="currentColor" width={15} height={15} className="text-meraki-lavender dark:text-purple-300" />
           <span>All Dues Cleared (Nov 2026)</span>
         </div>
       </div>
 
       {/* Summary KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs">
-          <CardBody className="p-5">
-            <span className="text-xs font-semibold text-meraki-muted">Total Fees Paid (Session)</span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-black text-meraki-teal font-mono">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 sm:gap-4">
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs dark:shadow-none hover:border-meraki-teal/40 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-meraki-muted dark:text-zinc-400 font-heading">Total Fees Paid</span>
+            <div className="flex items-baseline gap-2 mt-1.5">
+              <span className="text-xl sm:text-2xl font-black text-meraki-teal font-mono">
                 {isLoading ? <Skeleton className="h-8 w-24 rounded-lg" /> : `₹${totalPaid.toLocaleString()}`}
               </span>
-              <span className="text-xs text-meraki-muted font-medium">
+              <span className="text-[11px] text-meraki-muted dark:text-zinc-400 font-medium">
                 {receipts.length} installments
               </span>
             </div>
           </CardBody>
         </Card>
 
-        <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs">
-          <CardBody className="p-5">
-            <span className="text-xs font-semibold text-meraki-muted">Current Pending Dues</span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-2xl font-black text-meraki-deep-teal dark:text-white font-mono">
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs dark:shadow-none hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-meraki-muted dark:text-zinc-400 font-heading">Current Pending Dues</span>
+            <div className="flex items-baseline gap-2 mt-1.5">
+              <span className="text-xl sm:text-2xl font-black text-meraki-deep-teal dark:text-white font-mono">
                 ₹0
               </span>
-              <span className="text-xs text-meraki-lavender font-bold">No outstanding</span>
+              <span className="text-[11px] text-meraki-lavender font-bold">No outstanding</span>
             </div>
           </CardBody>
         </Card>
 
-        <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs">
-          <CardBody className="p-5">
-            <span className="text-xs font-semibold text-meraki-muted">Next Upcoming Due</span>
-            <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-lg font-bold text-meraki-deep-teal dark:text-zinc-200 font-heading">
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs dark:shadow-none hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-meraki-muted dark:text-zinc-400 font-heading">Next Upcoming Due</span>
+            <div className="flex items-baseline gap-2 mt-1.5">
+              <span className="text-base sm:text-lg font-bold text-meraki-deep-teal dark:text-zinc-200 font-heading">
                 05 Dec 2026
               </span>
               <span className="text-xs text-meraki-muted font-mono">₹2,500</span>
@@ -239,10 +257,10 @@ export default function StudentFeesPage() {
       </div>
 
       {/* Reusable Data View Table - Mobile Cards + Desktop Table */}
-      <div className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border overflow-hidden shadow-2xs">
-        <div className="p-4 border-b border-meraki-border dark:border-zinc-800 flex items-center justify-between">
+      <div className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 overflow-hidden shadow-xs dark:shadow-none">
+        <div className="p-4 border-b border-slate-200/80 dark:border-zinc-800 flex items-center justify-between">
           <h2 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading flex items-center gap-2">
-            <FileText className="w-4 h-4 text-meraki-teal" />
+            <NewFile width={16} height={16} fill="currentColor" className="text-meraki-teal" />
             Tuition Payment History
           </h2>
           <span className="text-xs text-meraki-muted font-mono">{receipts.length} Records</span>
@@ -270,7 +288,7 @@ export default function StudentFeesPage() {
               <Button
                 size="sm"
                 variant="flat"
-                startContent={<Download className="w-3.5 h-3.5" />}
+                startContent={<ForwardIcon className="w-3.5 h-3.5" />}
                 className="rounded-xl font-bold text-meraki-teal hover:bg-meraki-teal/10 text-xs font-heading shrink-0 h-8"
                 onPress={() => handleOpenReceipt(item)}
               >
@@ -292,7 +310,7 @@ export default function StudentFeesPage() {
       </div>
 
       {/* Printable Receipt Modal */}
-      <Modal isOpen={isOpen} onClose={onClose} size="lg" className="rounded-2xl">
+      <Modal isOpen={isOpen} onClose={onClose} size="lg" placement="center" scrollBehavior="inside" classNames={{ wrapper: "p-4 sm:p-6", base: "rounded-2xl mx-auto my-auto max-h-[85vh]" }}>
         <ModalContent className="bg-meraki-surface dark:bg-zinc-900 p-2 border border-meraki-border">
           {activeReceipt && (
             <>
@@ -343,7 +361,7 @@ export default function StudentFeesPage() {
                 </div>
 
                 <div className="flex items-center gap-2 text-[11px] text-meraki-muted justify-center">
-                  <ShieldCheck className="w-3.5 h-3.5 text-meraki-teal" />
+                  <ShieldSecurityIcon className="w-3.5 h-3.5 text-meraki-teal" />
                   <span>Computer generated electronic payment receipt. No physical signature required.</span>
                 </div>
               </ModalBody>
@@ -353,7 +371,7 @@ export default function StudentFeesPage() {
                   Close
                 </Button>
                 <Button
-                  startContent={<Printer className="w-4 h-4" />}
+                  startContent={<CopyDocumentBulkIcon className="w-4 h-4" />}
                   className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs shadow-xs font-heading"
                   onPress={handlePrint}
                 >

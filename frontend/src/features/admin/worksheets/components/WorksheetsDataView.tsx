@@ -9,14 +9,14 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  FileText,
-  Eye,
+  NewFile,
+  EyeIcon,
   Plus,
-  BookOpen,
-  MoreVertical,
-  Pencil,
-  Trash2,
-} from "lucide-react";
+  AddNoteBulkIcon,
+  EllipsisIcon,
+  EditIcon,
+  DeleteIcon,
+} from "@heroui/shared-icons";
 import {
   CommonCardView,
   CommonTableView,
@@ -47,7 +47,7 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
   const emptyContent = (
     <div className="flex flex-col items-center justify-center p-8 md:p-12 text-center bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border dark:border-zinc-800 shadow-2xs">
       <div className="w-14 h-14 rounded-2xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center mb-3">
-        <FileText size={28} />
+        <NewFile size={28} />
       </div>
       <h3 className="font-bold text-base text-meraki-deep-teal dark:text-white font-heading">
         {search ? "No Worksheets Found" : "No Worksheets Uploaded Yet"}
@@ -60,7 +60,7 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
       <Button
         size="sm"
         onPress={onAddNew}
-        startContent={<Plus size={15} />}
+        startContent={<Plus fill="currentColor" size={15} />}
         className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs h-9 px-4 font-heading shadow-xs cursor-pointer"
       >
         Upload First Worksheet
@@ -85,7 +85,7 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="font-mono text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 bg-meraki-soft-lavender/40 dark:bg-zinc-800 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-                    <BookOpen size={13} className="text-meraki-teal dark:text-teal-400" />
+                    <AddNoteBulkIcon width={13} height={13} fill="currentColor" className="text-meraki-teal dark:text-teal-400" />
                     Class {w.className}
                   </span>
                   <span className="text-[10px] font-mono font-bold text-meraki-muted dark:text-zinc-400 bg-slate-100 dark:bg-zinc-800 px-2 py-0.5 rounded-md">
@@ -103,14 +103,14 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
                       aria-label="Actions"
                       className="w-7 h-7 min-w-7 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-lg cursor-pointer"
                     >
-                      <MoreVertical size={15} />
+                      <EllipsisIcon width={15} height={15} />
                     </Button>
                   </DropdownTrigger>
                   <DropdownMenu aria-label="Worksheet Actions">
                     {w.fileUrl ? (
                       <DropdownItem
                         key="preview"
-                        startContent={<Eye size={14} className="text-zinc-500" />}
+                        startContent={<EyeIcon width={14} height={14} className="text-zinc-500" />}
                         onPress={() => onPreview(w)}
                       >
                         Preview Worksheet
@@ -118,7 +118,7 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
                     ) : null}
                     <DropdownItem
                       key="edit"
-                      startContent={<Pencil size={14} className="text-zinc-500" />}
+                      startContent={<EditIcon width={14} height={14} className="text-zinc-500" />}
                       onPress={() => onEdit(w)}
                     >
                       Edit Worksheet
@@ -127,7 +127,7 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
                       key="delete"
                       color="danger"
                       className="text-danger"
-                      startContent={<Trash2 size={14} />}
+                      startContent={<DeleteIcon width={14} height={14} />}
                       onPress={() => onDelete(w)}
                     >
                       Delete Worksheet
@@ -182,7 +182,7 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
           renderCell: (w: WorksheetItem) => (
             <div className="flex items-center gap-2.5 py-0.5 max-w-[220px]">
               <div className="w-8 h-8 rounded-lg bg-meraki-teal/10 text-meraki-teal font-extrabold flex items-center justify-center font-heading text-xs shrink-0">
-                <BookOpen size={14} />
+                <AddNoteBulkIcon width={14} height={14} fill="currentColor" />
               </div>
               <div className="min-w-0 flex-1">
                 <span
@@ -236,7 +236,7 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
                 size="sm"
                 variant="flat"
                 className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal font-bold h-7 px-2.5 text-xs rounded-lg cursor-pointer"
-                startContent={<Eye size={13} />}
+                startContent={<EyeIcon width={13} height={13} />}
                 onPress={() => onPreview(w)}
               >
                 View PDF

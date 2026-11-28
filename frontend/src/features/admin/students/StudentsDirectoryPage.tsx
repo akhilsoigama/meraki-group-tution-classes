@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { studentsApi } from "./students.api";
 import { StudentItem } from "./students.types";
 import { StudentsFilterBar } from "./components/StudentsFilterBar";
-import { StudentsStandardTabs } from "./components/StudentsStandardTabs";
 import { StudentsDataView } from "./components/StudentsDataView";
 import { StudentFormModal } from "./components/StudentFormModal";
 import { ConfirmDeleteModal, SEOHead, CommonSearchModal } from "../../../components/common";
@@ -13,7 +12,6 @@ export default function StudentsDirectoryPage() {
   const [students, setStudents] = useState<StudentItem[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [search, setSearch] = useState("");
-  const [selectedStandard, setSelectedStandard] = useState("all");
   const [selectedBatch, setSelectedBatch] = useState("all");
   const [viewMode, setViewMode] = useState<"card" | "table">("card");
   const [page, setPage] = useState(1);
@@ -29,50 +27,46 @@ export default function StudentsDirectoryPage() {
   // Auto-reset to page 1 whenever filters change
   useEffect(() => {
     setPage(1);
-  }, [search, selectedStandard, selectedBatch]);
+  }, [search, selectedBatch]);
 
   const fetchStudents = async () => {
     setIsLoading(true);
     try {
-      const res = await studentsApi.list({});
+      const res = await studentsApi.list({
+        batch: selectedBatch === "all" ? undefined : selectedBatch,
+        search: search || undefined,
+      });
 
       if (res.success && Array.isArray(res.data)) {
-        const mapped: StudentItem[] = res.data.map((item) => {
-          const rawBatch = item.batch || "10th (Batch A)";
-          const classMatch =
-            (item as any).className ||
-            (rawBatch.includes("12th")
-              ? "12th"
-              : rawBatch.includes("11th")
-              ? "11th"
-              : rawBatch.includes("9th")
-              ? "9th"
-              : "10th");
-
-          return {
-            id: item.id,
-            name: item.name || "Student",
-            rollNo: item.rollNo || String(item.id),
-            phone: item.phone || "N/A",
-            email: item.email || "",
-            batch: rawBatch,
-            className: classMatch,
-            attendancePct: typeof item.attendancePct === "number" ? item.attendancePct : 100,
-            feeStatus: "PAID",
-            parentPhone: item.parentPhone || "",
-            schoolName: item.schoolName || "",
-            dob: item.dob || "",
-            address: item.address || "",
-            pincode: (item as any).pincode || "",
-            photoUrl: (item as any).photoUrl || "",
-            previousMarks: (item as any).previousMarks || "",
-            dateOfAdmission: (item as any).dateOfAdmission || "",
-            status: item.status || "ACTIVE",
-            paymentPlan: item.paymentPlan || "1_MONTH",
-            totalCourseFee: item.totalCourseFee || 10800,
-            feeDueDay: item.feeDueDay || 5,
-          };
-        });
+        const mapped: StudentItem[] = res.data.map((item) => ({
+          id: item.id,
+          name: item.name || "Student",
+          rollNo: item.rollNo || String(item.id),
+          phone: item.phone || "N/A",
+          email: item.email || "",
+          batch: item.batch || "Batch A",
+          className: item.batch?.includes("12th")
+            ? "12th"
+            : item.batch?.includes("11th")
+            ? "11th"
+            : item.batch?.includes("9th")
+            ? "9th"
+            : "10th",
+          attendancePct: typeof item.attendancePct === "number" ? item.attendancePct : 100,
+          feeStatus: "PAID",
+          parentPhone: item.parentPhone || "",
+          schoolName: item.schoolName || "",
+          dob: item.dob || "",
+          address: item.address || "",
+          pincode: (item as any).pincode || "",
+          photoUrl: (item as any).photoUrl || "",
+          previousMarks: (item as any).previousMarks || "",
+          dateOfAdmission: (item as any).dateOfAdmission || "",
+          status: item.status || "ACTIVE",
+          paymentPlan: item.paymentPlan || "1_MONTH",
+          totalCourseFee: item.totalCourseFee || 10800,
+          feeDueDay: item.feeDueDay || 5,
+        }));
         setStudents(mapped);
       } else {
         setStudents([]);
@@ -86,58 +80,22 @@ export default function StudentsDirectoryPage() {
 
   useEffect(() => {
     fetchStudents();
-  }, []);
-
-  // Compute live enrolled student counts per standard
-  const standardCounts = useMemo(() => {
-    const counts = { all: students.length, "9th": 0, "10th": 0, "11th": 0, "12th": 0 };
-    students.forEach((s) => {
-      const std =
-        s.className ||
-        (s.batch?.includes("12th")
-          ? "12th"
-          : s.batch?.includes("11th")
-          ? "11th"
-          : s.batch?.includes("9th")
-          ? "9th"
-          : "10th");
-      if (std in counts) {
-        counts[std as "9th" | "10th" | "11th" | "12th"]++;
-      }
-    });
-    return counts;
-  }, [students]);
+  }, [selectedBatch]);
 
   const filteredStudents = useMemo(() => {
     return students.filter((student) => {
-      const std =
-        student.className ||
-        (student.batch?.includes("12th")
-          ? "12th"
-          : student.batch?.includes("11th")
-          ? "11th"
-          : student.batch?.includes("9th")
-          ? "9th"
-          : "10th");
-
-      const matchesStandard =
-        selectedStandard === "all" ||
-        std.toLowerCase() === selectedStandard.toLowerCase() ||
-        student.batch.toLowerCase().includes(selectedStandard.toLowerCase());
+      const matchesSearch =
+        student.name.toLowerCase().includes(search.toLowerCase()) ||
+        student.rollNo.includes(search) ||
+        student.phone.includes(search);
 
       const matchesBatch =
         selectedBatch === "all" ||
         student.batch.toLowerCase().includes(selectedBatch.toLowerCase());
 
-      const matchesSearch =
-        !search.trim() ||
-        student.name.toLowerCase().includes(search.toLowerCase()) ||
-        student.rollNo.toLowerCase().includes(search.toLowerCase()) ||
-        student.phone.includes(search);
-
-      return matchesStandard && matchesBatch && matchesSearch;
+      return matchesSearch && matchesBatch;
     });
-  }, [students, search, selectedStandard, selectedBatch]);
+  }, [students, search, selectedBatch]);
 
   const totalPages = Math.ceil(filteredStudents.length / rowsPerPage) || 1;
 
@@ -195,14 +153,7 @@ export default function StudentsDirectoryPage() {
         isLoading={isLoading}
       />
 
-      {/* 2. Standard-wise Switcher Tabs (Attendance Style) */}
-      <StudentsStandardTabs
-        selectedStandard={selectedStandard}
-        onSelectStandard={setSelectedStandard}
-        counts={standardCounts}
-      />
-
-      {/* 3. Visual Presentation (Cards / Table) */}
+      {/* 2. Visual Presentation (Cards / Table) */}
       <StudentsDataView
         students={paginatedStudents}
         isLoading={isLoading}

@@ -7,7 +7,7 @@ import {
   ModalFooter,
   Button,
 } from "@heroui/react";
-import { Award, Plus } from "lucide-react";
+import { Activity, Plus } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { api } from "../../../../lib/api";
 import {
@@ -75,6 +75,7 @@ export const CreateTestModal: React.FC<CreateTestModalProps> = ({
         onClose();
         setForm({
           testName: "",
+          chapter: "",
           subject: "Mathematics",
           batch: "Batch A",
           totalMarks: defaultTotalMarks,
@@ -97,14 +98,17 @@ export const CreateTestModal: React.FC<CreateTestModalProps> = ({
       onOpenChange={onOpenChange}
       placement="center"
       size="xl"
-      className="max-w-xl mx-4"
+      classNames={{
+        wrapper: "p-4 sm:p-6",
+        base: "max-w-xl mx-auto my-auto max-h-[85vh] rounded-2xl",
+      }}
     >
       <ModalContent>
         {(onClose) => (
           <>
             <ModalHeader className="flex items-center gap-3 px-6 pt-6 pb-4 border-b border-meraki-border dark:border-zinc-800">
               <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/50 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0">
-                <Award className="w-5 h-5" />
+                <Activity fill="currentColor" className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-meraki-deep-teal dark:text-white font-heading">
@@ -190,7 +194,7 @@ export const CreateTestModal: React.FC<CreateTestModalProps> = ({
                 isLoading={isSubmitting}
                 onPress={() => handleSubmit(onClose)}
                 className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs font-heading shadow-xs h-9 px-4"
-                startContent={!isSubmitting && <Plus size={15} />}
+                startContent={!isSubmitting && <Plus fill="currentColor" size={15} />}
               >
                 Create & Schedule
               </Button>

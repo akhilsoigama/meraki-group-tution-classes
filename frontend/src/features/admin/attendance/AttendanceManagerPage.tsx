@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useDisclosure, Chip, Button } from "@heroui/react";
-import { Calendar, Plus, CheckCircle2, Clock, CalendarOff } from "lucide-react";
+import { CalendarBoldIcon, Plus, SuccessIcon, ClockCircleLinearIcon } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import {
   useAttendanceQuery,
@@ -298,7 +298,7 @@ export default function AttendanceManagerPage() {
       <div className="flex items-center justify-between gap-2 sm:gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0 shadow-2xs">
-            <Calendar className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
+            <CalendarBoldIcon className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
           </div>
           <div className="min-w-0">
             <h1 className="text-base sm:text-xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading truncate">
@@ -313,7 +313,7 @@ export default function AttendanceManagerPage() {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <PrimaryActionButton
             onPress={() => handleQuickTake(selectedStandard)}
-            startIcon={<Plus size={15} />}
+            startIcon={<Plus fill="currentColor" width={15} height={15} />}
             className="h-8 sm:h-9 px-2.5 sm:px-4 text-xs font-heading font-bold"
           >
             <span className="hidden sm:inline">Take Attendance</span>
@@ -355,11 +355,11 @@ export default function AttendanceManagerPage() {
               }`}
             >
               {isTodayMarked ? (
-                <CheckCircle2 size={20} />
+                <SuccessIcon fill="currentColor" width={20} height={20} />
               ) : isHoliday ? (
-                <CalendarOff size={20} />
+                <CalendarBoldIcon width={20} height={20} />
               ) : (
-                <Clock size={20} className="animate-pulse" />
+                <ClockCircleLinearIcon width={20} height={20} className="animate-pulse" />
               )}
             </div>
             <div>
@@ -417,7 +417,7 @@ export default function AttendanceManagerPage() {
                 size="sm"
                 variant="flat"
                 onPress={() => handleQuickTake(selectedStandard)}
-                startContent={<CheckCircle2 size={14} />}
+                startContent={<SuccessIcon fill="currentColor" width={14} height={14} />}
                 className="w-full sm:w-auto bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-heading font-bold text-xs h-8 sm:h-9 px-3.5 rounded-xl border-none cursor-pointer"
               >
                 Update / Re-take
@@ -427,7 +427,7 @@ export default function AttendanceManagerPage() {
                 size="sm"
                 variant="flat"
                 onPress={() => handleQuickTake(selectedStandard)}
-                startContent={<Plus size={14} />}
+                startContent={<Plus fill="currentColor" size={14} />}
                 className="w-full sm:w-auto bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-800 dark:text-indigo-300 font-heading font-bold text-xs h-8 sm:h-9 px-3.5 rounded-xl border-none cursor-pointer"
               >
                 Take Optional Session
@@ -436,7 +436,7 @@ export default function AttendanceManagerPage() {
               <Button
                 size="sm"
                 onPress={() => handleQuickTake(selectedStandard)}
-                startContent={<Plus size={14} />}
+                startContent={<Plus fill="currentColor" size={14} />}
                 className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-heading font-bold text-xs h-8 sm:h-9 px-4 rounded-xl shadow-xs cursor-pointer border-none"
               >
                 Take Attendance Now

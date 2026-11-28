@@ -1,9 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { Skeleton } from "@heroui/react";
 import {
-  Calendar,
-  ChevronRight,
-} from "lucide-react";
+  CalendarBoldIcon,
+  ChevronRightIcon,
+} from "@heroui/shared-icons";
 import { AttendanceSessionSummaryItem, formatDateDMY } from "../attendance.types";
 import {
   PrimaryActionButton,
@@ -208,7 +208,7 @@ export const AttendanceSessionsCatalog: React.FC<AttendanceSessionsCatalogProps>
       {/* 3. Empty State */}
       {!isLoading && filteredSessions.length === 0 && (
         <div className="p-10 text-center bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-2xs space-y-3">
-          <Calendar className="w-10 h-10 text-meraki-muted mx-auto opacity-40" />
+          <CalendarBoldIcon className="w-10 h-10 text-meraki-muted mx-auto opacity-40" />
           <h3 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
             No Attendance Sessions Found
           </h3>
@@ -283,7 +283,7 @@ export const AttendanceSessionsCatalog: React.FC<AttendanceSessionsCatalogProps>
                 {/* Bottom: Action hint with smooth arrow */}
                 <div className="pt-2 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between text-xs text-meraki-muted dark:text-zinc-400 font-heading group-hover:text-meraki-teal transition-colors">
                   <span className="text-[11px] font-semibold">Open Register</span>
-                  <ChevronRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1 text-zinc-400 group-hover:text-meraki-teal" />
+                  <ChevronRightIcon className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1 text-zinc-400 group-hover:text-meraki-teal" />
                 </div>
               </div>
             );

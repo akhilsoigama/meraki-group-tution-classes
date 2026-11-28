@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Button } from "@heroui/react";
-import { FileText, Download, Calendar,  Lock } from "lucide-react";
+import { NewFile, ForwardIcon, CalendarBoldIcon, Lock } from "@heroui/shared-icons";
 import { DataViewContainer } from "../../../components/common";
 import { TableColumn, TestPaperItem, FilterOption, formatDateDMY } from "@meraki/shared";  
 import { getSession } from "../../../lib/auth";
@@ -174,7 +174,7 @@ export default function StudentTestPapersPage() {
           size="sm"
           variant="flat"
           className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal font-bold h-8 px-3 text-xs rounded-xl border-none"
-          startContent={<Download size={13} />}
+          startContent={<ForwardIcon width={13} height={13} />}
           onPress={() => toast.success(`Downloading ${item.testTitle || item.title}`)}
         >
           Paper
@@ -187,9 +187,9 @@ export default function StudentTestPapersPage() {
     <Card
       key={item.id}
       shadow="none"
-      className="bg-meraki-surface dark:bg-zinc-900 border-none rounded-2xl shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+      className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 hover:border-meraki-teal/40 dark:hover:border-teal-500/40 rounded-2xl shadow-xs dark:shadow-none hover:shadow-md transition-all flex flex-col justify-between"
     >
-      <CardBody className="p-4 sm:p-5 flex flex-col justify-between space-y-4">
+      <CardBody className="p-4 sm:p-5 flex flex-col justify-between space-y-4 overflow-visible">
         <div>
           <div className="flex items-center justify-between gap-2">
             <span
@@ -221,14 +221,14 @@ export default function StudentTestPapersPage() {
 
         <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs text-meraki-muted dark:text-zinc-400">
-            <Calendar size={13} />
+            <CalendarBoldIcon width={13} height={13} />
             <span className="font-mono">{formatDateDMY(item.scheduledDate)}</span>
           </div>
           <Button
             size="sm"
             variant="flat"
             className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal font-bold h-8 px-3 text-xs rounded-xl border-none"
-            startContent={<Download size={13} />}
+            startContent={<ForwardIcon width={13} height={13} />}
             onPress={() => toast.success(`Downloading ${item.testTitle || item.title}`)}
           >
             Download
@@ -245,7 +245,7 @@ export default function StudentTestPapersPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <FileText className="w-5 h-5" />
+              <NewFile className="w-5 h-5" />
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
               Class {studentClass} Test Papers & Question Bank
@@ -257,7 +257,7 @@ export default function StudentTestPapersPage() {
         </div>
 
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-meraki-soft-lavender border border-purple-200/60 text-meraki-lavender text-xs font-bold shrink-0 font-heading">
-          <Lock className="w-3.5 h-3.5 text-meraki-lavender" />
+          <Lock fill="currentColor" className="w-3.5 h-3.5 text-meraki-lavender" />
           <span>Locked: Class {studentClass}</span>
         </div>
       </div>

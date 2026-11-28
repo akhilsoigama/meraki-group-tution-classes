@@ -1,13 +1,10 @@
 import React from "react";
 import { Button } from "@heroui/react";
 import {
-  Calendar,
-  LayoutGrid,
-  List,
-  Save,
-  Check,
-  X,
-} from "lucide-react";
+  AlignHorizontallyBoldIcon,
+  AlignLeftBoldIcon,
+  CheckIcon,
+} from "@heroui/shared-icons";
 import {
   CommonInput,
   CommonSelect,
@@ -86,7 +83,7 @@ export const AttendanceFilterBar: React.FC<AttendanceFilterBarProps> = ({
               className="h-10 w-10 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-200 cursor-pointer"
               title={viewMode === "table" ? "Switch to Cards" : "Switch to Table"}
             >
-              {viewMode === "table" ? <LayoutGrid size={16} /> : <List size={16} />}
+              {viewMode === "table" ? <AlignHorizontallyBoldIcon width={16} height={16} /> : <AlignLeftBoldIcon width={16} height={16} />}
             </Button>
 
             <Button
@@ -95,7 +92,7 @@ export const AttendanceFilterBar: React.FC<AttendanceFilterBarProps> = ({
               isLoading={isSaving}
               isDisabled={studentCount === 0}
               className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold shadow-xs rounded-xl h-10 px-4 text-xs font-heading cursor-pointer"
-              startContent={!isSaving && <Save size={15} />}
+              startContent={!isSaving && <CheckIcon width={15} height={15} />}
             >
               Save Attendance
             </Button>

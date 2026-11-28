@@ -1,6 +1,6 @@
 import React from "react";
 import { Button, ButtonProps } from "@heroui/react";
-import { RefreshCw, ArrowLeft, Plus } from "lucide-react";
+import { LoadingIcon, ArrowLeftIcon, Plus } from "@heroui/shared-icons";
 
 export type CommonButtonVariant =
   | "primary"
@@ -89,7 +89,7 @@ export const RefreshButton: React.FC<{
   <CommonButton
     variant="light"
     size="sm"
-    startContent={<RefreshCw size={14} className={isLoading ? "animate-spin" : ""} />}
+    startContent={<LoadingIcon width={14} height={14} className={isLoading ? "animate-spin" : ""} />}
     onPress={onPress}
     className={className}
   >
@@ -108,7 +108,7 @@ export const BackButton: React.FC<{
   <CommonButton
     variant="flat"
     size="sm"
-    startContent={<ArrowLeft size={15} />}
+    startContent={<ArrowLeftIcon width={15} height={15} />}
     onPress={onPress}
     className={className}
   >
@@ -125,7 +125,7 @@ export const PrimaryActionButton: React.FC<{
   isLoading?: boolean;
   className?: string;
   children: React.ReactNode;
-}> = ({ onPress, startIcon = <Plus size={15} />, isLoading = false, className = "", children }) => (
+}> = ({ onPress, startIcon = <Plus fill="currentColor" size={15} />, isLoading = false, className = "", children }) => (
   <CommonButton
     variant="primary"
     size="sm"

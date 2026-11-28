@@ -1,6 +1,14 @@
 import React from "react";
 import { Avatar, Chip, Button } from "@heroui/react";
-import { Phone, School, Calendar, Users, Plus, Award, MapPin } from "lucide-react";
+import {
+  HeadphonesIcon,
+  TagUser,
+  CalendarBoldIcon,
+  User,
+  Plus,
+  Activity,
+  AnchorIcon,
+} from "@heroui/shared-icons";
 import { CommonCardView, CommonTableView } from "../../../../components/common";
 import { StudentItem, formatDateDMY } from "../students.types";
 
@@ -28,7 +36,7 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
   const emptyContent = (
     <div className="flex flex-col items-center justify-center p-8 md:p-12 text-center bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border dark:border-zinc-800 shadow-2xs">
       <div className="w-14 h-14 rounded-2xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center mb-3">
-        <Users size={28} />
+        <User fill="currentColor" width={28} height={28} />
       </div>
       <h3 className="font-bold text-base text-meraki-deep-teal dark:text-white font-heading">
         No Students Found
@@ -41,7 +49,7 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
       <Button
         size="sm"
         onPress={onAddNew}
-        startContent={<Plus size={15} />}
+        startContent={<Plus fill="currentColor" width={15} height={15} />}
         className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs h-9 px-4 font-heading shadow-xs"
       >
         Add First Student
@@ -60,7 +68,7 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
           title: student.name,
           subtitle: `Roll ${student.rollNo}`,
           avatarText: student.name.charAt(0),
-          avatarUrl: student.photoUrl || undefined,
+          avatarSrc: student.photoUrl || undefined,
           badge: { label: student.batch },
           stats: {
             left: {
@@ -76,13 +84,13 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
             },
           },
           details: [
-            { label: "Student Mobile", value: student.phone, icon: Phone },
-            ...(student.parentPhone ? [{ label: "Parent WhatsApp", value: student.parentPhone, icon: Phone }] : []),
-            ...(student.schoolName ? [{ label: "School", value: student.schoolName, icon: School }] : []),
-            ...(student.previousMarks ? [{ label: "Prev Marks", value: student.previousMarks, icon: Award }] : []),
-            ...(student.dateOfAdmission ? [{ label: "Admission", value: formatDateDMY(student.dateOfAdmission), icon: Calendar }] : []),
-            ...(student.address ? [{ label: "Address", value: student.address, icon: MapPin }] : []),
-            ...(student.dob ? [{ label: "Date of Birth", value: formatDateDMY(student.dob), icon: Calendar }] : []),
+            { label: "Student Mobile", value: student.phone, icon: HeadphonesIcon },
+            ...(student.parentPhone ? [{ label: "Parent WhatsApp", value: student.parentPhone, icon: HeadphonesIcon }] : []),
+            ...(student.schoolName ? [{ label: "School", value: student.schoolName, icon: TagUser }] : []),
+            ...(student.previousMarks ? [{ label: "Prev Marks", value: student.previousMarks, icon: Activity }] : []),
+            ...(student.dateOfAdmission ? [{ label: "Admission", value: formatDateDMY(student.dateOfAdmission), icon: CalendarBoldIcon }] : []),
+            ...(student.address ? [{ label: "Address", value: student.address, icon: AnchorIcon }] : []),
+            ...(student.dob ? [{ label: "Date of Birth", value: formatDateDMY(student.dob), icon: CalendarBoldIcon }] : []),
           ],
           footer: {
             left: "",
@@ -171,7 +179,7 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
           renderCell: (s:any) => (
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 text-zinc-800 dark:text-zinc-200">
-                <Phone size={11} className="text-zinc-600 dark:text-zinc-400" />
+                <HeadphonesIcon width={11} height={11} className="text-zinc-600 dark:text-zinc-400" />
                 <span className="font-mono text-xs font-medium">{s.phone}</span>
               </div>
               {s.parentPhone && (

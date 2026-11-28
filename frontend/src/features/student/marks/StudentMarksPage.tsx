@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Card, CardBody, Chip, Button, Skeleton } from "@heroui/react";
-import { Award, Trophy, Download, Calendar, CheckCircle2, AlertCircle, FileText, BarChart2 } from "lucide-react";
+import { Activity, ForwardIcon, CalendarBoldIcon, NewFile } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { formatDateDMY } from "@meraki/shared";
 import { getSession } from "../../../lib/auth";
@@ -55,7 +55,7 @@ export default function StudentMarksPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight flex items-center gap-2.5 font-heading">
             <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <Award className="w-5 h-5" />
+              <Activity fill="currentColor" className="w-5 h-5" />
             </div>
             Test Marks & Performance Scorecard
           </h1>
@@ -65,7 +65,7 @@ export default function StudentMarksPage() {
         </div>
 
         <Button
-          startContent={<Download className="w-4 h-4" />}
+          startContent={<ForwardIcon className="w-4 h-4" />}
           className="w-full sm:w-auto bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl shadow-xs h-9 px-4 text-xs font-heading"
           onPress={() => toast.success(`Exported Official Marksheet PDF for ${user?.name || "Student"}`)}
         >
@@ -88,39 +88,48 @@ export default function StudentMarksPage() {
           </CardBody>
         </Card>
 
-        <Card className="bg-white dark:bg-zinc-900 border-none rounded-2xl shadow-xs dark:shadow-none">
-          <CardBody className="p-4">
-            <span className="text-[11px] font-bold text-meraki-muted uppercase block">Average Score</span>
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xs dark:shadow-none hover:border-meraki-teal/40 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold text-meraki-muted dark:text-zinc-400 uppercase tracking-wider block font-heading">Average Score</span>
             {isLoading ? (
               <Skeleton className="h-7 w-16 rounded-lg mt-1" />
             ) : (
-              <p className="text-2xl font-black text-meraki-teal font-mono mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-meraki-teal font-mono mt-1">
                 {aggregatePercent}%
               </p>
             )}
           </CardBody>
         </Card>
 
-        <Card className="bg-white dark:bg-zinc-900 border-none rounded-2xl shadow-xs dark:shadow-none">
-          <CardBody className="p-4">
-            <span className="text-[11px] font-bold text-meraki-muted uppercase block">Positive (+) Remarks</span>
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xs dark:shadow-none hover:border-emerald-300/60 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold text-meraki-muted dark:text-zinc-400 uppercase tracking-wider block font-heading">Positive (+) Remarks</span>
             {isLoading ? (
               <Skeleton className="h-7 w-12 rounded-lg mt-1" />
             ) : (
-              <p className="text-2xl font-black text-emerald-600 font-mono mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-emerald-600 font-mono mt-1">
                 {positiveCount}
               </p>
             )}
           </CardBody>
         </Card>
 
-        <Card className="bg-white dark:bg-zinc-900 border-none rounded-2xl shadow-xs dark:shadow-none">
-          <CardBody className="p-4">
-            <span className="text-[11px] font-bold text-meraki-muted uppercase block">Needs Attention (-)</span>
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xs dark:shadow-none hover:border-amber-300/60 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold text-meraki-muted dark:text-zinc-400 uppercase tracking-wider block font-heading">Needs Attention (-)</span>
             {isLoading ? (
               <Skeleton className="h-7 w-12 rounded-lg mt-1" />
             ) : (
-              <p className="text-2xl font-black text-amber-600 font-mono mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-amber-600 font-mono mt-1">
                 {needsAttentionCount}
               </p>
             )}
@@ -190,7 +199,7 @@ export default function StudentMarksPage() {
             <Card className="bg-white dark:bg-zinc-900 rounded-2xl border-none shadow-xs dark:shadow-none p-8 text-center">
               <CardBody className="flex flex-col items-center justify-center space-y-2">
                 <div className="w-12 h-12 rounded-2xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center mb-1">
-                  <FileText className="w-6 h-6" />
+                  <NewFile width={24} height={24} fill="currentColor" />
                 </div>
                 <h3 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
                   No Daily Class Tests Recorded
@@ -209,16 +218,17 @@ export default function StudentMarksPage() {
               return (
                 <Card
                   key={ct.id}
-                  className="bg-white dark:bg-zinc-900 rounded-2xl border-none shadow-xs hover:shadow-md dark:shadow-none transition-all"
+                  shadow="none"
+                  className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs hover:border-meraki-teal/40 hover:shadow-md dark:shadow-none transition-all"
                 >
-                  <CardBody className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <CardBody className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-visible">
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-meraki-teal/10 text-meraki-teal">
                           {ct.subject}
                         </span>
                         <span className="text-xs text-meraki-muted font-mono flex items-center gap-1">
-                          <Calendar className="w-3 h-3" /> {formatDateDMY(ct.testDate)}
+                          <CalendarBoldIcon className="w-3 h-3" /> {formatDateDMY(ct.testDate)}
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded-md font-bold text-xs ${
@@ -268,7 +278,7 @@ export default function StudentMarksPage() {
             <Card className="bg-white dark:bg-zinc-900 rounded-2xl border-none shadow-xs dark:shadow-none p-8 text-center">
               <CardBody className="flex flex-col items-center justify-center space-y-2">
                 <div className="w-12 h-12 rounded-2xl bg-meraki-lavender/10 text-meraki-lavender flex items-center justify-center mb-1">
-                  <BarChart2 className="w-6 h-6" />
+                  <Activity fill="currentColor" className="w-6 h-6" />
                 </div>
                 <h3 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
                   No General Tests Recorded
@@ -299,7 +309,7 @@ export default function StudentMarksPage() {
                           {gt.subject}
                         </span>
                         <span className="text-xs text-meraki-muted font-mono flex items-center gap-1">
-                          <Calendar className="w-3 h-3" /> {formatDateDMY(gt.testDate)}
+                          <CalendarBoldIcon className="w-3 h-3" /> {formatDateDMY(gt.testDate)}
                         </span>
                         <span
                           className={`px-2 py-0.5 rounded-md font-bold text-xs ${

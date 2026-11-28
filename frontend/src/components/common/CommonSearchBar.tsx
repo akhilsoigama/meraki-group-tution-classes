@@ -1,6 +1,6 @@
 import React from "react";
 import { Input } from "@heroui/react";
-import { Search, X } from "lucide-react";
+import { SearchIcon, CloseIcon } from "@heroui/shared-icons";
 
 export interface CommonSearchBarProps {
   value: string;
@@ -52,7 +52,7 @@ export default function CommonSearchBar({
         isDisabled={isDisabled}
         autoFocus={autoFocus}
         startContent={
-          <Search
+          <SearchIcon
             className={`${
               isSmall ? "w-3.5 h-3.5" : "w-4 h-4"
             } text-meraki-muted dark:text-zinc-400 shrink-0`}
@@ -66,7 +66,7 @@ export default function CommonSearchBar({
               className="p-1 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer"
               title="Clear search"
             >
-              <X className={isSmall ? "w-3 h-3" : "w-3.5 h-3.5"} />
+              <CloseIcon className={isSmall ? "w-3 h-3" : "w-3.5 h-3.5"} />
             </button>
           ) : null
         }

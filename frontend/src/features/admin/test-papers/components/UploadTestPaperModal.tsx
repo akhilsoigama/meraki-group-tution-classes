@@ -8,14 +8,13 @@ import {
   Button,
 } from "@heroui/react";
 import {
-  FileText,
-  GraduationCap,
-  Layers,
-  BookOpen,
-  Clock,
-  Calendar,
-  CheckCircle2,
-} from "lucide-react";
+  NewFile,
+  TagUser,
+  CopyDocumentBulkIcon,
+  AddNoteBulkIcon,
+  ClockCircleLinearIcon,
+  CheckIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import {
   CommonInput,
@@ -139,7 +138,8 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
       size="lg"
       scrollBehavior="inside"
       classNames={{
-        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-meraki-surface dark:bg-zinc-900 mx-3 my-auto max-h-[92vh]",
+        wrapper: "p-4 sm:p-6",
+        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-meraki-surface dark:bg-zinc-900 mx-auto my-auto max-h-[85vh]",
         header: "border-b border-meraki-border dark:border-zinc-800 pb-3",
         footer: "border-t border-meraki-border dark:border-zinc-800 pt-3",
       }}
@@ -148,7 +148,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
         <ModalHeader className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-meraki-teal/10 dark:bg-teal-950/50 text-meraki-teal dark:text-teal-400 flex items-center justify-center">
-              <FileText className="w-4 h-4" />
+              <NewFile className="w-4 h-4" />
             </div>
             <h2 className="text-base font-extrabold text-meraki-deep-teal dark:text-white font-heading">
               Upload Question Paper
@@ -170,7 +170,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               if (errors.testTitle) setErrors({ ...errors, testTitle: undefined as any });
             }}
             error={errors.testTitle}
-            startContent={<FileText size={15} className={errors.testTitle ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+            startContent={<NewFile size={15} className={errors.testTitle ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -180,7 +180,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               placeholder="Select Class"
               value={className}
               onValueChange={setClassName}
-              startContent={<GraduationCap size={15} className="text-meraki-teal shrink-0" />}
+              startContent={<TagUser size={15} className="text-meraki-teal shrink-0" />}
               options={CLASS_OPTIONS}
             />
 
@@ -190,7 +190,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               placeholder="Select Evaluation Type"
               value={testType}
               onValueChange={(val) => setTestType(val as any)}
-              startContent={<Layers size={15} className="text-meraki-teal shrink-0" />}
+              startContent={<CopyDocumentBulkIcon width={15} height={15} fill="currentColor" className="text-meraki-teal shrink-0" />}
               options={TEST_TYPE_OPTIONS}
             />
           </div>
@@ -206,7 +206,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
                 if (errors.subject) setErrors({ ...errors, subject: undefined as any });
               }}
               error={errors.subject}
-              startContent={<BookOpen size={15} className={errors.subject ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+              startContent={<AddNoteBulkIcon width={15} height={15} fill="currentColor" className={errors.subject ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
             />
 
             <CommonInput
@@ -222,7 +222,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               min={10}
               max={100}
               error={errors.totalMarks}
-              startContent={<FileText size={15} className={errors.totalMarks ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+              startContent={<NewFile width={15} height={15} fill="currentColor" className={errors.totalMarks ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
             />
 
             <CommonInput
@@ -238,7 +238,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               min={15}
               max={300}
               error={errors.durationMinutes}
-              startContent={<Clock size={15} className={errors.durationMinutes ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+              startContent={<ClockCircleLinearIcon width={15} height={15} className={errors.durationMinutes ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
             />
           </div>
 
@@ -271,7 +271,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
             size="sm"
             isLoading={createMutation.isPending}
             onPress={handleSubmit}
-            startContent={!createMutation.isPending && <CheckCircle2 size={15} />}
+            startContent={!createMutation.isPending && <CheckIcon width={15} height={15} />}
           >
             Publish Question Paper
           </Button>

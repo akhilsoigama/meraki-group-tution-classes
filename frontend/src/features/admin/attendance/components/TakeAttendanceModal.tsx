@@ -9,13 +9,13 @@ import {
   Avatar,
 } from "@heroui/react";
 import {
-  Calendar,
-  CheckCircle2,
-  XCircle,
-  AlertCircle,
-  CheckCheck,
-  RefreshCw,
-} from "lucide-react";
+  CalendarBoldIcon,
+  CheckIcon,
+  DangerIcon,
+  InfoCircleIcon,
+  CheckLinearIcon,
+  LoadingIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import {
   useAttendanceQuery,
@@ -228,7 +228,8 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
       size="3xl"
       scrollBehavior="inside"
       classNames={{
-        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-2 sm:mx-3 my-auto max-h-[92vh]",
+        wrapper: "p-4 sm:p-6",
+        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto max-h-[85vh]",
         header: "border-b border-meraki-border dark:border-zinc-800 pb-3",
         footer: "border-t border-meraki-border dark:border-zinc-800 pt-3",
       }}
@@ -237,7 +238,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
         <ModalHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0">
-              <Calendar className="w-5 h-5" />
+              <CalendarBoldIcon className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-sm sm:text-base font-extrabold text-meraki-deep-teal dark:text-white font-heading">
@@ -299,7 +300,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
           {/* Duplicate Session Notice: Single Daily Session Enforcement */}
           {isAlreadyRegistered && (
             <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs font-heading">
-              <AlertCircle className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
+              <InfoCircleIcon fill="currentColor" className="w-4 h-4 shrink-0 text-amber-600 dark:text-amber-400" />
               <span>
                 <strong>Attendance Already Registered:</strong> A record for {selectedClass} on {formatDateDMY(selectedDate)} exists. Submitting will update the existing session.
               </span>
@@ -317,22 +318,22 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
               />
             </div>
 
-            <div className="flex items-center gap-2 self-end sm:self-auto">
+            <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
               <Button
                 size="sm"
                 variant="flat"
-                startContent={<CheckCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />}
+                startContent={<CheckLinearIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />}
                 onPress={() => handleMarkAll("PRESENT")}
-                className="text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 hover:bg-emerald-200/60 dark:bg-emerald-950/60 rounded-xl font-heading shadow-2xs cursor-pointer"
+                className="flex-1 sm:flex-none text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100/70 hover:bg-emerald-200/60 dark:bg-emerald-950/60 rounded-xl font-heading shadow-2xs cursor-pointer"
               >
-                1-Click Mark All Present
+                Mark All Present
               </Button>
               <Button
                 size="sm"
                 variant="light"
-                startContent={<XCircle className="w-4 h-4 text-rose-500" />}
+                startContent={<DangerIcon fill="currentColor" className="w-4 h-4 text-rose-500 shrink-0" />}
                 onPress={() => handleMarkAll("ABSENT")}
-                className="text-xs font-bold text-rose-600 dark:text-rose-400 rounded-xl cursor-pointer"
+                className="text-xs font-bold text-rose-600 dark:text-rose-400 rounded-xl cursor-pointer shrink-0"
               >
                 All Absent
               </Button>
@@ -342,7 +343,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
           {/* Student Roster List */}
           {isLoading ? (
             <div className="p-8 text-center text-xs text-meraki-muted space-y-2">
-              <RefreshCw className="w-6 h-6 animate-spin mx-auto text-meraki-teal" />
+              <LoadingIcon className="w-6 h-6 animate-spin mx-auto text-meraki-teal" />
               <p>Loading enrolled students...</p>
             </div>
           ) : filteredStudents.length === 0 ? (
@@ -457,7 +458,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
           <PrimaryActionButton
             isLoading={bulkMutation.isPending}
             onPress={handleSaveAttendance}
-            startIcon={<CheckCircle2 className="w-4 h-4" />}
+            startIcon={<CheckIcon className="w-4 h-4" />}
           >
             {isAlreadyRegistered ? "Update Attendance" : "Save Attendance"}
           </PrimaryActionButton>

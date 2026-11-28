@@ -11,13 +11,13 @@ import {
   DropdownMenu,
   DropdownItem,
 } from "@heroui/react";
-import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import { EllipsisIcon, EditIcon, Plus, DeleteIcon } from "@heroui/shared-icons";
 
 export interface CommonCardConfig {
   title: string;
   subtitle?: string;
   avatarText?: string;
-  avatarUrl?: string;
+  avatarSrc?: string;
   badge?: {
     label: string;
     color?: "default" | "primary" | "secondary" | "success" | "warning" | "danger";
@@ -38,7 +38,7 @@ export interface CommonCardConfig {
   details?: Array<{
     label: string;
     value: string | number | undefined | null;
-    icon?: React.ComponentType<{ size?: number | string; className?: string }>;
+    icon?: React.ComponentType<{ className?: string; fill?: string }>;
   }>;
   customBody?: React.ReactNode;
   footer?: {
@@ -156,7 +156,7 @@ export default function CommonCardView<T>({
               <div className="p-4 pb-3 flex items-start justify-between gap-3">
                 <div className="flex items-center gap-3 min-w-0">
                   <Avatar
-                    src={cfg.avatarUrl}
+                    src={cfg.avatarSrc || undefined}
                     name={cfg.avatarText || cfg.title.charAt(0)}
                     size="md"
                     className="bg-meraki-teal/15 text-meraki-teal dark:bg-meraki-teal/20 font-bold text-sm shrink-0"
@@ -202,14 +202,14 @@ export default function CommonCardView<T>({
                           aria-label="Card Actions"
                           className="w-8 h-8 min-w-8 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 rounded-lg"
                         >
-                          <MoreVertical size={16} />
+                          <EllipsisIcon width={16} height={16} />
                         </Button>
                       </DropdownTrigger>
                       <DropdownMenu aria-label="Actions">
                         {cfg.actions.onEdit ? (
                           <DropdownItem
                             key="edit"
-                            startContent={<Pencil size={14} className="text-zinc-500" />}
+                            startContent={<EditIcon width={14} height={14} className="text-zinc-500" />}
                             onPress={cfg.actions.onEdit}
                           >
                             {cfg.actions.editLabel || "Edit"}
@@ -218,7 +218,7 @@ export default function CommonCardView<T>({
                         {cfg.actions.onCreateNew ? (
                           <DropdownItem
                             key="new"
-                            startContent={<Plus size={14} className="text-zinc-500" />}
+                            startContent={<Plus fill="currentColor" size={14} className="text-zinc-500" />}
                             onPress={cfg.actions.onCreateNew}
                           >
                             {cfg.actions.createLabel || "Create New"}
@@ -229,7 +229,7 @@ export default function CommonCardView<T>({
                             key="delete"
                             color="danger"
                             className="text-danger"
-                            startContent={<Trash2 size={14} />}
+                            startContent={<DeleteIcon width={14} height={14} />}
                             onPress={cfg.actions.onDelete}
                           >
                             {cfg.actions.deleteLabel || "Delete"}
@@ -295,7 +295,7 @@ export default function CommonCardView<T>({
                         className="flex items-center justify-between text-zinc-600 dark:text-zinc-400"
                       >
                         <span className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 text-[11px] truncate max-w-[110px]">
-                          {IconComp && <IconComp size={12} className="text-zinc-600 dark:text-zinc-400 shrink-0" />}
+                          {IconComp && <IconComp fill="currentColor" className="w-3 h-3 text-zinc-600 dark:text-zinc-400 shrink-0" />}
                           {detail.label}
                         </span>
                         <span className="font-mono text-zinc-800 dark:text-zinc-200 text-xs font-medium truncate max-w-[170px]">

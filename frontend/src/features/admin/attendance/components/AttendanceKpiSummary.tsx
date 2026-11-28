@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, CardBody } from "@heroui/react";
-import { Users, CheckCircle2, XCircle, Clock } from "lucide-react";
+import { TagUser, SuccessIcon, DangerIcon, ClockCircleLinearIcon } from "@heroui/shared-icons";
 
 export interface AttendanceKpiSummaryProps {
   stats: {
@@ -36,7 +36,7 @@ export const AttendanceKpiSummary: React.FC<AttendanceKpiSummaryProps> = ({
             </p>
           </div>
           <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-slate-100 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-300 flex items-center justify-center shrink-0">
-            <Users className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <TagUser className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           </div>
         </CardBody>
       </Card>
@@ -71,7 +71,7 @@ export const AttendanceKpiSummary: React.FC<AttendanceKpiSummaryProps> = ({
             </p>
           </div>
           <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-            <CheckCircle2 className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <SuccessIcon fill="currentColor" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           </div>
         </CardBody>
       </Card>
@@ -106,7 +106,7 @@ export const AttendanceKpiSummary: React.FC<AttendanceKpiSummaryProps> = ({
             </p>
           </div>
           <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
-            <XCircle className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <DangerIcon fill="currentColor" className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           </div>
         </CardBody>
       </Card>
@@ -126,7 +126,7 @@ export const AttendanceKpiSummary: React.FC<AttendanceKpiSummaryProps> = ({
             </p>
           </div>
           <div className="w-8 h-8 sm:w-11 sm:h-11 rounded-xl sm:rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/50 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0">
-            <Clock className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+            <ClockCircleLinearIcon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
           </div>
         </CardBody>
       </Card>

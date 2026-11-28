@@ -501,7 +501,7 @@ export default function AppLayout() {
         </Navbar>
 
         {/* Dynamic Route Content (Safe Area Padding pb-28 on mobile for bottom dock) */}
-        <main className="flex-1 p-4 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-7xl w-full mx-auto animate-page-enter">
+        <main className="flex-1 p-3.5 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-7xl w-full mx-auto overflow-x-hidden animate-page-enter">
           <Suspense fallback={<PageLoadingFallback />}>
             <Outlet />
           </Suspense>

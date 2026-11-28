@@ -12,21 +12,19 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  GraduationCap,
-  Pencil,
+  TagUser,
+  EditIcon,
   User,
-  Phone,
-  Mail,
-  Hash,
-  School,
-  Calendar,
-  CreditCard,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowRight,
-  ArrowLeft,
-  Users,
-} from "lucide-react";
+  HeadphonesIcon,
+  MailIcon,
+  Scale,
+  InvalidCardIcon,
+  SuccessIcon,
+  WarningIcon,
+  ArrowRightIcon,
+  ArrowLeftIcon,
+  CheckIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { studentsApi } from "../students.api";
 import { studentFormSchema } from "../students.schema";
@@ -370,8 +368,9 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         size="2xl"
         isDismissable={false}
         classNames={{
+          wrapper: "p-4 sm:p-6",
           backdrop: "bg-slate-900/60 backdrop-blur-xs",
-          base: "border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl rounded-2xl max-h-[92vh] overflow-hidden flex flex-col",
+          base: "border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl rounded-2xl mx-auto my-auto max-h-[85vh] overflow-hidden flex flex-col",
           header: "border-b border-zinc-100 dark:border-zinc-800 py-3.5 px-6 shrink-0",
           body: "p-0 overflow-y-auto flex-1",
           footer: "border-t border-zinc-100 dark:border-zinc-800 py-3 px-6 shrink-0 bg-zinc-50/50 dark:bg-zinc-900/50",
@@ -384,7 +383,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
               <ModalHeader className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center shrink-0">
-                    {isEdit ? <Pencil className="w-5 h-5" /> : <GraduationCap className="w-5 h-5" />}
+                    {isEdit ? <EditIcon className="w-5 h-5" /> : <TagUser className="w-5 h-5" />}
                   </div>
                   <div>
                     <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white font-heading">
@@ -426,7 +425,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                         <User className="w-3.5 h-3.5" />
                         <span>1. Personal Details</span>
                         {isPhoneValid && formData.name.length >= 3 && (
-                          <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
+                          <SuccessIcon className="w-3 h-3 text-emerald-500 shrink-0" />
                         )}
                       </div>
                     }
@@ -435,7 +434,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     key="academic"
                     title={
                       <div className="flex items-center gap-1.5">
-                        <School className="w-3.5 h-3.5" />
+                        <TagUser className="w-3.5 h-3.5" />
                         <span>2. Academic Info</span>
                       </div>
                     }
@@ -444,10 +443,10 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     key="batch-fee"
                     title={
                       <div className="flex items-center gap-1.5">
-                        <CreditCard className="w-3.5 h-3.5" />
+                        <InvalidCardIcon className="w-3.5 h-3.5" />
                         <span>3. Fee & Batch Allocation</span>
                         {formData.rollNo.trim() && (
-                          <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
+                          <SuccessIcon className="w-3 h-3 text-emerald-500 shrink-0" />
                         )}
                       </div>
                     }
@@ -515,11 +514,11 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                           handleChange("phone", val);
                         }}
                         error={errors.phone}
-                        startContent={<Phone className="w-4 h-4 text-zinc-400" />}
+                        startContent={<HeadphonesIcon className="w-4 h-4 text-zinc-400" />}
                         endContent={
                           isPhoneValid ? (
                             <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                              <CheckCircle2 className="w-3.5 h-3.5" /> Valid
+                              <SuccessIcon className="w-3.5 h-3.5" /> Valid
                             </span>
                           ) : null
                         }
@@ -536,7 +535,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                         value={formData.email}
                         onChange={(e) => handleChange("email", e.target.value)}
                         error={errors.email}
-                        startContent={<Mail className="w-4 h-4 text-zinc-400" />}
+                        startContent={<MailIcon className="w-4 h-4 text-zinc-400" />}
                         helperText="For sending welcome credentials & reports"
                       />
 
@@ -576,7 +575,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                   <div className="space-y-4 animate-fadeIn">
                     <div className="p-3.5 rounded-xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/60 dark:border-teal-800/40 text-xs text-meraki-deep-teal dark:text-teal-300">
                       <p className="font-bold flex items-center gap-1.5 font-heading">
-                        <GraduationCap className="w-4 h-4 text-meraki-teal shrink-0" />
+                        <TagUser className="w-4 h-4 text-meraki-teal shrink-0" />
                         Academic Profile & Parent Contact
                       </p>
                       <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
@@ -604,7 +603,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                         placeholder="e.g. St. Xavier's High School"
                         value={formData.schoolName}
                         onChange={(e) => handleChange("schoolName", e.target.value)}
-                        startContent={<School className="w-4 h-4 text-zinc-400" />}
+                        startContent={<TagUser className="w-4 h-4 text-zinc-400" />}
                       />
                     </div>
 
@@ -620,11 +619,11 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                         handleChange("parentPhone", val);
                       }}
                       error={errors.parentPhone}
-                      startContent={<Users className="w-4 h-4 text-zinc-400" />}
+                      startContent={<User className="w-4 h-4 text-zinc-400" />}
                       endContent={
                         isParentPhoneValid ? (
                           <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Valid
+                            <SuccessIcon className="w-3.5 h-3.5" /> Valid
                           </span>
                         ) : null
                       }
@@ -640,7 +639,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                   <div className="space-y-4 animate-fadeIn">
                     <div className="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-300">
                       <p className="font-bold flex items-center gap-1.5 font-heading">
-                        <CreditCard className="w-4 h-4 text-amber-600 shrink-0" />
+                        <InvalidCardIcon className="w-4 h-4 text-amber-600 shrink-0" />
                         Batch Schedule & Installment Schedule
                       </p>
                       <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
@@ -668,7 +667,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                         value={formData.rollNo}
                         onChange={(e) => handleChange("rollNo", e.target.value)}
                         error={errors.rollNo}
-                        startContent={<Hash className="w-4 h-4 text-zinc-400" />}
+                        startContent={<Scale className="w-4 h-4 text-zinc-400" />}
                         helperText="Unique identifier for marks & attendance tracking"
                       />
                     </div>
@@ -746,7 +745,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     <Button
                       size="sm"
                       variant="flat"
-                      startContent={<ArrowLeft className="w-3.5 h-3.5" />}
+                      startContent={<ArrowLeftIcon className="w-3.5 h-3.5" />}
                       className="text-xs font-bold rounded-xl cursor-pointer"
                       onPress={() => {
                         if (activeTab === "batch-fee") setActiveTab("academic");
@@ -772,7 +771,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     <Button
                       size="sm"
                       color="primary"
-                      endContent={<ArrowRight className="w-3.5 h-3.5" />}
+                      endContent={<ArrowRightIcon className="w-3.5 h-3.5" />}
                       className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs cursor-pointer font-heading"
                       onPress={handleNextTab}
                     >
@@ -783,6 +782,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                       size="sm"
                       color="primary"
                       isLoading={isSubmitting}
+                      startContent={!isSubmitting && <CheckIcon className="w-4 h-4" />}
                       className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs cursor-pointer font-heading px-5"
                       onPress={handleSubmit}
                     >
@@ -804,14 +804,15 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
           size="sm"
           placement="center"
           classNames={{
-            base: "border border-amber-200 dark:border-amber-900 bg-white dark:bg-zinc-900 rounded-2xl p-2",
+            wrapper: "p-4 sm:p-6",
+            base: "border border-amber-200 dark:border-amber-900 bg-white dark:bg-zinc-900 rounded-2xl p-2 mx-auto my-auto",
           }}
         >
           <ModalContent>
             {() => (
               <>
                 <ModalHeader className="flex items-center gap-2 text-amber-600">
-                  <AlertTriangle className="w-5 h-5 shrink-0" />
+                  <WarningIcon className="w-5 h-5 shrink-0" />
                   <span className="font-bold text-sm font-heading">Discard Unsaved Changes?</span>
                 </ModalHeader>
                 <ModalBody className="py-2 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">

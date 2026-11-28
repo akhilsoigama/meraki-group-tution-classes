@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody } from "@heroui/react";
-import { HelpCircle } from "lucide-react";
+import { InfoCircleIcon } from "@heroui/shared-icons";
 import { StudentQueryItem, QueryFilterStatus } from "../queries.types";
 import { StudentQueryCard } from "./StudentQueryCard";
 import { StudentQueriesFilterBar } from "./StudentQueriesFilterBar";
@@ -61,7 +61,7 @@ export const StudentQueriesDataView: React.FC<StudentQueriesDataViewProps> = ({
         <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border border-dashed p-8 text-center">
           <CardBody className="flex flex-col items-center justify-center space-y-2.5">
             <div className="w-12 h-12 rounded-2xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <HelpCircle className="w-6 h-6" />
+              <InfoCircleIcon fill="currentColor" className="w-6 h-6" />
             </div>
             <h3 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
               {filter === "ALL" ? "No Questions Yet" : `No ${filter === "RESOLVED" ? "Answered" : "Under Review"} Doubts`}

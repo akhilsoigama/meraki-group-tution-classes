@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, Avatar, Skeleton } from "@heroui/react";
-import { Award } from "lucide-react";
+import { Activity } from "@heroui/shared-icons";
 import { StudentScoreRow } from "../marks.types";
 
 export interface MarksheetCardListProps {
@@ -200,7 +200,7 @@ export const MarksheetCardList: React.FC<MarksheetCardListProps> = ({
         })
       ) : (
         <Card className="bg-white dark:bg-zinc-900 border border-meraki-border dark:border-zinc-800 shadow-xs dark:shadow-none p-8 text-center rounded-2xl">
-          <Award className="w-8 h-8 text-meraki-muted/60 mx-auto mb-2" />
+          <Activity fill="currentColor" className="w-8 h-8 text-meraki-muted/60 mx-auto mb-2" />
           <p className="text-xs font-semibold font-heading text-meraki-muted dark:text-zinc-400">
             {searchQuery ? "No students match your search." : "No enrolled students found in this batch."}
           </p>

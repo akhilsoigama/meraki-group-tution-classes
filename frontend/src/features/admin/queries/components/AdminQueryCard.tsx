@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Card, CardBody, Button, Avatar } from "@heroui/react";
-import { CheckCircle2, Send } from "lucide-react";
+import { SuccessIcon, SendFilledIcon } from "@heroui/shared-icons";
 import { formatDateDMY } from "@meraki/shared";
 import { AdminQueryItem } from "../queries.types";
 
@@ -30,7 +30,7 @@ export const AdminQueryCard: React.FC<AdminQueryCardProps> = ({
     <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs hover:border-meraki-teal/30 transition-colors">
       <CardBody className="p-5 sm:p-6 space-y-4">
         {/* Header: Student Info & Status Badge */}
-        <div className="flex items-start justify-between gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 sm:gap-4">
           <div className="flex items-center gap-3">
             <Avatar
               name={query.studentName}
@@ -75,7 +75,7 @@ export const AdminQueryCard: React.FC<AdminQueryCardProps> = ({
         {query.reply && (
           <div className="bg-meraki-teal/5 dark:bg-meraki-teal/10 border border-meraki-teal/20 p-4 rounded-xl text-xs space-y-1">
             <div className="flex items-center gap-1.5 text-meraki-teal font-bold font-heading">
-              <CheckCircle2 className="w-3.5 h-3.5" />
+              <SuccessIcon fill="currentColor" className="w-3.5 h-3.5" />
               <span>Faculty Resolution Reply:</span>
             </div>
             <p className="text-meraki-text dark:text-zinc-300 pl-5 leading-relaxed">{query.reply}</p>
@@ -84,7 +84,7 @@ export const AdminQueryCard: React.FC<AdminQueryCardProps> = ({
 
         {/* If pending: fast reply box */}
         {!isResolved && (
-          <div className="flex items-center gap-2 pt-2">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2">
             <input
               type="text"
               value={replyText}
@@ -94,7 +94,7 @@ export const AdminQueryCard: React.FC<AdminQueryCardProps> = ({
               className="flex-1 px-3.5 py-2.5 bg-meraki-bg dark:bg-zinc-800 border border-meraki-border dark:border-zinc-700 rounded-xl text-xs text-meraki-text dark:text-white focus:outline-none focus:ring-2 focus:ring-meraki-teal/30 focus:border-meraki-teal"
             />
             <Button
-              startContent={<Send className="w-4 h-4" />}
+              startContent={<SendFilledIcon className="w-4 h-4" />}
               className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs shadow-xs font-heading cursor-pointer shrink-0"
               isLoading={isResolving}
               onPress={handleSend}

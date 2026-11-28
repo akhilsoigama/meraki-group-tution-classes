@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Button } from "@heroui/react";
-import { Download, RefreshCw, FileText, Eye } from "lucide-react";
+import { LoadingIcon, EyeIcon } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { getSession } from "../../../lib/auth";
 import { useStudentWorksheetsQuery as useWorksheetsQuery } from "./worksheets.queries";
@@ -73,7 +73,7 @@ export default function StudentWorksheetsPage() {
         <Button
           size="sm"
           variant="flat"
-          startContent={<Eye className="w-3.5 h-3.5" />}
+          startContent={<EyeIcon className="w-3.5 h-3.5" />}
           className="rounded-xl font-bold text-xs bg-meraki-teal/15 text-meraki-teal hover:bg-meraki-teal/25 dark:bg-teal-950/70 dark:text-teal-300 border-none h-8 px-3 cursor-pointer"
           onPress={() => {
             if (item.fileUrl) {
@@ -102,7 +102,7 @@ export default function StudentWorksheetsPage() {
           onPress={() => refetch()}
           isLoading={isLoading}
           className="bg-slate-100 hover:bg-slate-200 text-meraki-deep-teal dark:bg-zinc-800 dark:text-zinc-200 font-semibold h-9 px-3 text-xs rounded-xl border-none shadow-xs dark:shadow-none"
-          startContent={!isLoading && <RefreshCw size={14} />}
+          startContent={!isLoading && <LoadingIcon width={14} height={14} />}
         >
           Refresh
         </Button>
@@ -164,7 +164,7 @@ export default function StudentWorksheetsPage() {
                 size="sm"
                 fullWidth
                 variant="flat"
-                startContent={<Eye className="w-3.5 h-3.5 shrink-0" />}
+                startContent={<EyeIcon className="w-3.5 h-3.5 shrink-0" />}
                 className="w-full rounded-xl font-bold text-xs bg-meraki-teal/15 text-meraki-teal hover:bg-meraki-teal/25 dark:bg-teal-950/70 dark:text-teal-300 border-none h-8 px-3 cursor-pointer"
                 onPress={() => {
                   if (item.fileUrl) {

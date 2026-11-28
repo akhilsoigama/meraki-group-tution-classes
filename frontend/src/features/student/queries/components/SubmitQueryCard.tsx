@@ -1,6 +1,6 @@
 import React, { useState, useRef } from "react";
 import { Card, CardBody, Button } from "@heroui/react";
-import { Plus, Send, Camera, AlertCircle } from "lucide-react";
+import { Plus, SendFilledIcon, Camera } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { CommonInput, CommonSelect, CommonTextarea } from "../../../../components/common";
 import { createQuerySchema } from "../queries.schema";
@@ -103,10 +103,10 @@ export const SubmitQueryCard: React.FC<SubmitQueryCardProps> = ({
   };
 
   return (
-    <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs sticky top-20">
+    <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs lg:sticky lg:top-20">
       <CardBody className="p-5 sm:p-6">
         <h2 className="text-sm font-bold text-meraki-deep-teal dark:text-white flex items-center gap-2 mb-4 font-heading">
-          <Plus className="w-4 h-4 text-meraki-teal" /> Ask a New Question
+          <Plus fill="currentColor" className="w-4 h-4 text-meraki-teal" /> Ask a New Question
         </h2>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -206,7 +206,7 @@ export const SubmitQueryCard: React.FC<SubmitQueryCardProps> = ({
               <Button
                 size="sm"
                 variant="flat"
-                startContent={<Camera className="w-3.5 h-3.5 text-meraki-teal" />}
+                startContent={<Camera fill="currentColor" className="w-3.5 h-3.5 text-meraki-teal" />}
                 className="w-full text-xs font-bold text-meraki-teal bg-meraki-teal/10 hover:bg-meraki-teal/20 rounded-lg cursor-pointer font-heading"
                 onPress={() => fileInputRef.current?.click()}
               >
@@ -228,7 +228,7 @@ export const SubmitQueryCard: React.FC<SubmitQueryCardProps> = ({
           <Button
             type="submit"
             isLoading={isSubmitting}
-            startContent={!isSubmitting && <Send className="w-4 h-4" />}
+            startContent={!isSubmitting && <SendFilledIcon className="w-4 h-4" />}
             className="w-full bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl shadow-xs text-xs font-heading cursor-pointer h-10"
           >
             Submit Question

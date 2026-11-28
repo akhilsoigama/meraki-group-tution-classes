@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, CardBody } from "@heroui/react";
-import { CheckCircle2, Clock, Sparkles } from "lucide-react";
+import { SuccessIcon, ClockCircleLinearIcon, Flash } from "@heroui/shared-icons";
 import { formatDateDMY } from "@meraki/shared";
 import { StudentQueryItem } from "../queries.types";
 
@@ -34,7 +34,7 @@ export const StudentQueryCard: React.FC<StudentQueryCardProps> = ({ doubt }) => 
                 : "bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-400 border border-amber-200 dark:border-amber-800"
             }`}
           >
-            {isResolved ? <CheckCircle2 size={12} /> : <Clock size={12} />}
+            {isResolved ? <SuccessIcon fill="currentColor" width={12} height={12} /> : <ClockCircleLinearIcon width={12} height={12} />}
             {isResolved ? "Answered" : "Under Review"}
           </span>
         </div>
@@ -54,7 +54,7 @@ export const StudentQueryCard: React.FC<StudentQueryCardProps> = ({ doubt }) => 
           <div className="mt-3 p-4 bg-meraki-soft-lavender/30 dark:bg-zinc-800/60 rounded-xl border border-purple-200/50 dark:border-zinc-700/60 space-y-2">
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-meraki-deep-teal dark:text-white font-heading flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-meraki-lavender" />
+                <Flash className="w-3.5 h-3.5 text-meraki-lavender" />
                 {doubt.resolution?.teacherName || "Faculty Answer"}
               </span>
               <span className="text-[10px] text-meraki-muted font-mono">

@@ -7,7 +7,7 @@ import {
   ModalFooter,
   Button,
 } from "@heroui/react";
-import { Pencil, Trash2 } from "lucide-react";
+import { EditIcon, DeleteIcon, CheckIcon } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { api } from "../../../../lib/api";
 import {
@@ -125,14 +125,17 @@ export const EditTestModal: React.FC<EditTestModalProps> = ({
       onOpenChange={onOpenChange}
       placement="center"
       size="xl"
-      className="max-w-xl mx-4"
+      classNames={{
+        wrapper: "p-4 sm:p-6",
+        base: "max-w-xl mx-auto my-auto max-h-[85vh] rounded-2xl",
+      }}
     >
       <ModalContent>
         {(onClose) => (
           <>
             <ModalHeader className="flex items-center gap-3 px-6 pt-6 pb-4 border-b border-meraki-border dark:border-zinc-800">
               <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/50 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0">
-                <Pencil className="w-5 h-5" />
+                <EditIcon className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-meraki-deep-teal dark:text-white font-heading">
@@ -196,7 +199,7 @@ export const EditTestModal: React.FC<EditTestModalProps> = ({
                 variant="light"
                 color="danger"
                 isLoading={isDeleting}
-                startContent={!isDeleting && <Trash2 size={13} />}
+                startContent={!isDeleting && <DeleteIcon width={13} height={13} />}
                 onPress={() => handleDelete(onClose)}
                 className="rounded-xl font-semibold text-xs text-rose-600"
               >
@@ -214,6 +217,7 @@ export const EditTestModal: React.FC<EditTestModalProps> = ({
                 <Button
                   size="sm"
                   isLoading={isUpdating}
+                  startContent={!isUpdating && <CheckIcon className="w-4 h-4" />}
                   onPress={() => handleUpdate(onClose)}
                   className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs font-heading shadow-xs h-9 px-4"
                 >

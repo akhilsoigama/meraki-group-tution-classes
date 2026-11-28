@@ -49,7 +49,8 @@ export const CommonModal: React.FC<CommonModalProps> = ({
       hideCloseButton={hideCloseButton}
       placement="center"
       classNames={{
-        base: `rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-3 my-auto shadow-2xl overflow-hidden ${className}`,
+        wrapper: "p-4 sm:p-6",
+        base: `rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto max-h-[85vh] shadow-2xl overflow-hidden ${className}`,
         header: "border-b border-slate-100 dark:border-zinc-800/80 pb-3.5 pt-4 px-5 sm:px-6",
         body: "py-4 px-5 sm:px-6 space-y-4 max-h-[75vh] overflow-y-auto",
         footer: "border-t border-slate-100 dark:border-zinc-800/80 pt-3 pb-4 px-5 sm:px-6 flex items-center justify-end gap-2.5",

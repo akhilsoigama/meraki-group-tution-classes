@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, CardBody, Button, Chip } from "@heroui/react";
-import { GraduationCap, CheckCircle2, AlertCircle, Plus, Users } from "lucide-react";
+import { TagUser, SuccessIcon, InfoCircleIcon, Plus, User } from "@heroui/shared-icons";
 import { StandardOverviewItem } from "../attendance.types";
 
 interface StandardsSummaryCardsProps {
@@ -53,14 +53,14 @@ export const StandardsSummaryCards: React.FC<StandardsSummaryCardsProps> = ({
                         : "bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400"
                     }`}
                   >
-                    <GraduationCap className="w-5 h-5" />
+                    <TagUser fill="currentColor" className="w-5 h-5" />
                   </div>
                   <div>
                     <h3 className="font-extrabold text-base text-meraki-deep-teal dark:text-white font-heading">
                       {item.label}
                     </h3>
                     <div className="flex items-center gap-1.5 text-xs text-meraki-muted font-mono mt-0.5">
-                      <Users className="w-3.5 h-3.5" />
+                      <User fill="currentColor" className="w-3.5 h-3.5" />
                       <span>{item.enrolledCount} Enrolled</span>
                     </div>
                   </div>
@@ -86,7 +86,7 @@ export const StandardsSummaryCards: React.FC<StandardsSummaryCardsProps> = ({
                   <div className="space-y-1.5">
                     <div className="flex items-center justify-between text-xs font-mono">
                       <span className="inline-flex items-center gap-1 font-bold text-emerald-600 dark:text-emerald-400">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <SuccessIcon fill="currentColor" className="w-3.5 h-3.5" />
                         Marked ({item.todayRate})
                       </span>
                       <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">
@@ -104,13 +104,13 @@ export const StandardsSummaryCards: React.FC<StandardsSummaryCardsProps> = ({
                 ) : (
                   <div className="flex items-center justify-between gap-2">
                     <span className="inline-flex items-center gap-1 text-xs font-medium text-amber-600 dark:text-amber-400">
-                      <AlertCircle className="w-3.5 h-3.5" />
+                      <InfoCircleIcon fill="currentColor" className="w-3.5 h-3.5" />
                       Pending Today
                     </span>
                     <Button
                       size="sm"
                       variant="flat"
-                      startContent={<Plus className="w-3 h-3" />}
+                      startContent={<Plus fill="currentColor" className="w-3 h-3" />}
                       className="h-7 text-[11px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 rounded-lg px-2.5 font-heading"
                       onPress={(e) => {
                         onQuickTakeAttendance(item.standard);

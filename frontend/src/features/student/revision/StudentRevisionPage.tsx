@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Button, Chip } from "@heroui/react";
-import { BookOpen, Download, Lock } from "lucide-react";
+import { AddNoteBulkIcon, ForwardIcon, Lock } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { getSession } from "../../../lib/auth";
 import { DataViewContainer } from "../../../components/common";
@@ -151,7 +151,7 @@ export default function StudentRevisionPage() {
           size="sm"
           variant="flat"
           className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal font-bold h-8 px-3 text-xs rounded-xl border-none"
-          startContent={<Download size={13} />}
+          startContent={<ForwardIcon width={13} height={13} />}
           onPress={() => toast.success(`Downloading ${item.title}`)}
         >
           PDF
@@ -164,9 +164,9 @@ export default function StudentRevisionPage() {
     <Card
       key={item.id}
       shadow="none"
-      className="bg-meraki-surface dark:bg-zinc-900 border-none rounded-2xl shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+      className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 hover:border-meraki-teal/40 dark:hover:border-teal-500/40 rounded-2xl shadow-xs dark:shadow-none hover:shadow-md transition-all flex flex-col justify-between"
     >
-      <CardBody className="p-4 sm:p-5 flex flex-col justify-between space-y-4">
+      <CardBody className="p-4 sm:p-5 flex flex-col justify-between space-y-4 overflow-visible">
         <div>
           <div className="flex items-center justify-between gap-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-meraki-lavender bg-meraki-soft-lavender dark:bg-purple-950/60 dark:text-purple-300 px-2 py-0.5 rounded-md">
@@ -196,7 +196,7 @@ export default function StudentRevisionPage() {
             size="sm"
             variant="flat"
             className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal font-bold h-8 px-3 text-xs rounded-xl border-none"
-            startContent={<Download size={13} />}
+            startContent={<ForwardIcon width={13} height={13} />}
             onPress={() => toast.success(`Downloading ${item.title}`)}
           >
             Download PDF
@@ -213,7 +213,7 @@ export default function StudentRevisionPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <BookOpen className="w-5 h-5" />
+              <AddNoteBulkIcon className="w-5 h-5" />
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
               Class {studentClass} Revision & Formula Sheets
@@ -225,7 +225,7 @@ export default function StudentRevisionPage() {
         </div>
 
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-meraki-soft-lavender dark:bg-purple-950/60 border border-purple-200/70 dark:border-purple-800/60 text-meraki-lavender dark:text-purple-300 text-xs font-bold shrink-0">
-          <Lock className="w-3.5 h-3.5 text-meraki-lavender" />
+          <Lock fill="currentColor" className="w-3.5 h-3.5 text-meraki-lavender" />
           <span>Locked: Class {studentClass} Enrolled</span>
         </div>
       </div>

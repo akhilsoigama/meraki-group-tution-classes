@@ -7,7 +7,7 @@ import {
   ModalFooter,
   Button,
 } from "@heroui/react";
-import { Bell, Send, Check } from "lucide-react";
+import { Notification, SendFilledIcon, CheckIcon } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { CommonInput, CommonSelect, CommonTextarea } from "../../../../components/common";
 import { AnnouncementType, AnnouncementItem, CreateAnnouncementDTO } from "../announcements.types";
@@ -77,7 +77,8 @@ export const AnnouncementFormModal: React.FC<AnnouncementFormModalProps> = ({
       placement="center"
       size="lg"
       classNames={{
-        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-2 my-auto",
+        wrapper: "p-4 sm:p-6",
+        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto max-h-[85vh]",
         header: "border-b border-meraki-border dark:border-zinc-800 pb-3",
         footer: "border-t border-meraki-border dark:border-zinc-800 pt-3",
       }}
@@ -86,7 +87,7 @@ export const AnnouncementFormModal: React.FC<AnnouncementFormModalProps> = ({
         <form onSubmit={handleSubmit}>
           <ModalHeader className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center shrink-0">
-              <Bell className="w-5 h-5" />
+              <Notification fill="currentColor" className="w-5 h-5" />
             </div>
             <div>
               <h2 className="text-base font-extrabold text-meraki-deep-teal dark:text-white font-heading">
@@ -134,7 +135,7 @@ export const AnnouncementFormModal: React.FC<AnnouncementFormModalProps> = ({
             <Button
               type="submit"
               isLoading={isLoading}
-              startContent={!isLoading && (isEdit ? <Check className="w-4 h-4" /> : <Send className="w-4 h-4" />)}
+              startContent={!isLoading && (isEdit ? <CheckIcon className="w-4 h-4" /> : <SendFilledIcon className="w-4 h-4" />)}
               className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs shadow-xs font-heading cursor-pointer"
             >
               {isEdit ? "Update Notice" : "Broadcast Notice"}

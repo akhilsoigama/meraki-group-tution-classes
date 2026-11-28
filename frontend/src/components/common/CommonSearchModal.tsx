@@ -6,7 +6,7 @@ import {
   ModalBody,
   Input,
 } from "@heroui/react";
-import { Search, X } from "lucide-react";
+import { SearchIcon, CloseIcon } from "@heroui/shared-icons";
 
 export interface CommonSearchModalProps<T> {
   isOpen: boolean;
@@ -88,7 +88,7 @@ export function CommonSearchModal<T>({
             placeholder={placeholder}
             value={query}
             onValueChange={setQuery}
-            startContent={<Search size={16} className="text-meraki-muted shrink-0" />}
+            startContent={<SearchIcon width={16} height={16} className="text-meraki-muted shrink-0" />}
             endContent={
               query ? (
                 <button
@@ -96,7 +96,7 @@ export function CommonSearchModal<T>({
                   onClick={() => setQuery("")}
                   className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
                 >
-                  <X size={14} />
+                  <CloseIcon width={14} height={14} />
                 </button>
               ) : null
             }
