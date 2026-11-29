@@ -125,6 +125,7 @@ export const EditTestModal: React.FC<EditTestModalProps> = ({
       onOpenChange={onOpenChange}
       placement="center"
       size="xl"
+      scrollBehavior="inside"
       className="max-w-xl mx-4"
     >
       <ModalContent>

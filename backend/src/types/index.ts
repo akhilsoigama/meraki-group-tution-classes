@@ -1,4 +1,5 @@
 // Central TypeScript definitions for Backend
+import "@fastify/jwt";
 
 export type Role = "ADMIN" | "STUDENT" | "USER" | "TEACHER";
 
@@ -6,6 +7,8 @@ export interface User {
   id: number;
   name: string;
   phone: string;
+  email?: string;
+  photoUrl?: string;
   role: Role;
   className?: "9th" | "10th" | "11th" | "12th";
   batch?: "Batch A" | "Batch B" | string;
@@ -21,6 +24,8 @@ export interface AuthJWTPayload {
   className?: "9th" | "10th" | "11th" | "12th";
   batch?: "Batch A" | "Batch B" | string;
   rollNo?: string;
+  photoUrl?: string;
+  email?: string;
   iat?: number;
   exp?: number;
 }

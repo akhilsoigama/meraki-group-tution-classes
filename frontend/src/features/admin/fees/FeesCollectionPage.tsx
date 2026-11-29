@@ -115,7 +115,7 @@ export default function FeesCollectionPage() {
   const startCollectPayment = (record: FeeRecord) => {
     setPaymentForm({
       feeId: record.id,
-      studentName: record.studentName,
+      studentName: record.studentName || "",
       month: record.month,
       amount: String(record.amountDue),
       mode: "UPI",
@@ -413,6 +413,7 @@ export default function FeesCollectionPage() {
         onOpenChange={onPaymentOpenChange}
         placement="center"
         size="md"
+        scrollBehavior="inside"
         classNames={{
           base: "rounded-2xl border border-meraki-border bg-meraki-surface dark:bg-zinc-900 mx-3 my-auto",
           header: "border-b border-meraki-border dark:border-zinc-800 pb-3",

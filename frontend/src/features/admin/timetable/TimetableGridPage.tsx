@@ -347,7 +347,7 @@ export default function TimetableGridPage() {
       </div>
 
       {/* HeroUI Edit Slot Modal */}
-      <Modal isOpen={isOpen} onClose={onClose} size="md" className="rounded-2xl">
+      <Modal isOpen={isOpen} onClose={onClose} size="md" scrollBehavior="inside" className="rounded-2xl">
         <ModalContent className="bg-meraki-surface dark:bg-zinc-900 p-2">
           {editingSlot && (
             <>

@@ -210,13 +210,19 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
       if (!trimmedRoll) {
         newErrors.rollNo = "Roll number is required";
       } else {
+        const currentTargetBatch = `${formData.className} (${formData.batch})`;
         const isDuplicate = existingStudents.some(
           (s) =>
             String(s.rollNo).trim().toLowerCase() === trimmedRoll.toLowerCase() &&
+            (s.status || "ACTIVE") === "ACTIVE" &&
+            (formData.status || "ACTIVE") === "ACTIVE" &&
+            (s.batch?.toLowerCase() === currentTargetBatch.toLowerCase() ||
+              (s.className?.toLowerCase() === formData.className.toLowerCase() &&
+                s.batch?.toLowerCase().includes(formData.batch.toLowerCase()))) &&
             s.id !== (studentId || initialData?.id)
         );
         if (isDuplicate) {
-          newErrors.rollNo = `Roll ${trimmedRoll} is already registered with another student`;
+          newErrors.rollNo = `Roll #${trimmedRoll} is already assigned to an active student in ${formData.className} (${formData.batch})`;
         }
       }
     }
@@ -369,12 +375,13 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         placement="center"
         size="2xl"
         isDismissable={false}
+        scrollBehavior="inside"
         classNames={{
           backdrop: "bg-slate-900/60 backdrop-blur-xs",
-          base: "border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl rounded-2xl max-h-[92vh] overflow-hidden flex flex-col",
-          header: "border-b border-zinc-100 dark:border-zinc-800 py-3.5 px-6 shrink-0",
+          base: "border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl rounded-2xl max-h-[92vh] overflow-hidden flex flex-col mx-2 sm:mx-auto my-auto",
+          header: "border-b border-zinc-100 dark:border-zinc-800 py-3 px-4 sm:px-6 shrink-0",
           body: "p-0 overflow-y-auto flex-1",
-          footer: "border-t border-zinc-100 dark:border-zinc-800 py-3 px-6 shrink-0 bg-zinc-50/50 dark:bg-zinc-900/50",
+          footer: "border-t border-zinc-100 dark:border-zinc-800 py-3 px-4 sm:px-6 shrink-0 bg-zinc-50/50 dark:bg-zinc-900/50",
         }}
       >
         <ModalContent>
@@ -406,7 +413,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
               </ModalHeader>
 
               {/* Multi-Tab Navigation */}
-              <div className="px-6 pt-3 pb-2 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/40 dark:bg-zinc-900/40">
+              <div className="px-3 sm:px-6 pt-2 pb-1.5 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/40 dark:bg-zinc-900/40 overflow-x-auto no-scrollbar">
                 <Tabs
                   selectedKey={activeTab}
                   onSelectionChange={(key) => setActiveTab(String(key))}
@@ -414,17 +421,19 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                   color="primary"
                   variant="underlined"
                   classNames={{
-                    tabList: "gap-6 p-0",
-                    tab: "h-9 px-1 text-xs font-heading font-bold",
+                    tabList: "gap-2 sm:gap-6 p-0 w-full overflow-x-auto no-scrollbar",
+                    tab: "h-9 px-1.5 sm:px-1 text-[11px] sm:text-xs font-heading font-bold shrink-0",
                     cursor: "bg-meraki-teal",
                   }}
                 >
                   <Tab
                     key="personal"
                     title={
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
                         <User className="w-3.5 h-3.5" />
-                        <span>1. Personal Details</span>
+                        <span className="hidden sm:inline">1. </span>
+                        <span>Personal</span>
+                        <span className="hidden sm:inline"> Details</span>
                         {isPhoneValid && formData.name.length >= 3 && (
                           <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
                         )}
@@ -434,18 +443,22 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                   <Tab
                     key="academic"
                     title={
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
                         <School className="w-3.5 h-3.5" />
-                        <span>2. Academic Info</span>
+                        <span className="hidden sm:inline">2. </span>
+                        <span>Academic</span>
+                        <span className="hidden sm:inline"> Info</span>
                       </div>
                     }
                   />
                   <Tab
                     key="batch-fee"
                     title={
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 whitespace-nowrap">
                         <CreditCard className="w-3.5 h-3.5" />
-                        <span>3. Fee & Batch Allocation</span>
+                        <span className="hidden sm:inline">3. </span>
+                        <span>Fee & Batch</span>
+                        <span className="hidden sm:inline"> Allocation</span>
                         {formData.rollNo.trim() && (
                           <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
                         )}
@@ -456,7 +469,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
               </div>
 
               {/* Modal Body: Active Tab Content */}
-              <ModalBody className="p-6 space-y-4">
+              <ModalBody className="p-4 sm:p-6 space-y-4">
                 {/* ==================================================== */}
                 {/* TAB 1: PERSONAL DETAILS                              */}
                 {/* ==================================================== */}
@@ -747,7 +760,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                       size="sm"
                       variant="flat"
                       startContent={<ArrowLeft className="w-3.5 h-3.5" />}
-                      className="text-xs font-bold rounded-xl cursor-pointer"
+                      className="text-xs font-bold rounded-xl h-10 sm:h-9 touch-manipulation cursor-pointer"
                       onPress={() => {
                         if (activeTab === "batch-fee") setActiveTab("academic");
                         else if (activeTab === "academic") setActiveTab("personal");
@@ -762,7 +775,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                   <Button
                     size="sm"
                     variant="light"
-                    className="text-xs font-bold text-zinc-600 dark:text-zinc-400 rounded-xl cursor-pointer"
+                    className="text-xs font-bold text-zinc-600 dark:text-zinc-400 rounded-xl h-10 sm:h-9 touch-manipulation cursor-pointer"
                     onPress={handleSafeClose}
                   >
                     Cancel
@@ -773,7 +786,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                       size="sm"
                       color="primary"
                       endContent={<ArrowRight className="w-3.5 h-3.5" />}
-                      className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs cursor-pointer font-heading"
+                      className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs h-10 sm:h-9 touch-manipulation cursor-pointer font-heading"
                       onPress={handleNextTab}
                     >
                       {activeTab === "personal" ? "Next: Academic Info" : "Next: Fee & Batch"}
@@ -783,7 +796,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                       size="sm"
                       color="primary"
                       isLoading={isSubmitting}
-                      className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs cursor-pointer font-heading px-5"
+                      className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs h-10 sm:h-9 touch-manipulation cursor-pointer font-heading px-4 sm:px-5"
                       onPress={handleSubmit}
                     >
                       {isEdit ? "Update Student" : "Complete Admission"}

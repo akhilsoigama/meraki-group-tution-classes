@@ -45,6 +45,21 @@ export const api = {
       const res = await trpc.auth.me.query();
       return { success: true, user: res?.user };
     },
+
+    async getProfile() {
+      const res = await trpc.auth.getProfile.query();
+      return { success: true, profile: res as any };
+    },
+
+    async updateProfile(data: { name?: string; phone?: string; email?: string; photoUrl?: string; address?: string; dob?: string }) {
+      const res = await trpc.auth.updateProfile.mutate(data);
+      return { success: true, profile: res as any };
+    },
+
+    async changePassword(data: { oldPassword: string; newPassword: string }) {
+      const res = await trpc.auth.changePassword.mutate(data);
+      return { success: true, data: res };
+    },
   },
 
   // Expenses via tRPC

@@ -6,9 +6,11 @@ const { Pool } = pkg;
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: process.env.DATABASE_URL?.includes("sslmode=require") ? { rejectUnauthorized: false } : undefined,
-  max: 20,                   // Max concurrent DB connections (default was 10)
-  idleTimeoutMillis: 30000,  // Close idle connections after 30 seconds
-  connectionTimeoutMillis: 5000, // Timeout if no connection available in 5s
+  max: 20,                   // Max concurrent DB connections
+  idleTimeoutMillis: 60000,  // Keep idle connections alive for 60 seconds to avoid reconnect churn
+  connectionTimeoutMillis: 10000, // Allow 10s for DNS resolution and Neon cold-start handshake
+  keepAlive: true,
+  keepAliveInitialDelayMillis: 10000,
 });
 
 export const db = drizzle(pool);
@@ -18,6 +20,10 @@ export { pool };
 export async function initDbColumns() {
   try {
     await pool.query(`
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT;
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(150);
+      ALTER TABLE students DROP CONSTRAINT IF EXISTS students_roll_no_unique;
+      ALTER TABLE students DROP CONSTRAINT IF EXISTS students_roll_no_key;
       ALTER TABLE students ADD COLUMN IF NOT EXISTS dob DATE;
       ALTER TABLE students ADD COLUMN IF NOT EXISTS payment_plan VARCHAR(20) DEFAULT '1_MONTH';
       ALTER TABLE students ADD COLUMN IF NOT EXISTS total_course_fee NUMERIC(10, 2) DEFAULT '10800';
@@ -98,6 +104,18 @@ export async function initDbColumns() {
         schedule JSONB NOT NULL,
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
       );
+
+      -- Ensure permanent Institute Admin user exists in database
+      INSERT INTO users (name, phone, email, password, role)
+      VALUES (
+        'Institute Admin',
+        '9999999999',
+        'admin@merakituitions.com',
+        '$2b$10$u9T2WQBfswf1z1uljaP6BOwl7DVS5TJV9Qa0xMfIJ3Jb4/iIB50Xa',
+        'TEACHER'
+      )
+      ON CONFLICT (phone) DO UPDATE
+      SET role = 'TEACHER';
     `);
   } catch {
     // Handled safely

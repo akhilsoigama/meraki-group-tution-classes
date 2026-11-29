@@ -1,6 +1,6 @@
 import React from "react";
 import { Avatar, Chip, Button } from "@heroui/react";
-import { Phone, School, Calendar, Users, Plus, Award, MapPin } from "lucide-react";
+import { Phone, School, Calendar, Users, Plus, Award, MapPin, UserCheck } from "lucide-react";
 import { CommonCardView, CommonTableView } from "../../../../components/common";
 import { StudentItem, formatDateDMY } from "../students.types";
 
@@ -11,6 +11,7 @@ interface StudentsDataViewProps {
   onEdit: (student: StudentItem) => void;
   onDelete: (student: StudentItem) => void;
   onAddNew: () => void;
+  onToggleStatus?: (student: StudentItem) => void;
   search: string;
   selectedBatch: string;
 }
@@ -22,6 +23,7 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
   onEdit,
   onDelete,
   onAddNew,
+  onToggleStatus,
   search,
   selectedBatch,
 }) => {
@@ -92,6 +94,21 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
             onEdit: () => onEdit(student),
             onCreateNew: onAddNew,
             onDelete: () => onDelete(student),
+            customActions: onToggleStatus
+              ? [
+                  {
+                    key: "toggle-status",
+                    label: student.status === "INACTIVE" ? "Mark as Active" : "Mark as Inactive / Left",
+                    icon: (
+                      <UserCheck
+                        size={14}
+                        className={student.status === "INACTIVE" ? "text-emerald-500" : "text-amber-500"}
+                      />
+                    ),
+                    onPress: () => onToggleStatus(student),
+                  },
+                ]
+              : undefined,
             editLabel: "Edit Student",
             createLabel: "Enroll New Student",
             deleteLabel: "Delete Student",
@@ -217,6 +234,21 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
         onEdit: () => onEdit(s),
         onCreateNew: onAddNew,
         onDelete: () => onDelete(s),
+        customActions: onToggleStatus
+          ? [
+              {
+                key: "toggle-status",
+                label: s.status === "INACTIVE" ? "Mark as Active" : "Mark as Inactive / Left",
+                icon: (
+                  <UserCheck
+                    size={14}
+                    className={s.status === "INACTIVE" ? "text-emerald-500" : "text-amber-500"}
+                  />
+                ),
+                onPress: () => onToggleStatus(s),
+              },
+            ]
+          : undefined,
         editLabel: "Edit Student",
         createLabel: "Enroll New Student",
         deleteLabel: "Delete Student",

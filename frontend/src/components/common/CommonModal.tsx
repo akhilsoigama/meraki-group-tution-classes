@@ -17,6 +17,7 @@ export interface CommonModalProps {
   children: React.ReactNode;
   footer?: React.ReactNode;
   size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "full";
+  scrollBehavior?: "inside" | "outside" | "normal";
   isDismissable?: boolean;
   backdrop?: "transparent" | "opaque" | "blur";
   className?: string;
@@ -33,6 +34,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
   children,
   footer,
   size = "md",
+  scrollBehavior = "inside",
   isDismissable = true,
   backdrop = "blur",
   className = "",
@@ -45,6 +47,7 @@ export const CommonModal: React.FC<CommonModalProps> = ({
       onOpenChange={onOpenChange}
       size={size}
       backdrop={backdrop}
+      scrollBehavior={scrollBehavior}
       isDismissable={isDismissable}
       hideCloseButton={hideCloseButton}
       placement="center"

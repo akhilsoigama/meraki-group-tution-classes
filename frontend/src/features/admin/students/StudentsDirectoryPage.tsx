@@ -15,6 +15,7 @@ export default function StudentsDirectoryPage() {
   const [search, setSearch] = useState("");
   const [selectedStandard, setSelectedStandard] = useState("all");
   const [selectedBatch, setSelectedBatch] = useState("all");
+  const [selectedStatus, setSelectedStatus] = useState("ALL");
   const [viewMode, setViewMode] = useState<"card" | "table">("card");
   const [page, setPage] = useState(1);
   const rowsPerPage = 8;
@@ -29,7 +30,7 @@ export default function StudentsDirectoryPage() {
   // Auto-reset to page 1 whenever filters change
   useEffect(() => {
     setPage(1);
-  }, [search, selectedStandard, selectedBatch]);
+  }, [search, selectedStandard, selectedBatch, selectedStatus]);
 
   const fetchStudents = async () => {
     setIsLoading(true);
@@ -129,15 +130,19 @@ export default function StudentsDirectoryPage() {
         selectedBatch === "all" ||
         student.batch.toLowerCase().includes(selectedBatch.toLowerCase());
 
+      const matchesStatus =
+        selectedStatus === "ALL" ||
+        (student.status || "ACTIVE").toUpperCase() === selectedStatus.toUpperCase();
+
       const matchesSearch =
         !search.trim() ||
         student.name.toLowerCase().includes(search.toLowerCase()) ||
         student.rollNo.toLowerCase().includes(search.toLowerCase()) ||
         student.phone.includes(search);
 
-      return matchesStandard && matchesBatch && matchesSearch;
+      return matchesStandard && matchesBatch && matchesStatus && matchesSearch;
     });
-  }, [students, search, selectedStandard, selectedBatch]);
+  }, [students, search, selectedStandard, selectedBatch, selectedStatus]);
 
   const totalPages = Math.ceil(filteredStudents.length / rowsPerPage) || 1;
 
@@ -156,6 +161,33 @@ export default function StudentsDirectoryPage() {
   const handleEdit = (student: StudentItem) => {
     setActiveStudent(student);
     setIsFormOpen(true);
+  };
+
+  // Quick 1-Click Status Toggle with 0ms Optimistic UI & Automatic Rollback on Error
+  const handleToggleStatus = async (student: StudentItem) => {
+    const currentStatus = student.status || "ACTIVE";
+    const nextStatus: "ACTIVE" | "INACTIVE" = currentStatus === "ACTIVE" ? "INACTIVE" : "ACTIVE";
+    const nextLabel = nextStatus === "ACTIVE" ? "Active" : "Inactive / Left";
+
+    // 1. Optimistic Update: Update React state IMMEDIATELY (0ms perceived latency!)
+    setStudents((prev) =>
+      prev.map((s) => (s.id === student.id ? { ...s, status: nextStatus } : s))
+    );
+    toast.success(`Marked ${student.name} as ${nextLabel}`);
+
+    // 2. Background Sync
+    try {
+      await studentsApi.update(Number(student.id), {
+        status: nextStatus,
+      });
+    } catch (err: unknown) {
+      // 3. Rollback on failure!
+      setStudents((prev) =>
+        prev.map((s) => (s.id === student.id ? { ...s, status: currentStatus } : s))
+      );
+      const msg = err instanceof Error ? err.message : "Failed to update status";
+      toast.error(`Status update reverted: ${msg}`);
+    }
   };
 
   // Safe Delete Handler using Common ConfirmDeleteModal
@@ -177,32 +209,29 @@ export default function StudentsDirectoryPage() {
 
   return (
     <div className="space-y-6">
-      {/* Dynamic SEO Meta Tags via Helmet */}
       <SEOHead
         title="Student Directory"
         description="Comprehensive directory to enroll, manage, and track student profiles, batch allocations, and parent WhatsApp contacts."
       />
-
-      {/* 1. Header & Filter Controls */}
       <StudentsFilterBar
         search={search}
         onSearchChange={setSearch}
         selectedBatch={selectedBatch}
         onBatchChange={setSelectedBatch}
+        selectedStatus={selectedStatus}
+        onStatusChange={setSelectedStatus}
         viewMode={viewMode}
         onToggleViewMode={() => setViewMode((prev) => (prev === "card" ? "table" : "card"))}
         onAddNew={handleAddNew}
         isLoading={isLoading}
       />
 
-      {/* 2. Standard-wise Switcher Tabs (Attendance Style) */}
       <StudentsStandardTabs
         selectedStandard={selectedStandard}
         onSelectStandard={setSelectedStandard}
         counts={standardCounts}
       />
 
-      {/* 3. Visual Presentation (Cards / Table) */}
       <StudentsDataView
         students={paginatedStudents}
         isLoading={isLoading}
@@ -210,14 +239,14 @@ export default function StudentsDirectoryPage() {
         onEdit={handleEdit}
         onDelete={(student) => setDeletingStudent(student)}
         onAddNew={handleAddNew}
+        onToggleStatus={handleToggleStatus}
         search={search}
         selectedBatch={selectedBatch}
       />
 
-      {/* 3. Pagination */}
       {!isLoading && filteredStudents.length > 0 && totalPages > 1 && (
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-meraki-border dark:border-zinc-800">
-          <p className="text-xs text-meraki-muted font-medium">
+          <p className="text-xs text-meraki-muted font-medium text-center sm:text-left">
             Showing <span className="font-bold text-meraki-deep-teal dark:text-white">{(page - 1) * rowsPerPage + 1}</span> to{" "}
             <span className="font-bold text-meraki-deep-teal dark:text-white">{Math.min(page * rowsPerPage, filteredStudents.length)}</span> of{" "}
             <span className="font-bold text-meraki-deep-teal dark:text-white">{filteredStudents.length}</span> students
@@ -238,7 +267,6 @@ export default function StudentsDirectoryPage() {
         </div>
       )}
 
-      {/* 4. Unified Form Modal (Both Create & Update via studentId / initialData) */}
       <StudentFormModal
         isOpen={isFormOpen}
         onClose={() => {
@@ -255,12 +283,11 @@ export default function StudentsDirectoryPage() {
             );
           } else {
             setStudents((prev) => [savedStudent, ...prev]);
+            fetchStudents();
           }
-          fetchStudents();
         }}
       />
 
-      {/* 5. Common Reusable Delete Confirmation Modal */}
       <ConfirmDeleteModal
         isOpen={Boolean(deletingStudent)}
         onOpenChange={(open) => !open && setDeletingStudent(null)}
@@ -272,7 +299,6 @@ export default function StudentsDirectoryPage() {
         onConfirm={handleDeleteConfirm}
       />
 
-      {/* 6. Common Reusable Quick Search Modal */}
       <CommonSearchModal<StudentItem>
         isOpen={isQuickSearchOpen}
         onClose={() => setIsQuickSearchOpen(false)}

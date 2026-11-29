@@ -1,4 +1,4 @@
-import { eq, ilike, or, and, inArray, sql } from "drizzle-orm";
+import { eq, ne, ilike, or, and, inArray, sql } from "drizzle-orm";
 import bcrypt from "bcrypt";
 import { db } from "../../plugins/db.js";
 import { usersTable, studentsTable, attendanceTable } from "../../db/schemas/index.js";
@@ -193,15 +193,22 @@ export class StudentsService {
       throw new Error(`Phone number ${phone} is already registered with another user`);
     }
 
-    // Check duplicate roll number
+    // Check duplicate roll number ONLY within the same Batch among ACTIVE students
     const existingRoll = await db
-      .select({ id: studentsTable.id })
+      .select({ id: studentsTable.id, name: usersTable.name })
       .from(studentsTable)
-      .where(eq(studentsTable.rollNo, rollNo))
+      .innerJoin(usersTable, eq(studentsTable.userId, usersTable.id))
+      .where(
+        and(
+          eq(studentsTable.rollNo, rollNo),
+          eq(studentsTable.batch, batch),
+          eq(studentsTable.status, "ACTIVE")
+        )
+      )
       .limit(1);
 
     if (existingRoll && existingRoll.length > 0) {
-      throw new Error(`Roll number ${rollNo} is already assigned to another student`);
+      throw new Error(`Roll number ${rollNo} is already assigned to active student '${existingRoll[0].name}' in ${batch}`);
     }
 
     // Hash default initial password
@@ -286,16 +293,34 @@ export class StudentsService {
       throw new Error(`Student with ID ${id} not found`);
     }
 
-    // Check roll number uniqueness if updated
-    if (dto.rollNo && dto.rollNo !== student.rollNo) {
+    // Check roll number uniqueness ONLY if roll, batch, or status actually changed to ACTIVE
+    const targetRoll = dto.rollNo || student.rollNo;
+    const targetBatch = dto.batch || student.batch;
+    const targetStatus = (dto as any).status || student.status || "ACTIVE";
+
+    const isRollChanged = Boolean(dto.rollNo && dto.rollNo !== student.rollNo);
+    const isBatchChanged = Boolean(dto.batch && dto.batch !== student.batch);
+    const isReactivated = Boolean((dto as any).status === "ACTIVE" && student.status !== "ACTIVE");
+
+    if ((isRollChanged || isBatchChanged || isReactivated) && targetStatus === "ACTIVE") {
       const existingRoll = await db
-        .select({ id: studentsTable.id })
+        .select({ id: studentsTable.id, name: usersTable.name })
         .from(studentsTable)
-        .where(eq(studentsTable.rollNo, dto.rollNo))
+        .innerJoin(usersTable, eq(studentsTable.userId, usersTable.id))
+        .where(
+          and(
+            eq(studentsTable.rollNo, targetRoll),
+            eq(studentsTable.batch, targetBatch),
+            eq(studentsTable.status, "ACTIVE"),
+            ne(studentsTable.id, id)
+          )
+        )
         .limit(1);
 
-      if (existingRoll && existingRoll.length > 0 && existingRoll[0].id !== id) {
-        throw new Error(`Roll number ${dto.rollNo} is already registered with another student`);
+      if (existingRoll && existingRoll.length > 0) {
+        throw new Error(
+          `Roll number ${targetRoll} is already assigned to active student '${existingRoll[0].name}' in ${targetBatch}`
+        );
       }
     }
 
@@ -348,7 +373,26 @@ export class StudentsService {
     await cacheManager.delPrefix("coaching:attendance");
     appLogger.info(`Updated student ID ${id} profile successfully`);
 
-    return await this.getStudentById(id);
+    // Fast-path: return immediately merged data to avoid extra cold join roundtrips
+    return {
+      ...student,
+      ...(dto.name ? { name: dto.name } : {}),
+      ...(dto.phone ? { phone: dto.phone } : {}),
+      ...(dto.rollNo ? { rollNo: dto.rollNo } : {}),
+      ...(dto.batch ? { batch: dto.batch } : {}),
+      ...(dto.email !== undefined ? { email: dto.email || null } : {}),
+      ...(dto.schoolName !== undefined ? { schoolName: dto.schoolName } : {}),
+      ...(dto.parentPhone !== undefined ? { parentPhone: dto.parentPhone } : {}),
+      ...(dto.dob !== undefined ? { dob: dto.dob || null } : {}),
+      ...(dto.address !== undefined ? { address: dto.address || null } : {}),
+      ...((dto as any).pincode !== undefined ? { pincode: (dto as any).pincode || null } : {}),
+      ...((dto as any).photoUrl !== undefined ? { photoUrl: (dto as any).photoUrl || null } : {}),
+      ...((dto as any).previousMarks !== undefined ? { previousMarks: (dto as any).previousMarks || null } : {}),
+      ...((dto as any).dateOfAdmission !== undefined ? { dateOfAdmission: (dto as any).dateOfAdmission || null } : {}),
+      ...(dto.paymentPlan !== undefined ? { paymentPlan: dto.paymentPlan } : {}),
+      ...(dto.feeDueDay !== undefined ? { feeDueDay: Math.min(Math.max(Number(dto.feeDueDay) || 5, 1), 28) } : {}),
+      ...(dto.status !== undefined ? { status: dto.status } : {}),
+    };
   }
 
   async deleteStudent(id: number) {

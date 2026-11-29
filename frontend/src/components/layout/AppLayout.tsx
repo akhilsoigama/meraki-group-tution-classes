@@ -53,6 +53,7 @@ import { api } from "../../lib/api";
 import { getInitialTheme, applyTheme, Theme } from "../../lib/theme";
 import { toast } from "sonner";
 import MerakiBrandLogo from "../common/MerakiBrandLogo";
+import { NotificationDropdown } from "./NotificationDropdown";
 
 export interface NavItem {
   label: string;
@@ -73,6 +74,10 @@ export default function AppLayout() {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = getSession();
+  const isAdmin = user?.role === "ADMIN";
+  const effectiveUserName = isAdmin ? (user?.name && user.name !== "Akhil Soigama" ? user.name : "Institute Admin") : (user?.name || "Student");
+  const effectivePhotoUrl = isAdmin && user?.name === "Akhil Soigama" ? undefined : (user?.photoUrl || undefined);
+  const effectivePhone = isAdmin ? (user?.phone && user.phone !== "9823423424" ? user.phone : "9999999999") : user?.phone;
 
   const [theme, setTheme] = useState<Theme>(getInitialTheme);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
@@ -108,7 +113,6 @@ export default function AppLayout() {
     navigate("/login", { replace: true });
   };
 
-  const isAdmin = user?.role === "ADMIN" || user?.role === "TEACHER";
 
   // Grouped Admin Navigation (Meraki)
   const adminNavGroups: NavGroup[] = [
@@ -373,19 +377,7 @@ export default function AppLayout() {
 
           <NavbarContent justify="end" className="gap-2 sm:gap-3">
             <NavbarItem>
-              <Button
-                isIconOnly
-                radius="full"
-                variant="light"
-                size="sm"
-                onClick={() => navigate(isAdmin ? "/admin/announcements" : "/student/announcements")}
-                aria-label="View Announcements"
-                className="text-meraki-muted hover:text-meraki-deep-teal dark:text-zinc-400 dark:hover:text-white relative w-9 h-9"
-                title="Announcements"
-              >
-                <Notification fill="currentColor" width={18} height={18} className="w-4.5 h-4.5 text-meraki-deep-teal dark:text-zinc-200" />
-                <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-meraki-lavender ring-2 ring-white dark:ring-zinc-900" />
-              </Button>
+              <NotificationDropdown isAdmin={isAdmin} />
             </NavbarItem>
 
             <NavbarItem>
@@ -423,7 +415,8 @@ export default function AppLayout() {
                       isBordered
                       color="primary"
                       size="sm"
-                      name={user?.name ? user.name.charAt(0).toUpperCase() : "M"}
+                      src={effectivePhotoUrl}
+                      name={effectiveUserName ? effectiveUserName.charAt(0).toUpperCase() : "M"}
                       classNames={{
                         base: "w-8 h-8 text-xs font-bold bg-meraki-teal/15 text-meraki-teal ring-meraki-teal/30",
                         name: "font-heading font-bold text-xs text-meraki-teal",
@@ -431,7 +424,7 @@ export default function AppLayout() {
                     />
                     <div className="hidden lg:flex flex-col text-left">
                       <span className="text-xs font-bold text-meraki-deep-teal dark:text-white leading-tight truncate max-w-[120px] font-heading">
-                        {user?.name || "Teacher"}
+                        {effectiveUserName}
                       </span>
                       <span className="text-[10px] text-meraki-muted dark:text-zinc-400 leading-tight font-mono">
                         {user?.role === "ADMIN"
@@ -453,13 +446,14 @@ export default function AppLayout() {
                 >
                   <DropdownItem key="profile_info" className="h-14 gap-2 cursor-default opacity-100" textValue="Signed in">
                     <HeroUser
-                      name={user?.name || "Master Account"}
-                      description={user?.phone ? `+91 ${user.phone}` : (user?.role === "ADMIN" ? "Administrator" : "Student")}
+                      name={effectiveUserName}
+                      description={effectivePhone ? `+91 ${effectivePhone}` : (isAdmin ? "Administrator" : "Student")}
                       avatarProps={{
                         size: "sm",
                         isBordered: true,
                         color: "primary",
-                        name: user?.name ? user.name.charAt(0).toUpperCase() : "M",
+                        src: effectivePhotoUrl,
+                        name: effectiveUserName ? effectiveUserName.charAt(0).toUpperCase() : "M",
                         className: "w-7 h-7 text-[10px] font-bold bg-meraki-teal/15 text-meraki-teal",
                       }}
                       classNames={{
@@ -467,6 +461,14 @@ export default function AppLayout() {
                         description: "text-[11px] text-meraki-muted dark:text-zinc-400 truncate font-mono",
                       }}
                     />
+                  </DropdownItem>
+
+                  <DropdownItem
+                    key="my_profile"
+                    startContent={<AvatarIcon width={16} height={16} className="w-4 h-4 text-meraki-teal" />}
+                    onClick={() => navigate(isAdmin ? "/admin/profile" : "/student/profile")}
+                  >
+                    My Profile & Settings
                   </DropdownItem>
 
                   <DropdownItem

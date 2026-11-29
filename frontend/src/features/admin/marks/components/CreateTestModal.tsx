@@ -75,6 +75,7 @@ export const CreateTestModal: React.FC<CreateTestModalProps> = ({
         onClose();
         setForm({
           testName: "",
+          chapter: "",
           subject: "Mathematics",
           batch: "Batch A",
           totalMarks: defaultTotalMarks,
@@ -97,6 +98,7 @@ export const CreateTestModal: React.FC<CreateTestModalProps> = ({
       onOpenChange={onOpenChange}
       placement="center"
       size="xl"
+      scrollBehavior="inside"
       className="max-w-xl mx-4"
     >
       <ModalContent>

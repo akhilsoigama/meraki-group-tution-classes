@@ -76,6 +76,7 @@ export const AnnouncementFormModal: React.FC<AnnouncementFormModalProps> = ({
       onOpenChange={(open) => !open && onClose()}
       placement="center"
       size="lg"
+      scrollBehavior="inside"
       classNames={{
         base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-2 my-auto",
         header: "border-b border-meraki-border dark:border-zinc-800 pb-3",

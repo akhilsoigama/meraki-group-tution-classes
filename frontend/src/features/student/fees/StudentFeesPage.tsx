@@ -292,7 +292,7 @@ export default function StudentFeesPage() {
       </div>
 
       {/* Printable Receipt Modal */}
-      <Modal isOpen={isOpen} onClose={onClose} size="lg" className="rounded-2xl">
+      <Modal isOpen={isOpen} onClose={onClose} size="lg" scrollBehavior="inside" className="rounded-2xl">
         <ModalContent className="bg-meraki-surface dark:bg-zinc-900 p-2 border border-meraki-border">
           {activeReceipt && (
             <>

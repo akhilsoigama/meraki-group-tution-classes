@@ -22,6 +22,7 @@ const StudentQueriesPage = lazy(() => import("./features/admin/queries/StudentQu
 const AnnouncementsPage = lazy(() => import("./features/admin/announcements/AnnouncementsPage"));
 const ExpensesManagerPage = lazy(() => import("./features/admin/expenses/ExpensesManagerPage"));
 const FeesCollectionPage = lazy(() => import("./features/admin/fees/FeesCollectionPage"));
+const AdminProfilePage = lazy(() => import("./features/admin/profile/AdminProfilePage"));
 
 // Student Feature Pages (Lazy Loaded)
 const StudentDashboard = lazy(() => import("./features/student/dashboard/StudentDashboard"));
@@ -34,6 +35,7 @@ const StudentQuerySubmitPage = lazy(() => import("./features/student/queries/Stu
 const StudentAnnouncementsPage = lazy(() => import("./features/student/announcements/StudentAnnouncementsPage"));
 const StudentFeesPage = lazy(() => import("./features/student/fees/StudentFeesPage"));
 const StudentAttendancePage = lazy(() => import("./features/student/attendance/StudentAttendancePage"));
+const StudentProfilePage = lazy(() => import("./features/student/profile/StudentProfilePage"));
 
 export default function App() {
   return (
@@ -66,6 +68,7 @@ export default function App() {
             <Route path="announcements" element={<AnnouncementsPage />} />
             <Route path="expenses" element={<ExpensesManagerPage />} />
             <Route path="fees" element={<FeesCollectionPage />} />
+            <Route path="profile" element={<AdminProfilePage />} />
           </Route>
 
           <Route path="/teacher/*" element={<Navigate to="/admin" replace />} />
@@ -88,6 +91,7 @@ export default function App() {
             <Route path="announcements" element={<StudentAnnouncementsPage />} />
             <Route path="fees" element={<StudentFeesPage />} />
             <Route path="attendance" element={<StudentAttendancePage />} />
+            <Route path="profile" element={<StudentProfilePage />} />
           </Route>
 
           {/* Default fallback */}

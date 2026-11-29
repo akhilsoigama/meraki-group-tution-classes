@@ -8,6 +8,8 @@ interface StudentsFilterBarProps {
   onSearchChange: (value: string) => void;
   selectedBatch: string;
   onBatchChange: (value: string) => void;
+  selectedStatus: string;
+  onStatusChange: (value: string) => void;
   viewMode: "card" | "table";
   onToggleViewMode: () => void;
   onAddNew: () => void;
@@ -19,6 +21,8 @@ export const StudentsFilterBar: React.FC<StudentsFilterBarProps> = ({
   onSearchChange,
   selectedBatch,
   onBatchChange,
+  selectedStatus,
+  onStatusChange,
   viewMode,
   onToggleViewMode,
   onAddNew,
@@ -27,7 +31,7 @@ export const StudentsFilterBar: React.FC<StudentsFilterBarProps> = ({
   return (
     <div className="space-y-4">
       {/* Header with Title and Add Button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-meraki-border dark:border-zinc-800">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-4 border-b border-meraki-border dark:border-zinc-800">
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl md:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
@@ -44,14 +48,14 @@ export const StudentsFilterBar: React.FC<StudentsFilterBarProps> = ({
           size="sm"
           startContent={<Plus size={16} />}
           onPress={onAddNew}
-          className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold shadow-xs h-9 px-4 text-xs rounded-xl font-heading"
+          className="w-full sm:w-auto bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold shadow-xs h-10 px-4 text-xs rounded-xl font-heading touch-manipulation"
         >
           Add New Student
         </Button>
       </div>
 
-      <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-        <div className="w-full md:max-w-xl">
+      <div className="flex flex-col sm:flex-row gap-2.5 sm:gap-3 items-stretch sm:items-center justify-between">
+        <div className="w-full sm:max-w-md lg:max-w-xl">
           <CommonInput
             value={search}
             onValueChange={onSearchChange}
@@ -60,15 +64,27 @@ export const StudentsFilterBar: React.FC<StudentsFilterBarProps> = ({
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="w-56">
+        <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 w-full sm:w-auto">
+          <div className="flex-1 sm:w-52 sm:flex-initial">
             <CommonSelect
               value={selectedBatch}
               onValueChange={onBatchChange}
               options={[
                 { value: "all", label: "All Batches / Slots" },
-                { value: "Batch A", label: "Batch A (Slot 1: 3:30–5:30 PM)" },
-                { value: "Batch B", label: "Batch B (Slot 2: 5:30–7:30 PM)" },
+                { value: "Batch A", label: "Batch A (Slot 1)" },
+                { value: "Batch B", label: "Batch B (Slot 2)" },
+              ]}
+            />
+          </div>
+
+          <div className="w-36 sm:w-36">
+            <CommonSelect
+              value={selectedStatus}
+              onValueChange={onStatusChange}
+              options={[
+                { value: "ALL", label: "All Status" },
+                { value: "ACTIVE", label: "Active Students" },
+                { value: "INACTIVE", label: "Inactive / Left" },
               ]}
             />
           </div>
@@ -84,9 +100,10 @@ export const StudentsFilterBar: React.FC<StudentsFilterBarProps> = ({
                 <LayoutGrid size={15} className="text-meraki-teal" />
               )
             }
-            className="h-10 px-3.5 rounded-xl border-meraki-border hover:border-meraki-teal bg-meraki-surface dark:bg-zinc-900 text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 font-heading shadow-2xs"
+            className="h-10 px-3.5 rounded-xl border-meraki-border hover:border-meraki-teal bg-meraki-surface dark:bg-zinc-900 text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 font-heading shadow-2xs shrink-0 touch-manipulation"
           >
-            {viewMode === "card" ? "Table View" : "Cards View"}
+            <span className="hidden sm:inline">{viewMode === "card" ? "Table View" : "Cards View"}</span>
+            <span className="sm:hidden">{viewMode === "card" ? "Table" : "Cards"}</span>
           </Button>
         </div>
       </div>

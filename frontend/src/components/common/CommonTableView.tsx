@@ -12,6 +12,7 @@ import {
   DropdownTrigger,
   DropdownMenu,
   DropdownItem,
+  DropdownSection,
 } from "@heroui/react";
 import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
 
@@ -27,6 +28,14 @@ export interface TableRowActions {
   onEdit?: () => void;
   onCreateNew?: () => void;
   onDelete?: () => void;
+  customActions?: Array<{
+    key: string;
+    label: string;
+    icon?: React.ReactNode;
+    color?: "default" | "primary" | "secondary" | "success" | "warning" | "danger";
+    className?: string;
+    onPress: () => void;
+  }>;
   editLabel?: string;
   createLabel?: string;
   deleteLabel?: string;
@@ -189,34 +198,51 @@ export function CommonTableView<T>({
                           </Button>
                         </DropdownTrigger>
                         <DropdownMenu aria-label="Actions">
-                          {actions.onEdit ? (
-                            <DropdownItem
-                              key="edit"
-                              startContent={<Pencil size={14} className="text-zinc-500" />}
-                              onPress={actions.onEdit}
-                            >
-                              {actions.editLabel || "Edit"}
-                            </DropdownItem>
-                          ) : null}
-                          {actions.onCreateNew ? (
-                            <DropdownItem
-                              key="new"
-                              startContent={<Plus size={14} className="text-zinc-500" />}
-                              onPress={actions.onCreateNew}
-                            >
-                              {actions.createLabel || "Create New"}
-                            </DropdownItem>
-                          ) : null}
-                          {actions.onDelete ? (
-                            <DropdownItem
-                              key="delete"
-                              color="danger"
-                              className="text-danger"
-                              startContent={<Trash2 size={14} />}
-                              onPress={actions.onDelete}
-                            >
-                              {actions.deleteLabel || "Delete"}
-                            </DropdownItem>
+                          <DropdownSection aria-label="Action list">
+                            {actions.onEdit ? (
+                              <DropdownItem
+                                key="edit"
+                                startContent={<Pencil size={14} className="text-zinc-500" />}
+                                onPress={actions.onEdit}
+                              >
+                                {actions.editLabel || "Edit"}
+                              </DropdownItem>
+                            ) : null}
+                            {actions.onCreateNew ? (
+                              <DropdownItem
+                                key="new"
+                                startContent={<Plus size={14} className="text-zinc-500" />}
+                                onPress={actions.onCreateNew}
+                              >
+                                {actions.createLabel || "Create New"}
+                              </DropdownItem>
+                            ) : null}
+                            {actions.onDelete ? (
+                              <DropdownItem
+                                key="delete"
+                                color="danger"
+                                className="text-danger"
+                                startContent={<Trash2 size={14} />}
+                                onPress={actions.onDelete}
+                              >
+                                {actions.deleteLabel || "Delete"}
+                              </DropdownItem>
+                            ) : null}
+                          </DropdownSection>
+                          {actions.customActions && actions.customActions.length > 0 ? (
+                            <DropdownSection items={actions.customActions} aria-label="Custom actions">
+                              {(act) => (
+                                <DropdownItem
+                                  key={act.key}
+                                  color={act.color}
+                                  className={act.className}
+                                  startContent={act.icon}
+                                  onPress={act.onPress}
+                                >
+                                  {act.label}
+                                </DropdownItem>
+                              )}
+                            </DropdownSection>
                           ) : null}
                         </DropdownMenu>
                       </Dropdown>

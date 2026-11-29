@@ -28,6 +28,8 @@ export const authRouter = router({
           className: user.className,
           batch: user.batch,
           rollNo: user.rollNo,
+          photoUrl: user.photoUrl,
+          email: user.email,
         };
 
         const token = ctx.req.server.jwt.sign(payload, { expiresIn: "24h" });
@@ -40,6 +42,12 @@ export const authRouter = router({
         };
       } catch (err: any) {
         if (err instanceof TRPCError) throw err;
+        if (err?.code === "ACCOUNT_INACTIVE") {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: err.message || "Aapka student account deactivated / inactive hai. Kripya coaching administration se sampark karein.",
+          });
+        }
         throw new TRPCError({
           code: "BAD_REQUEST",
           message: err.message || "Login failed",
@@ -54,6 +62,33 @@ export const authRouter = router({
       user: ctx.user,
     };
   }),
+
+  // Query: Get complete profile details
+  getProfile: protectedProcedure.query(async ({ ctx }) => {
+    const profile = await authService.getProfile(ctx.user.id, ctx.user.role);
+    return profile || ctx.user;
+  }),
+
+  // Mutation: Update profile
+  updateProfile: protectedProcedure
+    .input((raw: any) => raw)
+    .mutation(async ({ ctx, input }) => {
+      return await authService.updateProfile(ctx.user.id, input || {}, ctx.user.role);
+    }),
+
+  // Mutation: Change password
+  changePassword: protectedProcedure
+    .input((raw: any) => raw)
+    .mutation(async ({ ctx, input }) => {
+      const { oldPassword, newPassword } = (input || {}) as { oldPassword: string; newPassword: string };
+      if (!oldPassword || !newPassword || newPassword.length < 6) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message: "New password must be at least 6 characters long",
+        });
+      }
+      return await authService.changePassword(ctx.user.id, oldPassword, newPassword, ctx.user.role);
+    }),
 
   // Mutation: Invalidate session / blacklist token
   logout: protectedProcedure.mutation(async ({ ctx }) => {

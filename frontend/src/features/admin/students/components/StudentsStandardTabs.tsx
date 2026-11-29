@@ -27,7 +27,7 @@ export const StudentsStandardTabs: React.FC<StudentsStandardTabsProps> = ({
 
   return (
     <div className="w-full">
-      <div className="grid grid-cols-2 sm:grid-cols-5 p-1 sm:p-1.5 rounded-2xl bg-slate-100/90 dark:bg-zinc-800/80 border border-slate-200/80 dark:border-zinc-700/80 gap-1 sm:gap-1.5 select-none shadow-2xs">
+      <div className="flex sm:grid sm:grid-cols-5 p-1 sm:p-1.5 rounded-2xl bg-slate-100/90 dark:bg-zinc-800/80 border border-slate-200/80 dark:border-zinc-700/80 gap-1 sm:gap-1.5 select-none shadow-2xs overflow-x-auto no-scrollbar scroll-smooth">
         {tabs.map((tab) => {
           const isSelected = selectedStandard === tab.key;
           return (
@@ -35,7 +35,7 @@ export const StudentsStandardTabs: React.FC<StudentsStandardTabsProps> = ({
               key={tab.key}
               type="button"
               onClick={() => onSelectStandard(tab.key)}
-              className={`flex items-center justify-center gap-2 py-2 sm:py-2.5 px-2 rounded-xl text-xs sm:text-sm font-bold font-heading transition-all duration-150 cursor-pointer ${
+              className={`flex items-center justify-center gap-1.5 sm:gap-2 py-2 sm:py-2.5 px-3 sm:px-2 rounded-xl text-xs sm:text-sm font-bold font-heading transition-all duration-150 cursor-pointer shrink-0 sm:shrink sm:w-full whitespace-nowrap min-h-[40px] touch-manipulation ${
                 isSelected
                   ? "bg-meraki-teal text-white shadow-xs"
                   : "text-zinc-600 dark:text-zinc-400 hover:text-meraki-deep-teal dark:hover:text-white hover:bg-white/60 dark:hover:bg-zinc-700/40"

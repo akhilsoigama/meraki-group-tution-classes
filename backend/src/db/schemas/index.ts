@@ -19,6 +19,8 @@ export const usersTable = pgTable("users", {
   id: serial("id").primaryKey(),
   name: varchar("name", { length: 100 }).notNull(),
   phone: varchar("phone", { length: 15 }).notNull().unique(),
+  email: varchar("email", { length: 150 }),
+  photoUrl: text("photo_url"),
   password: text("password").notNull(),
   role: varchar("role", { length: 10 }).notNull(), // 'TEACHER' | 'STUDENT'
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -37,7 +39,7 @@ export const studentsTable = pgTable(
     userId: integer("user_id")
       .notNull()
       .references(() => usersTable.id, { onDelete: "restrict" }),
-    rollNo: varchar("roll_no", { length: 20 }).notNull().unique(),
+    rollNo: varchar("roll_no", { length: 20 }).notNull(),
     batch: varchar("batch", { length: 50 }).notNull(),
     email: varchar("email", { length: 150 }),
     schoolName: varchar("school_name", { length: 150 }),
