@@ -10,6 +10,8 @@
     "build": "pnpm --recursive run build",
     "build:backend": "pnpm --filter coaching-backend build",
     "build:frontend": "pnpm --filter coaching-frontend build",
+    "preview": "pnpm --filter coaching-frontend build && pnpm --filter coaching-frontend preview",
+    "preview:serve": "pnpm --filter coaching-frontend preview",
     "db:generate": "pnpm --filter coaching-backend db:generate",
     "db:migrate": "pnpm --filter coaching-backend db:migrate",
     "db:studio": "pnpm --filter coaching-backend db:studio"

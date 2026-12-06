@@ -189,14 +189,9 @@ f:\project\
    ```bash
    certbot --nginx -d yourdomain.com
    ```
-
-
-
-
 - Always use short, clear and easy-to-understand English.
 - Explain everything in bullet points or numbered lists.
 - Never write long paragraphs or massive blocks of text.
 - Keep each point concise (1–2 sentences maximum).
 - Avoid unnecessary explanations, repetition and technical jargon.
-- Focus only on relevant information and actionable steps.#   m e r a k i - g r o u p - t u t i o n - c l a s s e s  
- 
+- Focus only on relevant information and actionable steps.

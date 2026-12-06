@@ -1,3 +1,13 @@
+export interface PromotionHistoryEntry {
+  fromBatch: string;
+  fromRollNo: string;
+  toBatch: string;
+  toRollNo: string;
+  previousMarks?: string;
+  remarks?: string;
+  promotedAt: string;
+}
+
 export interface StudentProfile {
   id: number;
   userId: number;
@@ -20,6 +30,7 @@ export interface StudentProfile {
   feeDueDay?: number;
   attendancePct?: number;
   status?: "ACTIVE" | "INACTIVE";
+  promotionHistory?: PromotionHistoryEntry[];
 }
 
 export interface StudentItem {
@@ -45,6 +56,7 @@ export interface StudentItem {
   feeStatus?: "PAID" | "PENDING";
   pendingAmount?: number;
   status?: "ACTIVE" | "INACTIVE";
+  promotionHistory?: PromotionHistoryEntry[];
 }
 
 export interface StudentFormErrors {
@@ -94,4 +106,29 @@ export interface UpdateStudentDTO {
   paymentPlan?: "1_MONTH" | "2_MONTHS";
   feeDueDay?: number;
   status?: "ACTIVE" | "INACTIVE";
+}
+
+export interface PromoteStudentDTO {
+  studentId: number;
+  targetStandard: "9th" | "10th" | "11th" | "12th" | "ALUMNI";
+  targetBatch: string; // e.g., "Batch A", "Batch B"
+  newRollNo?: string;
+  newCourseFee?: number | string;
+  previousMarks?: string;
+  remarks?: string;
+}
+
+export interface BulkPromoteStudentsDTO {
+  sourceStandard: "9th" | "10th" | "11th" | "12th";
+  targetStandard: "9th" | "10th" | "11th" | "12th" | "ALUMNI";
+  targetBatchMode: "KEEP" | "Batch A" | "Batch B";
+  studentIds: number[];
+  remarks?: string;
+}
+
+export interface BulkPromoteResult {
+  promotedCount: number;
+  sourceStandard: string;
+  targetStandard: string;
+  studentIds: number[];
 }

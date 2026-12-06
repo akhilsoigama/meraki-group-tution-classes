@@ -1,7 +1,6 @@
-import React, { useState } from "react";
-import { Card, CardBody, Chip, Button, Skeleton } from "@heroui/react";
-import { Award, Trophy, Download, Calendar, CheckCircle2, AlertCircle, FileText, BarChart2 } from "lucide-react";
-import { toast } from "sonner";
+import React, { useMemo, useState, useCallback } from "react";
+import { Card, CardBody, Button, Skeleton } from "@heroui/react";
+import { TrendingUp, Printer, Calendar, FileText } from "lucide-react";
 import { formatDateDMY } from "@meraki/shared";
 import { getSession } from "../../../lib/auth";
 import { useStudentMarksQuery } from "./marks.queries";
@@ -25,28 +24,44 @@ export default function StudentMarksPage() {
   const { data: rawMarks = [], isLoading } = useStudentMarksQuery(user?.id);
   const marks = rawMarks as StudentScoreRecord[];
 
-  const ctScores = marks.filter((m) => (m.testType || "CT") === "CT");
-  const gtScores = marks.filter((m) => m.testType === "GT");
+  const ctScores = useMemo(
+    () => marks.filter((m) => (m.testType || "CT") === "CT"),
+    [marks]
+  );
+  const gtScores = useMemo(
+    () => marks.filter((m) => m.testType === "GT"),
+    [marks]
+  );
 
   // Dynamic statistics
   const currentTabScores = activeTab === "CT" ? ctScores : gtScores;
   const totalAttended = currentTabScores.length;
 
-  let totalObtained = 0;
-  let totalMax = 0;
-  let positiveCount = 0;
-  let needsAttentionCount = 0;
+  const { aggregatePercent, positiveCount, needsAttentionCount } = useMemo(() => {
+    let totalObtained = 0;
+    let totalMax = 0;
+    let pos = 0;
+    let neg = 0;
 
-  currentTabScores.forEach((s) => {
-    const obt = parseFloat(String(s.marksObtained)) || 0;
-    const tot = parseFloat(String(s.totalMarks)) || 0;
-    totalObtained += obt;
-    totalMax += tot;
-    if (s.remark === "+") positiveCount++;
-    if (s.remark === "-") needsAttentionCount++;
-  });
+    currentTabScores.forEach((s) => {
+      const obt = parseFloat(String(s.marksObtained)) || 0;
+      const tot = parseFloat(String(s.totalMarks)) || 0;
+      totalObtained += obt;
+      totalMax += tot;
+      if (s.remark === "+") pos++;
+      if (s.remark === "-") neg++;
+    });
 
-  const aggregatePercent = totalMax > 0 ? Math.round((totalObtained / totalMax) * 100) : 0;
+    return {
+      aggregatePercent: totalMax > 0 ? Math.round((totalObtained / totalMax) * 100) : 0,
+      positiveCount: pos,
+      needsAttentionCount: neg,
+    };
+  }, [currentTabScores]);
+
+  const handlePrintScorecard = useCallback(() => {
+    window.print();
+  }, []);
 
   return (
     <div className="space-y-6">
@@ -55,21 +70,21 @@ export default function StudentMarksPage() {
         <div>
           <h1 className="text-xl sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight flex items-center gap-2.5 font-heading">
             <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <Award className="w-5 h-5" />
+              <TrendingUp className="w-5 h-5" />
             </div>
-            Test Marks & Performance Scorecard
+            Test Marks &amp; Performance Scorecard
           </h1>
           <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-1">
-            Track your Daily Class Test (C.T.) scores with ± teacher remarks & General Test (G.T.) evaluations.
+            Track your Daily Class Test (C.T.) scores with ± teacher remarks &amp; General Test (G.T.) evaluations.
           </p>
         </div>
 
         <Button
-          startContent={<Download className="w-4 h-4" />}
+          startContent={<Printer className="w-4 h-4" />}
           className="w-full sm:w-auto bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl shadow-xs h-9 px-4 text-xs font-heading"
-          onPress={() => toast.success(`Exported Official Marksheet PDF for ${user?.name || "Student"}`)}
+          onPress={handlePrintScorecard}
         >
-          Download Marksheet PDF
+          Print / Save PDF
         </Button>
       </div>
 
@@ -88,39 +103,48 @@ export default function StudentMarksPage() {
           </CardBody>
         </Card>
 
-        <Card className="bg-white dark:bg-zinc-900 border-none rounded-2xl shadow-xs dark:shadow-none">
-          <CardBody className="p-4">
-            <span className="text-[11px] font-bold text-meraki-muted uppercase block">Average Score</span>
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xs dark:shadow-none hover:border-meraki-teal/40 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold text-meraki-muted dark:text-zinc-400 uppercase tracking-wider block font-heading">Average Score</span>
             {isLoading ? (
               <Skeleton className="h-7 w-16 rounded-lg mt-1" />
             ) : (
-              <p className="text-2xl font-black text-meraki-teal font-mono mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-meraki-teal font-mono mt-1">
                 {aggregatePercent}%
               </p>
             )}
           </CardBody>
         </Card>
 
-        <Card className="bg-white dark:bg-zinc-900 border-none rounded-2xl shadow-xs dark:shadow-none">
-          <CardBody className="p-4">
-            <span className="text-[11px] font-bold text-meraki-muted uppercase block">Positive (+) Remarks</span>
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xs dark:shadow-none hover:border-emerald-300/60 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold text-meraki-muted dark:text-zinc-400 uppercase tracking-wider block font-heading">Positive (+) Remarks</span>
             {isLoading ? (
               <Skeleton className="h-7 w-12 rounded-lg mt-1" />
             ) : (
-              <p className="text-2xl font-black text-emerald-600 font-mono mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-emerald-600 font-mono mt-1">
                 {positiveCount}
               </p>
             )}
           </CardBody>
         </Card>
 
-        <Card className="bg-white dark:bg-zinc-900 border-none rounded-2xl shadow-xs dark:shadow-none">
-          <CardBody className="p-4">
-            <span className="text-[11px] font-bold text-meraki-muted uppercase block">Needs Attention (-)</span>
+        <Card
+          shadow="none"
+          className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xs dark:shadow-none hover:border-amber-300/60 hover:shadow-md transition-all"
+        >
+          <CardBody className="p-3.5 sm:p-4 overflow-visible">
+            <span className="text-[11px] font-bold text-meraki-muted dark:text-zinc-400 uppercase tracking-wider block font-heading">Needs Attention (-)</span>
             {isLoading ? (
               <Skeleton className="h-7 w-12 rounded-lg mt-1" />
             ) : (
-              <p className="text-2xl font-black text-amber-600 font-mono mt-0.5">
+              <p className="text-xl sm:text-2xl font-black text-amber-600 font-mono mt-1">
                 {needsAttentionCount}
               </p>
             )}
@@ -209,9 +233,10 @@ export default function StudentMarksPage() {
               return (
                 <Card
                   key={ct.id}
-                  className="bg-white dark:bg-zinc-900 rounded-2xl border-none shadow-xs hover:shadow-md dark:shadow-none transition-all"
+                  shadow="sm"
+                  className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border-none hover:shadow-md transition-all"
                 >
-                  <CardBody className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <CardBody className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 overflow-visible">
                     <div className="space-y-1.5 flex-1 min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-meraki-teal/10 text-meraki-teal">
@@ -268,7 +293,7 @@ export default function StudentMarksPage() {
             <Card className="bg-white dark:bg-zinc-900 rounded-2xl border-none shadow-xs dark:shadow-none p-8 text-center">
               <CardBody className="flex flex-col items-center justify-center space-y-2">
                 <div className="w-12 h-12 rounded-2xl bg-meraki-lavender/10 text-meraki-lavender flex items-center justify-center mb-1">
-                  <BarChart2 className="w-6 h-6" />
+                  <TrendingUp className="w-6 h-6" />
                 </div>
                 <h3 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
                   No General Tests Recorded
@@ -287,7 +312,8 @@ export default function StudentMarksPage() {
               return (
                 <Card
                   key={gt.id}
-                  className="bg-white dark:bg-zinc-900 rounded-2xl border-none shadow-xs hover:shadow-md dark:shadow-none transition-all"
+                  shadow="sm"
+                  className="bg-white dark:bg-zinc-900 rounded-2xl border-none hover:shadow-md transition-all"
                 >
                   <CardBody className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1.5 flex-1 min-w-0">

@@ -1,6 +1,6 @@
-import { StandardOverviewItem, AttendanceSessionSummaryItem } from "@meraki/shared";
+import { StandardOverviewItem, AttendanceSessionSummaryItem, PromotionHistoryEntry } from "@meraki/shared";
 
-export type { StandardOverviewItem, AttendanceSessionSummaryItem };
+export type { StandardOverviewItem, AttendanceSessionSummaryItem, PromotionHistoryEntry };
 export type AttendanceStatus = "PRESENT" | "ABSENT" | "LATE";
 
 export interface StudentAttendanceItem {
@@ -12,6 +12,9 @@ export interface StudentAttendanceItem {
   phone?: string;
   parentPhone?: string;
   email?: string;
+  schoolName?: string;
+  previousMarks?: string;
+  promotionHistory?: PromotionHistoryEntry[];
 }
 
 export interface AttendanceRecordEntry {

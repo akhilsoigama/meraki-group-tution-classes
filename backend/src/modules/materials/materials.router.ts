@@ -1,13 +1,25 @@
-import { router, publicProcedure, adminProcedure } from "../../trpc/trpc.js";
+import {
+  router,
+  protectedProcedure,
+  adminProcedure,
+  resolveStudentScopeForUser,
+  isItemMatchingStudentScope,
+} from "../../trpc/trpc.js";
 import { TRPCError } from "@trpc/server";
 import { materialsService } from "./materials.service.js";
 import { validateCreateMaterialCompiler } from "./materials.validator.js";
 
 export const materialsRouter = router({
-  // Query: List study materials
-  list: publicProcedure
+  // Query: List study materials (STUDENT restricted to own batch)
+  list: protectedProcedure
     .input((input: unknown) => (input as { subject?: string; batch?: string }) || {})
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      if (ctx.user.role === "STUDENT") {
+        const scope = await resolveStudentScopeForUser(ctx.user.id);
+        if (!scope) return [];
+        const list = await materialsService.listMaterials({ subject: input?.subject });
+        return list.filter((m) => isItemMatchingStudentScope(m.batch, scope));
+      }
       return await materialsService.listMaterials(input);
     }),
 

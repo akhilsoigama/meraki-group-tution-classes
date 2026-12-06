@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Bell, ChevronDown, ChevronUp } from "lucide-react";
+import { Notification, ChevronDownIcon, ChevronUpIcon } from "@heroui/shared-icons";
 import { CommonCardView } from "../../../../components/common";
 import { formatDateDMY } from "@meraki/shared";
 import { AnnouncementItem } from "../announcements.types";
@@ -62,7 +62,7 @@ export const AnnouncementsDataView: React.FC<AnnouncementsDataViewProps> = ({
 
   const emptyContent = (
     <div className="p-12 text-center border border-dashed border-meraki-border dark:border-zinc-800 rounded-2xl bg-meraki-surface dark:bg-zinc-900">
-      <Bell className="w-8 h-8 text-meraki-muted mx-auto mb-2 opacity-50" />
+      <Notification fill="currentColor" className="w-8 h-8 text-meraki-muted mx-auto mb-2 opacity-50" />
       <p className="text-sm font-bold text-meraki-text dark:text-zinc-300 font-heading">
         No announcements published
       </p>
@@ -113,11 +113,11 @@ export const AnnouncementsDataView: React.FC<AnnouncementsDataViewProps> = ({
                 >
                   {isExpanded ? (
                     <>
-                      Show Less <ChevronUp className="w-3.5 h-3.5" />
+                      Show Less <ChevronUpIcon className="w-3.5 h-3.5" />
                     </>
                   ) : (
                     <>
-                      Read More <ChevronDown className="w-3.5 h-3.5" />
+                      Read More <ChevronDownIcon className="w-3.5 h-3.5" />
                     </>
                   )}
                 </button>

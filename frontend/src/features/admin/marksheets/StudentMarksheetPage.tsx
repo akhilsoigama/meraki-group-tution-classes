@@ -8,33 +8,20 @@ import {
   Skeleton,
   useDisclosure,
   Button,
-  ButtonGroup,
   Card,
   CardBody,
   CardFooter,
   Chip,
-  Tabs,
-  Tab,
 } from "@heroui/react";
 import {
   FileText,
   Upload,
-  Plus,
   Eye,
   Download,
   Trash2,
-  Calendar,
-  Award,
-  CheckCircle2,
-  Image as ImageIcon,
-  X,
-  Printer,
-  FileCheck,
-  ZoomIn,
-  ZoomOut,
-  RotateCw,
-  Maximize2,
+  Camera,
   ChevronRight,
+  Check,
 } from "lucide-react";
 import { toast } from "sonner";
 import { SEOHead } from "../../../components/common/SEOHead";
@@ -45,6 +32,7 @@ import {
   CommonButton,
   PrimaryActionButton,
   CommonFileDropzone,
+  DocumentPreviewModal,
 } from "../../../components/common";
 import { useStudentsQuery } from "../students/students.queries";
 import {
@@ -91,21 +79,9 @@ export default function StudentMarksheetPage() {
   const [activePreview, setActivePreview] = useState<MarksheetItem | null>(null);
   const [selectedStudentForDocs, setSelectedStudentForDocs] = useState<any | null>(null);
   const [deletingMarksheet, setDeletingMarksheet] = useState<MarksheetItem | null>(null);
-  const [zoomLevel, setZoomLevel] = useState<number>(1);
-  const [rotation, setRotation] = useState<number>(0);
 
   const handleOpenPreview = (item: MarksheetItem) => {
     setActivePreview(item);
-    setZoomLevel(1);
-    setRotation(0);
-  };
-
-  const handleZoomIn = () => setZoomLevel((z) => Math.min(z + 0.25, 3));
-  const handleZoomOut = () => setZoomLevel((z) => Math.max(z - 0.25, 0.5));
-  const handleRotate = () => setRotation((r) => (r + 90) % 360);
-  const handleResetView = () => {
-    setZoomLevel(1);
-    setRotation(0);
   };
 
   // Upload Form State
@@ -141,7 +117,7 @@ export default function StudentMarksheetPage() {
         }
         return {
           value: String(s.id),
-          label: `${s.name} (Roll #${s.rollNo} • ${s.batch || s.className})`,
+          label: `${s.name} (Roll ${s.rollNo} • ${s.batch || s.className})`,
           standard: std || "10th",
         };
       });
@@ -396,30 +372,6 @@ export default function StudentMarksheetPage() {
     document.body.removeChild(link);
   };
 
-  const handlePrint = (item: MarksheetItem) => {
-    const printWindow = window.open("", "_blank");
-    if (!printWindow) return;
-    printWindow.document.write(`
-      <html>
-        <head>
-          <title>${item.title} - ${item.studentName || "Student"}</title>
-          <style>
-            body { font-family: sans-serif; text-align: center; margin: 20px; }
-            img { max-width: 100%; height: auto; border: 1px solid #ccc; }
-            h2 { margin-bottom: 4px; color: #042F2E; }
-            p { color: #666; font-size: 14px; margin-top: 0; }
-          </style>
-        </head>
-        <body>
-          <h2>${item.studentName || "Student"} • ${item.title}</h2>
-          <p>Standard: ${item.standard} | Year: ${item.academicYear || "—"} | Percentage: ${item.percentage || "—"}</p>
-          <img src="${item.fileUrl}" onload="window.print();" />
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
-  };
-
   return (
     <div className="space-y-4 pb-24 animate-page-enter">
       <SEOHead
@@ -445,7 +397,7 @@ export default function StudentMarksheetPage() {
 
         <PrimaryActionButton
           onPress={handleOpenUpload}
-          startIcon={<Upload size={15} />}
+          startIcon={<Upload className="w-4 h-4" />}
           className="h-9 px-4 text-xs font-heading font-bold self-start sm:self-auto"
         >
           Upload Marksheet
@@ -523,7 +475,7 @@ export default function StudentMarksheetPage() {
       {/* 4. Empty State */}
       {!isLoadingMarksheets && !isLoadingStudents && groupedStudents.length === 0 && (
         <div className="p-12 text-center bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-2xs space-y-3">
-          <ImageIcon className="w-12 h-12 text-meraki-muted mx-auto opacity-30" />
+          <Camera className="w-12 h-12 text-meraki-muted mx-auto opacity-30" />
           <h3 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
             No Students or Marksheets Found
           </h3>
@@ -565,7 +517,7 @@ export default function StudentMarksheetPage() {
                       </h3>
                       {group.student.rollNo && (
                         <p className="text-[11px] text-meraki-muted dark:text-zinc-400 font-mono truncate">
-                          Roll #{group.student.rollNo}
+                          Roll {group.student.rollNo}
                         </p>
                       )}
                     </div>
@@ -606,11 +558,12 @@ export default function StudentMarksheetPage() {
         size="3xl"
         scrollBehavior="inside"
         classNames={{
-          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-2 my-auto max-h-[90vh]",
-          header: "border-b border-meraki-border dark:border-zinc-800 p-4 sm:p-5 pr-14",
-          body: "p-4 sm:p-5",
-          footer: "border-t border-meraki-border dark:border-zinc-800 p-3 sm:p-4",
-          closeButton: "top-4 right-4 hover:bg-slate-100 dark:hover:bg-zinc-800 active:scale-95 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer",
+          wrapper: "p-2 sm:p-4 md:p-6 overflow-hidden flex items-center justify-center",
+          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto h-[calc(100dvh-1rem)] sm:h-auto max-h-[calc(100dvh-1rem)] sm:max-h-[88dvh] overflow-hidden flex flex-col min-h-0",
+          header: "shrink-0 border-b border-meraki-border dark:border-zinc-800 p-4 sm:p-5 pr-14 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs z-20",
+          body: "flex-1 min-h-0 overflow-y-auto overscroll-contain p-4 sm:p-5 touch-auto",
+          footer: "shrink-0 border-t border-meraki-border dark:border-zinc-800 p-3 sm:p-4 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pb-3.5 bg-slate-50/90 dark:bg-zinc-900/90 backdrop-blur-xs z-20",
+          closeButton: "top-3 sm:top-3.5 right-3 sm:right-3.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer z-50 border border-slate-200/80 dark:border-zinc-700/80 shadow-2xs active:scale-95",
         }}
       >
         <ModalContent>
@@ -633,7 +586,7 @@ export default function StudentMarksheetPage() {
                         </h2>
                         {student.rollNo && (
                           <Chip size="sm" variant="flat" className="font-mono text-[11px] font-bold">
-                            Roll #{student.rollNo}
+                            Roll {student.rollNo}
                           </Chip>
                         )}
                         <Chip size="sm" color="primary" variant="flat" className="font-heading text-[11px] font-bold">
@@ -650,7 +603,7 @@ export default function StudentMarksheetPage() {
                   <Button
                     size="sm"
                     color="primary"
-                    startContent={<Upload size={14} />}
+                    startContent={<Upload className="w-3.5 h-3.5" />}
                     onPress={() => {
                       handleOpenUploadForStudent(student.id, activeStudentGroup.standard);
                     }}
@@ -673,6 +626,7 @@ export default function StudentMarksheetPage() {
                       <Button
                         size="sm"
                         color="primary"
+                        startContent={<Upload className="w-3.5 h-3.5" />}
                         onPress={() => handleOpenUploadForStudent(student.id, activeStudentGroup.standard)}
                         className="bg-meraki-teal text-white font-bold text-xs rounded-xl h-8 px-4 font-heading"
                       >
@@ -697,7 +651,7 @@ export default function StudentMarksheetPage() {
                               <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-slate-100 dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700/80 flex items-center justify-center group-hover:brightness-95 transition-all">
                                 {isPdf ? (
                                   <div className="flex flex-col items-center justify-center text-meraki-teal gap-1.5">
-                                    <FileCheck className="w-10 h-10" />
+                                    <FileText className="w-10 h-10" />
                                     <span className="text-[10px] font-mono font-bold uppercase">PDF Document</span>
                                   </div>
                                 ) : (
@@ -806,9 +760,10 @@ export default function StudentMarksheetPage() {
         size="2xl"
         scrollBehavior="inside"
         classNames={{
-          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-2 my-auto max-h-[92vh]",
+          wrapper: "p-4 sm:p-6",
+          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto max-h-[85vh]",
           header: "border-b border-meraki-border dark:border-zinc-800 pb-3",
-          footer: "border-t border-meraki-border dark:border-zinc-800 pt-3",
+          footer: "border-t border-meraki-border dark:border-zinc-800 p-3",
         }}
       >
         <ModalContent>
@@ -908,6 +863,7 @@ export default function StudentMarksheetPage() {
             <PrimaryActionButton
               onPress={handleSaveUpload}
               isLoading={uploadMutation.isPending}
+              startIcon={<Check className="w-4 h-4" />}
               className="h-9 px-4 text-xs font-bold"
             >
               Upload & Save Marksheet
@@ -916,208 +872,76 @@ export default function StudentMarksheetPage() {
         </ModalContent>
       </Modal>
 
-      {/* 7. Full-Screen Studio Document Inspection Lightbox Modal */}
+      {/* 7. Unified Marksheet PDF & Image Preview Modal */}
       {activePreview && (
-        <Modal
+        <DocumentPreviewModal
           isOpen={Boolean(activePreview)}
-          onOpenChange={(open) => !open && setActivePreview(null)}
-          placement="center"
-          size="5xl"
-          backdrop="blur"
-          scrollBehavior="inside"
-          classNames={{
-            base: "rounded-3xl border border-zinc-800 bg-zinc-950 text-white max-h-[96vh] shadow-2xl overflow-hidden m-2 sm:m-auto",
-            header: "border-b border-zinc-800/80 bg-zinc-900/90 backdrop-blur-md px-3.5 py-2.5 sm:px-6 sm:py-3.5",
-            footer: "border-t border-zinc-800/80 bg-zinc-900/90 backdrop-blur-md px-3.5 py-2 sm:px-6 sm:py-2.5",
-          }}
-        >
-          <ModalContent>
-            {/* Header: Single-row responsive layout (zero wrapping, fits seamlessly) */}
-            <ModalHeader className="flex items-center justify-between gap-2 sm:gap-3 text-white">
-              <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-500/15 text-teal-400 border border-teal-500/20 flex items-center justify-center shrink-0">
-                  <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-sm sm:text-base font-extrabold font-heading truncate max-w-[140px] xs:max-w-[200px] sm:max-w-md">
-                      {activePreview.title}
-                    </h2>
-                    <Chip
-                      size="sm"
-                      color="success"
-                      variant="flat"
-                      startContent={<FileCheck className="w-3 h-3" />}
-                      className="font-mono font-bold text-[10px] h-5 hidden xs:inline-flex shrink-0"
-                    >
-                      Official
-                    </Chip>
-                  </div>
-                  <p className="text-[11px] sm:text-xs text-zinc-400 font-mono truncate mt-0.5">
-                    {activePreview.studentName} {activePreview.rollNo ? `(#${activePreview.rollNo})` : ""} • Class {activePreview.standard} {activePreview.examName ? `• ${activePreview.examName}` : ""}
-                  </p>
-                </div>
-              </div>
-
-              {/* Action Buttons: Compact icon-only on mobile, full text on desktop */}
-              <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-                <Button
-                  size="sm"
-                  variant="flat"
-                  onPress={() => handlePrint(activePreview)}
-                  className="bg-zinc-800 text-zinc-200 hover:bg-zinc-700 text-xs font-heading font-bold min-w-8 sm:min-w-0 px-2 sm:px-3 h-8"
-                  startContent={<Printer className="w-3.5 h-3.5" />}
-                >
-                  <span className="hidden sm:inline">Print</span>
-                </Button>
-                <Button
-                  size="sm"
-                  color="primary"
-                  onPress={(e) => handleDownload(e as any, activePreview)}
-                  className="bg-meraki-teal hover:bg-meraki-teal-hover text-white text-xs font-heading font-bold shadow-xs min-w-8 sm:min-w-0 px-2 sm:px-3 h-8"
-                  startContent={<Download className="w-3.5 h-3.5" />}
-                >
-                  <span className="hidden sm:inline">Download</span>
-                </Button>
-                <Button
-                  isIconOnly
-                  size="sm"
-                  variant="light"
-                  onPress={() => setActivePreview(null)}
-                  className="text-zinc-400 hover:text-white min-w-8 w-8 h-8 rounded-xl"
-                  title="Close"
-                >
-                  <X className="w-4 h-4" />
-                </Button>
-              </div>
-            </ModalHeader>
-
-            {/* Document Canvas Body with Interactive Controls */}
-            <ModalBody className="p-0 relative flex flex-col items-center justify-center bg-radial from-zinc-900 to-black overflow-hidden min-h-[300px] sm:min-h-[440px] max-h-[72vh]">
-              {/* Document Image with Paper Elevation Effect */}
-              <div className="w-full h-full flex items-center justify-center p-3 sm:p-6 overflow-auto max-h-[66vh] scrollbar-thin scrollbar-thumb-zinc-700">
-                {activePreview.fileType?.includes("pdf") || activePreview.fileUrl?.endsWith(".pdf") ? (
-                  <div className="text-center p-8 sm:p-12 space-y-4">
-                    <FileCheck className="w-16 h-16 sm:w-20 sm:h-20 text-meraki-teal mx-auto opacity-80" />
-                    <div>
-                      <h3 className="text-sm sm:text-base font-bold font-heading">PDF Document Marksheet</h3>
-                      <p className="text-xs text-zinc-400 mt-1">Official board certificate PDF file.</p>
-                    </div>
-                    <Button
-                      as="a"
-                      href={activePreview.fileUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      color="primary"
-                      startContent={<Download className="w-4 h-4" />}
-                      className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold text-xs shadow-md"
-                    >
-                      Open PDF Document
-                    </Button>
-                  </div>
-                ) : (
-                  <div
-                    style={{
-                      transform: `scale(${zoomLevel}) rotate(${rotation}deg)`,
-                      transition: "transform 0.2s cubic-bezier(0.2, 0, 0, 1)",
-                    }}
-                    className="origin-center transition-transform duration-200 ease-out flex items-center justify-center"
-                  >
-                    <img
-                      src={activePreview.fileUrl}
-                      alt={activePreview.title}
-                      className="max-h-[56vh] sm:max-h-[64vh] w-auto max-w-[88vw] sm:max-w-[80vw] rounded-xl object-contain shadow-2xl ring-1 ring-white/10 select-none mx-auto"
-                    />
-                  </div>
-                )}
-              </div>
-
-              {/* Floating Controls Toolbar (Anchored at bottom center) */}
-              <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
-                <ButtonGroup
-                  size="sm"
-                  variant="flat"
-                  className="bg-zinc-900/90 backdrop-blur-md p-1 rounded-2xl border border-zinc-700/80 shadow-2xl gap-0.5 text-zinc-300 ring-1 ring-white/10"
-                >
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="light"
-                    onPress={handleZoomIn}
-                    title="Zoom In"
-                    className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
-                  >
-                    <ZoomIn className="w-4 h-4" />
-                  </Button>
-                  <div className="flex items-center justify-center px-2 text-[11px] font-mono font-bold text-zinc-300 min-w-[42px] select-none">
-                    {Math.round(zoomLevel * 100)}%
-                  </div>
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="light"
-                    onPress={handleZoomOut}
-                    title="Zoom Out"
-                    className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
-                  >
-                    <ZoomOut className="w-4 h-4" />
-                  </Button>
-                  <div className="w-[1px] h-4 bg-zinc-700 self-center mx-0.5" />
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="light"
-                    onPress={handleRotate}
-                    title="Rotate 90°"
-                    className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
-                  >
-                    <RotateCw className="w-4 h-4" />
-                  </Button>
-                  <Button
-                    isIconOnly
-                    size="sm"
-                    variant="light"
-                    onPress={handleResetView}
-                    title="Reset View"
-                    className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
-                  >
-                    <Maximize2 className="w-4 h-4" />
-                  </Button>
-                </ButtonGroup>
-              </div>
-            </ModalBody>
-
-            {/* Bottom Metadata Studio Bar with HeroUI Chips */}
-            <ModalFooter className="flex flex-wrap items-center justify-between gap-2 text-xs bg-zinc-900/90">
+          onClose={() => setActivePreview(null)}
+          title={activePreview.title}
+          subtitle={`${activePreview.studentName || "Student"}${activePreview.rollNo ? ` (Roll ${activePreview.rollNo})` : ""} • Class ${activePreview.standard}${activePreview.examName ? ` • ${activePreview.examName}` : ""}`}
+          badge="Official"
+          fileUrl={activePreview.fileUrl}
+          isPdfHint={Boolean(
+            activePreview.fileType?.includes("pdf") ||
+              activePreview.fileUrl?.toLowerCase().endsWith(".pdf")
+          )}
+          fileName={`${activePreview.studentName || "Student"}_${activePreview.title.replace(/\s+/g, "_")}${
+            activePreview.fileType?.includes("pdf") ||
+            activePreview.fileUrl?.toLowerCase().endsWith(".pdf")
+              ? ".pdf"
+              : ".jpg"
+          }`}
+          footerContent={
+            <div className="w-full flex flex-wrap items-center justify-between gap-2 text-xs">
               <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <Chip size="sm" variant="flat" className="bg-zinc-800 border border-zinc-700/80 text-zinc-300 font-mono text-[11px]">
-                  <span className="text-zinc-500">Student:</span>{" "}
-                  <b className="text-white ml-1">{activePreview.studentName || "—"}</b>
+                <Chip
+                  size="sm"
+                  variant="flat"
+                  className="bg-slate-100 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-200 font-mono text-[11px]"
+                >
+                  <span className="text-meraki-muted dark:text-zinc-400">Student:</span>{" "}
+                  <strong className="ml-1">{activePreview.studentName || "—"}</strong>
                 </Chip>
                 {activePreview.percentage && (
-                  <Chip size="sm" color="success" variant="flat" className="font-mono text-[11px]">
+                  <Chip
+                    size="sm"
+                    variant="flat"
+                    className="bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono text-[11px]"
+                  >
                     <span>Score:</span>{" "}
-                    <b className="font-black text-emerald-300 ml-1">{activePreview.percentage}</b>
+                    <strong className="ml-1 font-extrabold">{activePreview.percentage}</strong>
                   </Chip>
                 )}
                 {activePreview.totalMarks && (
-                  <Chip size="sm" variant="flat" className="bg-zinc-800 border border-zinc-700/80 text-zinc-300 font-mono text-[11px]">
-                    <span className="text-zinc-500">Total:</span>{" "}
-                    <b className="text-white ml-1">{activePreview.totalMarks}</b>
+                  <Chip
+                    size="sm"
+                    variant="flat"
+                    className="bg-slate-100 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-200 font-mono text-[11px]"
+                  >
+                    <span className="text-meraki-muted dark:text-zinc-400">Total:</span>{" "}
+                    <strong className="ml-1">{activePreview.totalMarks}</strong>
                   </Chip>
                 )}
-                <Chip size="sm" variant="flat" className="bg-zinc-800 border border-zinc-700/80 text-zinc-300 font-mono text-[11px]">
-                  <span className="text-zinc-500">Year:</span>{" "}
-                  <b className="text-white ml-1">{activePreview.academicYear || "—"}</b>
+                <Chip
+                  size="sm"
+                  variant="flat"
+                  className="bg-slate-100 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-200 font-mono text-[11px]"
+                >
+                  <span className="text-meraki-muted dark:text-zinc-400">Year:</span>{" "}
+                  <strong className="ml-1">{activePreview.academicYear || "—"}</strong>
                 </Chip>
               </div>
 
-              <Chip size="sm" variant="dot" color="default" className="text-zinc-400 font-mono text-[10px] sm:text-[11px] border-zinc-700">
+              <Chip
+                size="sm"
+                variant="flat"
+                className="bg-slate-100 dark:bg-zinc-800 text-meraki-muted dark:text-zinc-400 font-mono text-[10px] sm:text-[11px]"
+              >
                 Uploaded: {formatDateDMY(activePreview.uploadedAt)}
               </Chip>
-            </ModalFooter>
-          </ModalContent>
-        </Modal>
+            </div>
+          }
+        />
       )}
       {/* 7. HeroUI Delete Confirmation Modal */}
       <Modal
@@ -1127,7 +951,8 @@ export default function StudentMarksheetPage() {
         size="sm"
         backdrop="blur"
         classNames={{
-          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-3 my-auto shadow-xl",
+          wrapper: "p-4 sm:p-6",
+          base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto shadow-xl",
           header: "pb-2",
           footer: "pt-3",
         }}

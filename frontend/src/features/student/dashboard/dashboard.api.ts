@@ -20,7 +20,7 @@ export const studentDashboardApi = {
     batch: string;
   }): Promise<StudentDashboardSummary> {
     const { studentId, className, batch } = params;
-    const batchKey = batch === "Batch B" ? "batchB" : "batchA";
+    const batchKey = /(batch\s*b|\bB\b)/i.test(batch) ? "batchB" : "batchA";
 
     const now = new Date();
     const day = now.getDay();
@@ -37,47 +37,50 @@ export const studentDashboardApi = {
         trpc.tests.byStudent.query(studentId),
       ]);
 
-    let attendanceRate = "94%";
-    let classesAttended = 24;
-    let totalClasses = 26;
+    let attendanceRate = "—";
+    let classesAttended = 0;
+    let totalClasses = 0;
 
     if (attendanceRes.status === "fulfilled" && attendanceRes.value) {
       const d = attendanceRes.value as any;
       if (d.totalClasses > 0) {
-        attendanceRate = d.rate || "94%";
+        attendanceRate = d.rate || "0%";
         classesAttended = d.present || 0;
         totalClasses = d.totalClasses || 0;
       }
     }
 
-    let liveSlot1 = "Mathematics";
-    let liveSlot2 = "Science";
-    if (timetableRes.status === "fulfilled" && timetableRes.value) {
+    let liveSlot1 = "Not scheduled";
+    let liveSlot2 = "Not scheduled";
+    if (!isSunday && timetableRes.status === "fulfilled" && timetableRes.value) {
       const tData = timetableRes.value as any;
-      const cycleSlots = tData[activeCycle === "SUNDAY" ? "MWF" : activeCycle] || [];
+      const cycleSlots = tData[activeCycle] || [];
       if (cycleSlots[0]?.classes?.[className]?.[batchKey]) {
         liveSlot1 = cycleSlots[0].classes[className][batchKey];
       }
       if (cycleSlots[1]?.classes?.[className]?.[batchKey]) {
         liveSlot2 = cycleSlots[1].classes[className][batchKey];
       }
+    } else if (isSunday) {
+      liveSlot1 = "Sunday Off";
+      liveSlot2 = "Grand Tests / Workshops";
     }
 
-    let worksheetsCount = 8;
+    let worksheetsCount = 0;
     if (worksheetsRes.status === "fulfilled" && Array.isArray(worksheetsRes.value)) {
       worksheetsCount = worksheetsRes.value.length;
     }
 
-    let latestAnnouncement = "Grand Test on Ch 1 to 3 scheduled for this Sunday.";
+    let latestAnnouncement = "";
     if (announcementsRes.status === "fulfilled" && Array.isArray(announcementsRes.value) && announcementsRes.value.length > 0) {
-      latestAnnouncement = (announcementsRes.value[0] as any).title || latestAnnouncement;
+      latestAnnouncement = (announcementsRes.value[0] as any).title || "";
     }
 
-    let latestTestScore = "23.5 / 25";
-    let latestTestName = "Ch 2: Polynomials (C.T)";
+    let latestTestScore = "—";
+    let latestTestName = "No tests recorded yet";
     if (marksRes.status === "fulfilled" && Array.isArray(marksRes.value) && marksRes.value.length > 0) {
       const m = marksRes.value[0] as any;
-      latestTestScore = `${m.marksObtained ?? 23.5} / ${m.totalMarks ?? 25}`;
+      latestTestScore = `${m.marksObtained ?? 0} / ${m.totalMarks ?? 0}`;
       latestTestName = m.testName || "Class Test";
     }
 

@@ -18,6 +18,8 @@ export interface FeeRecord {
     receiptUrl?: string | null;
     isReminderDue?: boolean;
     daysRemaining?: number | null;
+    lastReminderSentDate?: string | null;
+    reminderCount?: number;
 }
 export interface CollectFeeDTO {
     feeId?: number;
@@ -27,6 +29,14 @@ export interface CollectFeeDTO {
     amountPaid?: number | string;
     paymentMode: "CASH" | "UPI";
     transactionId?: string;
+}
+export interface SubmitStudentFeePaymentDTO {
+    feeId: number;
+    transactionId: string;
+}
+export interface PaymentQrConfig {
+    upiId: string;
+    payeeName: string;
 }
 export interface ExpenseRecord {
     id: number | string;

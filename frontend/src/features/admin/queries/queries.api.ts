@@ -9,8 +9,8 @@ export const queriesApi = {
     return (res as AdminQueryItem[]) || [];
   },
 
-  async resolve(queryId: number, reply: string) {
-    const res = await trpc.queries.resolve.mutate({ queryId, reply });
+  async resolve(payload: ResolveQueryDTO) {
+    const res = await trpc.queries.resolve.mutate(payload);
     return res;
   },
 };

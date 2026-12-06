@@ -3,6 +3,23 @@ import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 import path from "path";
 
+const createBackendProxyEntry = () => ({
+  target: "http://localhost:4000",
+  changeOrigin: true,
+  configure: (proxy) => {
+    proxy.on("proxyReq", (proxyReq) => {
+      // Strip browser Origin on same-origin Vite proxy forwarding so Fastify CORS check passes cleanly
+      proxyReq.removeHeader("origin");
+    });
+  },
+});
+
+const apiProxy = {
+  "/trpc": createBackendProxyEntry(),
+  "/api": createBackendProxyEntry(),
+  "/uploads": createBackendProxyEntry(),
+};
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -12,33 +29,51 @@ export default defineConfig({
   },
   server: {
     port: 3000,
-    proxy: {
-      "/api": {
-        target: "http://localhost:4000",
-        changeOrigin: true,
-      },
-      "/uploads": {
-        target: "http://localhost:4000",
-        changeOrigin: true,
-      },
-    },
+    proxy: apiProxy,
+  },
+  preview: {
+    port: 4173,
+    strictPort: true,
+    proxy: apiProxy,
   },
   plugins: [
     react(),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "pwa-icons/*.png"],
+      injectRegister: "script-defer",
+      includeAssets: [
+        "favicon.ico",
+        "favicon-32x32.png",
+        "apple-touch-icon.png",
+        "pwa-icons/*.png",
+      ],
       manifest: {
-        name: "Coaching Institute",
-        short_name: "Coaching",
-        description: "Coaching Institute Management App",
-        theme_color: "#006FEE",
+        name: "Meraki Group Tuition Classes",
+        short_name: "Meraki",
+        description: "Meraki Group Tuition Classes — Student & Admin Portal",
+        theme_color: "#0F6B70",
         background_color: "#ffffff",
         display: "standalone",
         start_url: "/",
         icons: [
-          { src: "/pwa-icons/icon-192.png", sizes: "192x192", type: "image/png" },
-          { src: "/pwa-icons/icon-512.png", sizes: "512x512", type: "image/png" },
+          {
+            src: "/pwa-icons/icon-192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-icons/icon-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: "/pwa-icons/icon-maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
         ],
       },
     }),

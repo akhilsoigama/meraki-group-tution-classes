@@ -1,18 +1,33 @@
-import { router, protectedProcedure, adminProcedure } from "../../trpc/trpc.js";
+import {
+  router,
+  protectedProcedure,
+  adminProcedure,
+  resolveStudentScopeForUser,
+  isItemMatchingStudentScope,
+} from "../../trpc/trpc.js";
 import { TRPCError } from "@trpc/server";
 import { testsService } from "./tests.service.js";
 import { validateCreateTestCompiler, validateRecordMarksCompiler } from "./tests.validator.js";
 
 export const testsRouter = router({
-  // Query: List tests filtered by batch, subject, testType
+  // Query: List tests filtered by batch, subject, testType (STUDENT restricted to own batch)
   list: protectedProcedure
     .input((input: unknown) => (input as { batch?: string; subject?: string; testType?: string }) || {})
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      if (ctx.user.role === "STUDENT") {
+        const scope = await resolveStudentScopeForUser(ctx.user.id);
+        if (!scope) return [];
+        const allTests = await testsService.listTests({
+          subject: input?.subject,
+          testType: input?.testType,
+        });
+        return allTests.filter((t) => isItemMatchingStudentScope(t.batch, scope));
+      }
       return await testsService.listTests(input);
     }),
 
-  // Query: Get marksheet for a specific test
-  getMarks: protectedProcedure
+  // Query: Get marksheet for a specific test (ADMIN / TEACHER only)
+  getMarks: adminProcedure
     .input((input: unknown) => {
       const testId = Number(typeof input === "object" && input !== null ? (input as any).testId : input);
       if (!testId || isNaN(testId)) throw new TRPCError({ code: "BAD_REQUEST", message: "Valid test ID is required" });
@@ -24,7 +39,7 @@ export const testsRouter = router({
       return data;
     }),
 
-  // Query: Get student marks across all tests
+  // Query: Get student marks across all tests (scoped to logged-in Student)
   byStudent: protectedProcedure
     .input((input: unknown) => {
       const studentId = Number(typeof input === "object" && input !== null ? (input as any).studentId : input);
@@ -33,8 +48,9 @@ export const testsRouter = router({
       }
       return studentId;
     })
-    .query(async ({ input }) => {
-      return await testsService.getStudentMarks(input);
+    .query(async ({ ctx, input }) => {
+      const targetId = ctx.user.role === "STUDENT" ? ctx.user.id : input;
+      return await testsService.getStudentMarks(targetId);
     }),
 
   // Mutation: Create test (ADMIN / TEACHER only)

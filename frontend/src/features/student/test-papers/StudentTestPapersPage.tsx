@@ -1,74 +1,11 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Button } from "@heroui/react";
-import { FileText, Download, Calendar,  Lock } from "lucide-react";
-import { DataViewContainer } from "../../../components/common";
+import { NewFile, ForwardIcon, CalendarBoldIcon, Lock } from "@heroui/shared-icons";
+import { DataViewContainer, DocumentPreviewModal } from "../../../components/common";
 import { TableColumn, TestPaperItem, FilterOption, formatDateDMY } from "@meraki/shared";  
 import { getSession } from "../../../lib/auth";
 import { toast } from "sonner";
 import { useStudentTestPapersQuery } from "./test-papers.queries";
-
-const masterTestPapersDB: TestPaperItem[] = [
-  // 9th
-  {
-    id: "tp9-1",
-    className: "9th",
-    testTitle: "C.T. #10 - Linear Equations & Coordinate Geometry",
-    testType: "CT",
-    subject: "Mathematics",
-    totalMarks: 25,
-    durationMinutes: 45,
-    scheduledDate: "2026-11-18",
-    status: "UPCOMING",
-  },
-  {
-    id: "tp9-2",
-    className: "9th",
-    testTitle: "C.T. #9 - Force & Laws of Motion Numerical Test",
-    testType: "CT",
-    subject: "Science",
-    totalMarks: 20,
-    durationMinutes: 40,
-    scheduledDate: "2026-11-10",
-    status: "CONDUCTED",
-  },
-
-  // 10th
-  {
-    id: "tp10-1",
-    className: "10th",
-    testTitle: "C.T. #12 - Quadratic Equations High Level Test",
-    testType: "CT",
-    subject: "Mathematics",
-    totalMarks: 25,
-    durationMinutes: 45,
-    scheduledDate: "2026-11-17",
-    status: "UPCOMING",
-  },
-  {
-    id: "tp10-2",
-    className: "10th",
-    testTitle: "G.T. #2 - Mid-Term Science & Math Complete Syllabus",
-    testType: "GT",
-    subject: "Composite",
-    totalMarks: 100,
-    durationMinutes: 180,
-    scheduledDate: "2026-11-23",
-    status: "UPCOMING",
-  },
-
-  // 12th
-  {
-    id: "tp12-1",
-    className: "12th",
-    testTitle: "C.T. #14 - Electromagnetic Induction Test Paper",
-    testType: "CT",
-    subject: "Physics",
-    totalMarks: 35,
-    durationMinutes: 60,
-    scheduledDate: "2026-11-19",
-    status: "UPCOMING",
-  },
-];
 
 export default function StudentTestPapersPage() {
   const { user } = getSession();
@@ -76,19 +13,15 @@ export default function StudentTestPapersPage() {
 
   const [filterType, setFilterType] = useState<string>("ALL");
   const [search, setSearch] = useState("");
+  const [previewPaper, setPreviewPaper] = useState<TestPaperItem | null>(null);
 
   const { data: dbPapers = [], isLoading } = useStudentTestPapersQuery();
 
-  const allPapers = useMemo(() => {
-    if (dbPapers && dbPapers.length > 0) {
-      return dbPapers;
-    }
-    return masterTestPapersDB;
-  }, [dbPapers]);
-
   const classPapers = useMemo(() => {
-    return allPapers.filter((p) => !p.className || p.className === studentClass || p.className === "ALL");
-  }, [allPapers, studentClass]);
+    return dbPapers.filter(
+      (p) => !p.className || p.className === studentClass || p.className === "ALL"
+    );
+  }, [dbPapers, studentClass]);
 
   const filtered = useMemo(() => {
     return classPapers.filter((t) => {
@@ -167,17 +100,17 @@ export default function StudentTestPapersPage() {
     },
     {
       key: "actions",
-      label: "Download",
+      label: "View / Paper",
       align: "right",
       render: (item) => (
         <Button
           size="sm"
           variant="flat"
-          className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal font-bold h-8 px-3 text-xs rounded-xl border-none"
-          startContent={<Download size={13} />}
-          onPress={() => toast.success(`Downloading ${item.testTitle || item.title}`)}
+          className="bg-meraki-teal/15 hover:bg-meraki-teal/25 text-meraki-teal dark:text-teal-300 font-bold h-8 px-3 text-xs rounded-xl border-none cursor-pointer"
+          startContent={<ForwardIcon width={13} height={13} />}
+          onPress={() => setPreviewPaper(item)}
         >
-          Paper
+          View Paper
         </Button>
       ),
     },
@@ -187,9 +120,9 @@ export default function StudentTestPapersPage() {
     <Card
       key={item.id}
       shadow="none"
-      className="bg-meraki-surface dark:bg-zinc-900 border-none rounded-2xl shadow-xs hover:shadow-md transition-all flex flex-col justify-between"
+      className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 hover:border-meraki-teal/40 dark:hover:border-teal-500/40 rounded-2xl shadow-xs dark:shadow-none hover:shadow-md transition-all flex flex-col justify-between"
     >
-      <CardBody className="p-4 sm:p-5 flex flex-col justify-between space-y-4">
+      <CardBody className="p-4 sm:p-5 flex flex-col justify-between space-y-4 overflow-visible">
         <div>
           <div className="flex items-center justify-between gap-2">
             <span
@@ -221,17 +154,17 @@ export default function StudentTestPapersPage() {
 
         <div className="pt-3 border-t border-slate-100 dark:border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-1.5 text-xs text-meraki-muted dark:text-zinc-400">
-            <Calendar size={13} />
+            <CalendarBoldIcon width={13} height={13} />
             <span className="font-mono">{formatDateDMY(item.scheduledDate)}</span>
           </div>
           <Button
             size="sm"
             variant="flat"
-            className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal font-bold h-8 px-3 text-xs rounded-xl border-none"
-            startContent={<Download size={13} />}
-            onPress={() => toast.success(`Downloading ${item.testTitle || item.title}`)}
+            className="bg-meraki-teal/15 hover:bg-meraki-teal/25 text-meraki-teal dark:text-teal-300 font-bold h-8 px-3 text-xs rounded-xl border-none cursor-pointer"
+            startContent={<ForwardIcon width={13} height={13} />}
+            onPress={() => setPreviewPaper(item)}
           >
-            Download
+            View Paper
           </Button>
         </div>
       </CardBody>
@@ -245,7 +178,7 @@ export default function StudentTestPapersPage() {
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <FileText className="w-5 h-5" />
+              <NewFile className="w-5 h-5" />
             </div>
             <h1 className="text-xl sm:text-2xl font-bold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
               Class {studentClass} Test Papers & Question Bank
@@ -257,7 +190,7 @@ export default function StudentTestPapersPage() {
         </div>
 
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-meraki-soft-lavender border border-purple-200/60 text-meraki-lavender text-xs font-bold shrink-0 font-heading">
-          <Lock className="w-3.5 h-3.5 text-meraki-lavender" />
+          <Lock fill="currentColor" className="w-3.5 h-3.5 text-meraki-lavender" />
           <span>Locked: Class {studentClass}</span>
         </div>
       </div>
@@ -278,6 +211,16 @@ export default function StudentTestPapersPage() {
         renderCard={renderCard}
         emptyTitle="No test papers found"
         emptyDescription="There are currently no question papers matching your selected criteria."
+      />
+
+      <DocumentPreviewModal
+        isOpen={Boolean(previewPaper)}
+        onClose={() => setPreviewPaper(null)}
+        title={previewPaper?.testTitle || previewPaper?.title || "Test Question Paper"}
+        subtitle={`${previewPaper?.subject || "Subject"} • ${previewPaper?.totalMarks || 25} Marks • ${previewPaper?.durationMinutes || 45} mins`}
+        badge={`Class ${previewPaper?.className || studentClass} • ${previewPaper?.testType === "GT" ? "Grand Test" : "Class Test"}`}
+        fileUrl={previewPaper?.fileUrl}
+        fileName={`${previewPaper?.testTitle || previewPaper?.title || "TestPaper"}_Class${previewPaper?.className || studentClass}.pdf`}
       />
     </div>
   );

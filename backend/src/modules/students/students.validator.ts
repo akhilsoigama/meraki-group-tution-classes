@@ -52,10 +52,36 @@ export const updateStudentSchema = vine.object({
 });
 
 /**
+ * Vine Schema: Promote Student to Next Standard
+ */
+export const promoteStudentSchema = vine.object({
+  studentId: vine.number(),
+  targetStandard: vine.enum(["9th", "10th", "11th", "12th", "ALUMNI"]),
+  targetBatch: vine.string().trim().minLength(1),
+  newRollNo: vine.string().trim().maxLength(20).optional(),
+  newCourseFee: vine.string().optional(),
+  previousMarks: vine.string().trim().optional(),
+  remarks: vine.string().trim().optional(),
+});
+
+/**
+ * Vine Schema: Bulk Promote Students by Standard
+ */
+export const bulkPromoteStudentsSchema = vine.object({
+  sourceStandard: vine.enum(["9th", "10th", "11th", "12th"]),
+  targetStandard: vine.enum(["9th", "10th", "11th", "12th", "ALUMNI"]),
+  targetBatchMode: vine.enum(["KEEP", "Batch A", "Batch B"]),
+  studentIds: vine.array(vine.number().positive()).minLength(1),
+  remarks: vine.string().trim().optional(),
+});
+
+/**
  * High-performance V8-Compiled Vine Validators
  */
 export const validateCreateStudentCompiler = vine.compile(createStudentSchema);
 export const validateUpdateStudentCompiler = vine.compile(updateStudentSchema);
+export const validatePromoteStudentCompiler = vine.compile(promoteStudentSchema);
+export const validateBulkPromoteStudentsCompiler = vine.compile(bulkPromoteStudentsSchema);
 
 /**
  * Safe execution wrapper returning { isValid, data, errors }

@@ -48,17 +48,19 @@ export const studentsTable = pgTable(
     address: text("address"),
     pincode: varchar("pincode", { length: 10 }),
     photoUrl: text("photo_url"),
-    previousMarks: varchar("previous_marks", { length: 20 }),
+    previousMarks: varchar("previous_marks", { length: 255 }),
     dateOfAdmission: date("date_of_admission"),
     paymentPlan: varchar("payment_plan", { length: 20 }).default("1_MONTH"),
     totalCourseFee: numeric("total_course_fee", { precision: 10, scale: 2 }).default("10800"),
     feeDueDay: integer("fee_due_day").default(5),
     status: varchar("status", { length: 20 }).default("ACTIVE").notNull(),
+    promotionHistory: jsonb("promotion_history").default([]).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => ({
     userIdx: index("students_user_idx").on(table.userId),
     batchIdx: index("students_batch_idx").on(table.batch),
+    statusBatchIdx: index("students_status_batch_idx").on(table.status, table.batch),
   })
 );
 
@@ -110,11 +112,14 @@ export const feesTable = pgTable(
     dueDate: date("due_date"),
     paymentDate: date("payment_date"),
     receiptUrl: text("receipt_url"),
+    lastReminderSentDate: date("last_reminder_sent_date"),
+    reminderCount: integer("reminder_count").default(0).notNull(),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => ({
     studentIdx: index("fees_student_idx").on(table.studentId),
     statusMonthIdx: index("fees_status_month_idx").on(table.status, table.month),
+    statusDueIdx: index("fees_status_due_idx").on(table.status, table.dueDate),
   })
 );
 
@@ -226,32 +231,44 @@ export type InquiryRow = typeof inquiriesTable.$inferSelect;
 // ============================================================
 // 10. ANNOUNCEMENTS (Holidays & Celebrations)
 // ============================================================
-export const announcementsTable = pgTable("announcements", {
-  id: serial("id").primaryKey(),
-  title: varchar("title", { length: 150 }).notNull(),
-  message: text("message"),
-  type: varchar("type", { length: 20 }).notNull(), // 'HOLIDAY' | 'CELEBRATION' | 'GENERAL'
-  imageUrl: text("image_url"),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const announcementsTable = pgTable(
+  "announcements",
+  {
+    id: serial("id").primaryKey(),
+    title: varchar("title", { length: 150 }).notNull(),
+    message: text("message"),
+    type: varchar("type", { length: 20 }).notNull(), // 'HOLIDAY' | 'CELEBRATION' | 'GENERAL'
+    imageUrl: text("image_url"),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    typeIdx: index("announcements_type_idx").on(table.type),
+  })
+);
 
 export type AnnouncementRow = typeof announcementsTable.$inferSelect;
 
 // ============================================================
 // 11. WORKSHEETS (Chapter-wise Practice Sheets & PDFs)
 // ============================================================
-export const worksheetsTable = pgTable("worksheets", {
-  id: serial("id").primaryKey(),
-  className: varchar("class_name", { length: 20 }).notNull(),
-  chapter: varchar("chapter", { length: 150 }).notNull(),
-  title: varchar("title", { length: 255 }).notNull(),
-  fileUrl: text("file_url"),
-  fileSize: varchar("file_size", { length: 50 }),
-  solutionUrl: text("solution_url"),
-  solutionSize: varchar("solution_size", { length: 50 }),
-  hasSolution: boolean("has_solution").default(true).notNull(),
-  createdAt: timestamp("created_at").defaultNow().notNull(),
-});
+export const worksheetsTable = pgTable(
+  "worksheets",
+  {
+    id: serial("id").primaryKey(),
+    className: varchar("class_name", { length: 20 }).notNull(),
+    chapter: varchar("chapter", { length: 150 }).notNull(),
+    title: varchar("title", { length: 255 }).notNull(),
+    fileUrl: text("file_url"),
+    fileSize: varchar("file_size", { length: 50 }),
+    solutionUrl: text("solution_url"),
+    solutionSize: varchar("solution_size", { length: 50 }),
+    hasSolution: boolean("has_solution").default(true).notNull(),
+    createdAt: timestamp("created_at").defaultNow().notNull(),
+  },
+  (table) => ({
+    classCreatedIdx: index("worksheets_class_created_idx").on(table.className, table.createdAt),
+  })
+);
 
 export type WorksheetRow = typeof worksheetsTable.$inferSelect;
 
@@ -348,6 +365,7 @@ export const studentQueriesTable = pgTable(
     question: text("question").notNull(),
     status: varchar("status", { length: 20 }).default("PENDING").notNull(), // 'PENDING' | 'RESOLVED'
     reply: text("reply"),
+    replyAttachmentUrl: text("reply_attachment_url"),
     createdAt: timestamp("created_at").defaultNow().notNull(),
   },
   (table) => ({

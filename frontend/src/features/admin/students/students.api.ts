@@ -1,5 +1,12 @@
 import { trpc } from "../../../lib/trpc";
-import { CreateStudentDTO, UpdateStudentDTO, StudentProfile } from "@meraki/shared";
+import {
+  CreateStudentDTO,
+  UpdateStudentDTO,
+  PromoteStudentDTO,
+  BulkPromoteStudentsDTO,
+  BulkPromoteResult,
+  StudentProfile,
+} from "@meraki/shared";
 
 export const studentsApi = {
   async list(params?: { batch?: string; search?: string }) {
@@ -34,6 +41,23 @@ export const studentsApi = {
       success: true,
       message: "Student profile updated successfully",
       data: res as StudentProfile,
+    };
+  },
+
+  async promote(data: PromoteStudentDTO) {
+    const res = await trpc.students.promote.mutate(data);
+    return {
+      success: true,
+      message: "Student promoted successfully",
+      data: res as StudentProfile,
+    };
+  },
+
+  async promoteBulk(data: BulkPromoteStudentsDTO) {
+    const res = await trpc.students.promoteBulk.mutate(data);
+    return {
+      success: true,
+      data: res as BulkPromoteResult,
     };
   },
 

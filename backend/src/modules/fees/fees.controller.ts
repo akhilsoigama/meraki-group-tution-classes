@@ -46,25 +46,3 @@ export async function getStudentFeesHandler(request: FastifyRequest, reply: Fast
   const receipts = await feesService.getStudentFees(studentId);
   return reply.send({ success: true, data: receipts || [] });
 }
-
-// POST /api/fees/reminder/:id
-export async function generateFeeReminderHandler(request: FastifyRequest, reply: FastifyReply) {
-  const { id: paramId } = (request.params as { id: string }) || {};
-  const feeId = parseInt(paramId, 10);
-  if (isNaN(feeId)) {
-    return reply.status(400).send({ success: false, error: "Invalid fee record ID" });
-  }
-
-  try {
-    const reminder = await feesService.generateFeeReminder(feeId);
-    return reply.send({
-      success: true,
-      ...reminder,
-    });
-  } catch (err: any) {
-    return reply.status(404).send({
-      success: false,
-      error: err.message || "Fee installment record not found",
-    });
-  }
-}

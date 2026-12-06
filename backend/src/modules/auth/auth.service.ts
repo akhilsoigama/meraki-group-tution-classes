@@ -1,62 +1,43 @@
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 import { eq, or } from "drizzle-orm";
 import { db } from "../../plugins/db.js";
 import { usersTable, studentsTable } from "../../db/schemas/index.js";
+import { cacheManager } from "../../core/redis.js";
+import { brevoService } from "../../core/brevo.js";
 import { appLogger } from "../../core/logger.js";
+import { saveBase64File, deletePhysicalFile } from "../../core/fileStorage.js";
 import { AuthUserModel, Role } from "./auth.model.js";
 
-interface InternalUser {
-  id: number;
-  name: string;
-  phone: string;
-  passwordHash: string;
-  role: Role;
-  className?: "9th" | "10th" | "11th" | "12th";
-  batch?: string;
-  rollNo?: string;
+function maskEmail(email: string): string {
+  const [local, domain] = email.split("@");
+  if (!local || !domain) return "***";
+  const prefix = local.slice(0, Math.min(2, local.length));
+  return `${prefix}***@${domain}`;
 }
 
-const DEMO_USERS: InternalUser[] = [
-  {
-    id: 990001,
-    name: "Master Admin",
-    phone: "9999999999",
-    passwordHash: bcrypt.hashSync("Teacher@123", 10),
-    role: "ADMIN",
-  },
-  {
-    id: 990002,
-    name: "Rahul Sharma (Class 9th)",
-    phone: "8888888888",
-    passwordHash: bcrypt.hashSync("Student@123", 10),
-    role: "STUDENT",
-    className: "9th",
-    batch: "Batch A",
-    rollNo: "901",
-  },
-  {
-    id: 990003,
-    name: "Aman Sharma (Class 10th)",
-    phone: "7777777777",
-    passwordHash: bcrypt.hashSync("Student@123", 10),
-    role: "STUDENT",
-    className: "10th",
-    batch: "Batch A",
-    rollNo: "101",
-  },
-  {
-    id: 990004,
-    name: "Sneha Patel (Class 12th)",
-    phone: "6666666666",
-    passwordHash: bcrypt.hashSync("Student@123", 10),
-    role: "STUDENT",
-    className: "12th",
-    batch: "Batch B",
-    rollNo: "201",
-  },
-];
-
 export class AuthService {
+  private async resolveEffectiveUserId(userId: number, callerRole?: string): Promise<number | null> {
+    const [direct] = await db
+      .select({ id: usersTable.id })
+      .from(usersTable)
+      .where(eq(usersTable.id, userId))
+      .limit(1);
+
+    if (direct) return direct.id;
+
+    if (callerRole === "ADMIN" || callerRole === "TEACHER") {
+      const [adminRow] = await db
+        .select({ id: usersTable.id })
+        .from(usersTable)
+        .where(or(eq(usersTable.role, "TEACHER"), eq(usersTable.role, "ADMIN")))
+        .limit(1);
+      if (adminRow) return adminRow.id;
+    }
+
+    return null;
+  }
+
   async authenticateUser(phone: string, plainPass: string): Promise<AuthUserModel | null> {
     try {
       // 1. Query live PostgreSQL database
@@ -96,7 +77,7 @@ export class AuthService {
           ) {
             appLogger.warn(`Blocked inactive student login attempt: ${userRow.name} (${userRow.phone})`);
             const inactiveErr = new Error(
-              "Aapka student account deactivated / inactive hai. Kripya coaching administration se sampark karein."
+              "Your student account is inactive. Please contact coaching administration."
             );
             (inactiveErr as any).code = "ACCOUNT_INACTIVE";
             throw inactiveErr;
@@ -141,68 +122,15 @@ export class AuthService {
       if (err?.code === "ACCOUNT_INACTIVE") {
         throw err;
       }
-      appLogger.warn("Postgres connection fallback to demo store in AuthService", err);
-    }
-
-    // 2. Fallback to Demo Users (Development Only Guard)
-    if (process.env.NODE_ENV !== "production") {
-      const demo = DEMO_USERS.find((u) => u.phone === phone);
-      if (demo && (await bcrypt.compare(plainPass, demo.passwordHash))) {
-        appLogger.info(`Authenticated demo user ${demo.name} (Dev Mode)`);
-        return {
-          id: demo.id,
-          name: demo.name,
-          phone: demo.phone,
-          role: demo.role,
-          className: demo.className,
-          batch: demo.batch,
-          rollNo: demo.rollNo,
-        };
-      }
+      appLogger.error("AuthService.authenticateUser DB error", err);
     }
 
     return null;
   }
 
   async getProfile(userId: number, callerRole?: string) {
-    let effectiveUserId = userId;
-
-    if (callerRole === "ADMIN" || callerRole === "TEACHER") {
-      const adminRows = await db
-        .select({ id: usersTable.id })
-        .from(usersTable)
-        .where(or(eq(usersTable.phone, "9999999999"), eq(usersTable.role, "TEACHER")))
-        .limit(1);
-      if (adminRows.length > 0) {
-        effectiveUserId = adminRows[0].id;
-      } else {
-        effectiveUserId = 990001;
-      }
-    }
-
-    if (effectiveUserId >= 990000) {
-      const demo = DEMO_USERS.find((u) => u.id === effectiveUserId);
-      if (demo) {
-        return {
-          id: demo.id,
-          name: demo.name,
-          phone: demo.phone,
-          email: demo.role === "ADMIN" ? "admin@merakituitions.com" : null,
-          photoUrl: null,
-          role: demo.role,
-          className: demo.className || null,
-          batch: demo.batch || null,
-          rollNo: demo.rollNo || null,
-          schoolName: null,
-          parentPhone: null,
-          dob: null,
-          address: null,
-          paymentPlan: null,
-          feeDueDay: null,
-          dateOfAdmission: null,
-        };
-      }
-    }
+    const effectiveUserId = await this.resolveEffectiveUserId(userId, callerRole);
+    if (!effectiveUserId) return null;
 
     const rows = await db
       .select({
@@ -236,7 +164,9 @@ export class AuthService {
 
     // If caller is student, verify active status
     if (r.role === "STUDENT" && r.studentStatus && r.studentStatus.toUpperCase() === "INACTIVE") {
-      const inactiveErr = new Error("Aapka student account deactivated / inactive hai. Kripya coaching institute se sampark karein.");
+      const inactiveErr = new Error(
+        "Your student account is inactive. Please contact coaching administration."
+      );
       (inactiveErr as any).code = "ACCOUNT_INACTIVE";
       throw inactiveErr;
     }
@@ -278,27 +208,25 @@ export class AuthService {
     data: { name?: string; phone?: string; email?: string; photoUrl?: string; address?: string; dob?: string },
     callerRole?: string
   ) {
-    let effectiveUserId = userId;
+    const effectiveUserId = await this.resolveEffectiveUserId(userId, callerRole);
+    if (!effectiveUserId) throw new Error("User not found");
 
-    if (callerRole === "ADMIN" || callerRole === "TEACHER") {
-      const adminRows = await db
-        .select({ id: usersTable.id })
+    let resolvedPhotoUrl: string | null | undefined = undefined;
+    if (data.photoUrl !== undefined) {
+      const [existingUser] = await db
+        .select({ photoUrl: usersTable.photoUrl })
         .from(usersTable)
-        .where(or(eq(usersTable.phone, "9999999999"), eq(usersTable.role, "TEACHER")))
+        .where(eq(usersTable.id, effectiveUserId))
         .limit(1);
-      if (adminRows.length > 0) {
-        effectiveUserId = adminRows[0].id;
-      } else {
-        effectiveUserId = 990001;
-      }
-    }
 
-    if (effectiveUserId >= 990000) {
-      const demo = DEMO_USERS.find((u) => u.id === effectiveUserId);
-      if (demo) {
-        if (data.name) demo.name = data.name.trim();
-        if (data.phone) demo.phone = data.phone.trim();
-        return await this.getProfile(effectiveUserId, callerRole);
+      if (!data.photoUrl) {
+        if (existingUser?.photoUrl) deletePhysicalFile(existingUser.photoUrl);
+        resolvedPhotoUrl = null;
+      } else if (data.photoUrl.startsWith("data:")) {
+        if (existingUser?.photoUrl) deletePhysicalFile(existingUser.photoUrl);
+        resolvedPhotoUrl = await saveBase64File(data.photoUrl, "profiles", "avatar");
+      } else {
+        resolvedPhotoUrl = data.photoUrl;
       }
     }
 
@@ -307,7 +235,7 @@ export class AuthService {
     if (data.name) userUpdates.name = data.name.trim();
     if (data.phone) userUpdates.phone = data.phone.trim();
     if (data.email !== undefined) userUpdates.email = data.email?.trim() || null;
-    if (data.photoUrl !== undefined) userUpdates.photoUrl = data.photoUrl || null;
+    if (resolvedPhotoUrl !== undefined) userUpdates.photoUrl = resolvedPhotoUrl;
 
     if (Object.keys(userUpdates).length > 0) {
       await db.update(usersTable).set(userUpdates).where(eq(usersTable.id, effectiveUserId));
@@ -315,7 +243,7 @@ export class AuthService {
 
     // 2. If student record exists, also update studentsTable
     const studentUpdates: Record<string, any> = {};
-    if (data.photoUrl !== undefined) studentUpdates.photoUrl = data.photoUrl || null;
+    if (resolvedPhotoUrl !== undefined) studentUpdates.photoUrl = resolvedPhotoUrl;
     if (data.email !== undefined) studentUpdates.email = data.email?.trim() || null;
     if (data.address !== undefined) studentUpdates.address = data.address?.trim() || null;
     if (data.dob !== undefined) studentUpdates.dob = data.dob || null;
@@ -328,20 +256,8 @@ export class AuthService {
   }
 
   async changePassword(userId: number, oldPass: string, newPass: string, callerRole?: string) {
-    let effectiveUserId = userId;
-
-    if (callerRole === "ADMIN" || callerRole === "TEACHER") {
-      const adminRows = await db
-        .select({ id: usersTable.id })
-        .from(usersTable)
-        .where(or(eq(usersTable.phone, "9999999999"), eq(usersTable.role, "TEACHER")))
-        .limit(1);
-      if (adminRows.length > 0) {
-        effectiveUserId = adminRows[0].id;
-      } else {
-        effectiveUserId = 990001;
-      }
-    }
+    const effectiveUserId = await this.resolveEffectiveUserId(userId, callerRole);
+    if (!effectiveUserId) throw new Error("User not found");
 
     const [user] = await db
       .select({ password: usersTable.password })
@@ -356,6 +272,140 @@ export class AuthService {
 
     const hashedPassword = await bcrypt.hash(newPass, 10);
     await db.update(usersTable).set({ password: hashedPassword }).where(eq(usersTable.id, effectiveUserId));
+    return { success: true };
+  }
+
+  async requestPasswordReset(phone: string): Promise<{
+    success: boolean;
+    delivery: "EMAIL" | "CONTACT_ADMIN";
+    maskedEmail?: string;
+    message: string;
+  }> {
+    let rows: Array<{
+      id: number;
+      name: string;
+      role: string;
+      userEmail: string | null;
+      studentEmail: string | null;
+      studentStatus: string | null;
+    }>;
+
+    try {
+      rows = await db
+        .select({
+          id: usersTable.id,
+          name: usersTable.name,
+          role: usersTable.role,
+          userEmail: usersTable.email,
+          studentEmail: studentsTable.email,
+          studentStatus: studentsTable.status,
+        })
+        .from(usersTable)
+        .leftJoin(studentsTable, eq(usersTable.id, studentsTable.userId))
+        .where(eq(usersTable.phone, phone))
+        .limit(1);
+    } catch (err) {
+      appLogger.error("[AuthService] PostgreSQL lookup failed during password reset request", err);
+      return {
+        success: false,
+        delivery: "CONTACT_ADMIN",
+        message:
+          "Unable to connect to the database server. Please try again shortly or contact institute administration.",
+      };
+    }
+
+    if (!rows || rows.length === 0) {
+      return {
+        success: false,
+        delivery: "CONTACT_ADMIN",
+        message:
+          "No active account or linked email found for this mobile number. Please contact institute administration to reset your password.",
+      };
+    }
+
+    const userRow = rows[0];
+    if (userRow.role === "STUDENT" && userRow.studentStatus?.toUpperCase() === "INACTIVE") {
+      throw new Error("Your student account is inactive. Please contact coaching administration.");
+    }
+
+    const email = (userRow.studentEmail || userRow.userEmail || "").trim();
+    if (!email || !process.env.BREVO_API_KEY) {
+      return {
+        success: false,
+        delivery: "CONTACT_ADMIN",
+        message:
+          "Registered email or OTP service is unavailable for this account. Please contact institute administration to reset your password.",
+      };
+    }
+
+    const otp = String(crypto.randomInt(100000, 1000000));
+    await cacheManager.set(
+      `pwd_reset:${phone}`,
+      { userId: userRow.id, otp, attemptsLeft: 5 },
+      600 // 10 minutes
+    );
+
+    const sent = await brevoService.sendPasswordResetOtpEmail({
+      name: userRow.name,
+      email,
+      otp,
+    });
+
+    if (!sent) {
+      await cacheManager.del(`pwd_reset:${phone}`);
+      return {
+        success: false,
+        delivery: "CONTACT_ADMIN",
+        message:
+          "Failed to send OTP email. Please try again shortly or contact institute administration.",
+      };
+    }
+
+    return {
+      success: true,
+      delivery: "EMAIL",
+      maskedEmail: maskEmail(email),
+      message: `A 6-digit OTP has been sent to your registered email (${maskEmail(email)}).`,
+    };
+  }
+
+  async resetPasswordWithOtp(phone: string, otp: string, newPass: string): Promise<{ success: boolean }> {
+    const cacheKey = `pwd_reset:${phone}`;
+    const stored = await cacheManager.get<{ userId: number; otp: string; attemptsLeft: number }>(cacheKey);
+
+    if (!stored) {
+      throw new Error("OTP has expired or was not requested. Please request a new OTP.");
+    }
+
+    const expectedBuf = Buffer.from(stored.otp, "utf8");
+    const providedBuf = Buffer.from(otp, "utf8");
+    const isMatch =
+      expectedBuf.length === providedBuf.length &&
+      crypto.timingSafeEqual(expectedBuf, providedBuf);
+
+    if (!isMatch) {
+      const nextAttempts = (stored.attemptsLeft || 1) - 1;
+      if (nextAttempts <= 0) {
+        await cacheManager.del(cacheKey);
+        throw new Error("Maximum invalid OTP attempts reached. Please request a new OTP.");
+      }
+      await cacheManager.set(cacheKey, { ...stored, attemptsLeft: nextAttempts }, 600);
+      throw new Error(`Invalid OTP. Remaining attempts: ${nextAttempts}`);
+    }
+
+    const hashedPassword = await bcrypt.hash(newPass, 10);
+    try {
+      await db
+        .update(usersTable)
+        .set({ password: hashedPassword })
+        .where(eq(usersTable.id, stored.userId));
+    } catch (err) {
+      appLogger.error("[AuthService] PostgreSQL update failed during password reset", err);
+      throw new Error("Unable to connect to the database server. Please try again shortly.");
+    }
+
+    await cacheManager.del(cacheKey);
+    appLogger.info(`Password reset completed via OTP for phone ending ${phone.slice(-4)}`);
     return { success: true };
   }
 }

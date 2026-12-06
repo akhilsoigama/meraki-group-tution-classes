@@ -12,6 +12,20 @@ export const loginSchema = vine.object({
 
 export const validateLoginCompiler = vine.compile(loginSchema);
 
+export const forgotPasswordRequestSchema = vine.object({
+  phone: vine.string().trim().regex(/^[0-9]{10}$/),
+});
+
+export const validateForgotPasswordRequestCompiler = vine.compile(forgotPasswordRequestSchema);
+
+export const resetPasswordOtpSchema = vine.object({
+  phone: vine.string().trim().regex(/^[0-9]{10}$/),
+  otp: vine.string().trim().regex(/^[0-9]{6}$/),
+  newPassword: vine.string().minLength(6).maxLength(100),
+});
+
+export const validateResetPasswordOtpCompiler = vine.compile(resetPasswordOtpSchema);
+
 export async function validateLoginInput(raw: unknown) {
   try {
     const data = await validateLoginCompiler.validate(raw);

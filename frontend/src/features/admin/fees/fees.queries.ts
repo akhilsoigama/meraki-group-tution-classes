@@ -8,7 +8,10 @@ export const feeQueryKeys = {
   student: (studentId?: number) => ["fees", "student", studentId] as const,
 };
 
-export function useFeesQuery(filters?: { month?: string; status?: string }) {
+export function useFeesQuery(
+  filters?: { month?: string; status?: string },
+  options?: { enabled?: boolean; refetchInterval?: number | false }
+) {
   return useQuery({
     queryKey: feeQueryKeys.list(filters),
     queryFn: async () => {
@@ -16,6 +19,8 @@ export function useFeesQuery(filters?: { month?: string; status?: string }) {
       return res.data || [];
     },
     staleTime: 1000 * 60 * 2,
+    refetchInterval: options?.refetchInterval ?? false,
+    enabled: options?.enabled !== undefined ? options.enabled : true,
   });
 }
 
@@ -29,9 +34,13 @@ export function useCollectFeeMutation() {
   });
 }
 
-export function useFeeReminderMutation() {
+export function useTriggerDailyRemindersMutation() {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (feeId: number) => feesApi.generateReminder(feeId),
+    mutationFn: () => feesApi.triggerDailyReminders(),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: feeQueryKeys.all });
+    },
   });
 }
 

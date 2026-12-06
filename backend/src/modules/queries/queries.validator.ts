@@ -17,7 +17,8 @@ export const createQuerySchema = vine.object({
  */
 export const resolveQuerySchema = vine.object({
   queryId: vine.number().positive(),
-  reply: vine.string().trim().minLength(2),
+  reply: vine.string().trim().optional(),
+  replyAttachmentUrl: vine.string().trim().optional(),
 });
 
 export const validateCreateQueryCompiler = vine.compile(createQuerySchema);

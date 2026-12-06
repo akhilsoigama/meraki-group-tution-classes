@@ -3,6 +3,7 @@ import { db } from "../../plugins/db.js";
 import { materialsTable } from "../../db/schemas/index.js";
 import { cacheManager } from "../../core/redis.js";
 import { appLogger } from "../../core/logger.js";
+import { saveBase64File } from "../../core/fileStorage.js";
 import { MaterialEntity, MaterialType } from "./materials.model.js";
 
 export class MaterialsService {
@@ -46,13 +47,17 @@ export class MaterialsService {
     type: MaterialType;
     hasUnsolvedQues?: boolean;
   }): Promise<MaterialEntity> {
+    const savedFileUrl = await saveBase64File(data.fileUrl, "materials", "mat");
+    if (!savedFileUrl) {
+      throw new Error("A valid file upload or URL is required.");
+    }
     const [record] = await db
       .insert(materialsTable)
       .values({
         title: data.title,
         subject: data.subject,
         batch: data.batch || "Batch A",
-        fileUrl: data.fileUrl,
+        fileUrl: savedFileUrl,
         type: data.type,
         hasUnsolvedQues: Boolean(data.hasUnsolvedQues),
       })

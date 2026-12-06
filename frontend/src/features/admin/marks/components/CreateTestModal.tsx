@@ -7,7 +7,7 @@ import {
   ModalFooter,
   Button,
 } from "@heroui/react";
-import { Award, Plus } from "lucide-react";
+import { Activity, Plus } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { api } from "../../../../lib/api";
 import {
@@ -99,14 +99,21 @@ export const CreateTestModal: React.FC<CreateTestModalProps> = ({
       placement="center"
       size="xl"
       scrollBehavior="inside"
-      className="max-w-xl mx-4"
+      classNames={{
+        wrapper: "p-2 sm:p-4 md:p-6 overflow-hidden flex items-center justify-center",
+        base: "max-w-xl mx-auto my-auto h-[calc(100dvh-1rem)] sm:h-auto max-h-[calc(100dvh-1rem)] sm:max-h-[85dvh] rounded-2xl flex flex-col overflow-hidden min-h-0",
+        header: "shrink-0 flex items-center gap-3 px-6 pt-5 pb-4 border-b border-meraki-border dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs z-20",
+        body: "flex-1 min-h-0 overflow-y-auto overscroll-contain px-6 py-5 space-y-5 touch-auto",
+        footer: "shrink-0 px-6 py-3.5 border-t border-meraki-border dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-900/90 rounded-b-2xl flex items-center justify-end gap-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pb-3.5 z-20",
+        closeButton: "top-3 sm:top-3.5 right-3 sm:right-3.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer z-50 border border-slate-200/80 dark:border-zinc-700/80 shadow-2xs active:scale-95",
+      }}
     >
       <ModalContent>
         {(onClose) => (
           <>
             <ModalHeader className="flex items-center gap-3 px-6 pt-6 pb-4 border-b border-meraki-border dark:border-zinc-800">
               <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/50 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0">
-                <Award className="w-5 h-5" />
+                <Activity fill="currentColor" className="w-5 h-5" />
               </div>
               <div>
                 <h3 className="text-base font-bold text-meraki-deep-teal dark:text-white font-heading">
@@ -192,7 +199,7 @@ export const CreateTestModal: React.FC<CreateTestModalProps> = ({
                 isLoading={isSubmitting}
                 onPress={() => handleSubmit(onClose)}
                 className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs font-heading shadow-xs h-9 px-4"
-                startContent={!isSubmitting && <Plus size={15} />}
+                startContent={!isSubmitting && <Plus fill="currentColor" size={15} />}
               >
                 Create & Schedule
               </Button>

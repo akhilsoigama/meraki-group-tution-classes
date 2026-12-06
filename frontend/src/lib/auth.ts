@@ -13,7 +13,15 @@ export function getSession(): {
   user: User | null;
   isAuthenticated: boolean;
 } {
-  const token = localStorage.getItem(TOKEN_KEY);
+  let token = localStorage.getItem(TOKEN_KEY);
+
+  // Guard: Auto-purge legacy bloated tokens (>2KB) to prevent HTTP 431 Request Header Fields Too Large
+  if (token && token.length > 2048) {
+    console.warn("[Auth] Purging oversized legacy token (>2KB) from localStorage to prevent HTTP 431 header error.");
+    localStorage.removeItem(TOKEN_KEY);
+    token = null;
+  }
+
   const userStr = localStorage.getItem(USER_KEY);
   let user: User | null = null;
 

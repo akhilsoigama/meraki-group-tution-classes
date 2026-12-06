@@ -6,10 +6,11 @@ export const studentAnnouncementsQueryKeys = {
   list: () => ["student", "announcements", "list"] as const,
 };
 
-export function useStudentAnnouncementsQuery() {
+export function useStudentAnnouncementsQuery(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: studentAnnouncementsQueryKeys.list(),
     queryFn: () => studentAnnouncementsApi.list(),
     staleTime: 1000 * 60 * 3,
+    enabled: options?.enabled !== undefined ? options.enabled : true,
   });
 }

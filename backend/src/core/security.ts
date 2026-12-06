@@ -87,17 +87,28 @@ export async function tokenBucketRateLimit(request: FastifyRequest, reply: Fasti
     return;
   }
 
-  // Allowlist health check and static uploads
-  if (request.url === "/health" || request.url.startsWith("/uploads/")) {
+  // Exempt CORS preflight (OPTIONS), health check, and static uploads
+  if (request.method === "OPTIONS" || request.url === "/health" || request.url.startsWith("/uploads/")) {
     return;
   }
 
   const ip = request.ip || "127.0.0.1";
-  const result = await cacheManager.consumeTokenBucket(`global:${ip}`, 50, 15);
+  const authHeader = request.headers.authorization;
+  // Isolate authenticated users on shared coaching Wi-Fi using short token signature slice
+  const userBucket =
+    authHeader && authHeader.startsWith("Bearer ") && authHeader.length > 24
+      ? `user:${authHeader.slice(-16)}`
+      : `ip:${ip}`;
+  const result = await cacheManager.consumeTokenBucket(`global:${userBucket}`, 120, 30);
 
   reply.header("X-RateLimit-Tokens", result.remainingTokens);
 
   if (!result.allowed) {
+    const origin = request.headers.origin;
+    if (origin) {
+      reply.header("Access-Control-Allow-Origin", origin);
+      reply.header("Access-Control-Allow-Credentials", "true");
+    }
     return reply.status(429).send({
       success: false,
       statusCode: 429,

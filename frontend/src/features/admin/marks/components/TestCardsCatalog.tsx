@@ -1,19 +1,18 @@
 import React, { useState, useMemo, useEffect } from "react";
 import { Card, Button, Skeleton } from "@heroui/react";
 import {
-  Award,
-  RefreshCw,
+  Activity,
   Plus,
-  Calendar,
-  BookOpen,
-  Search,
-  CheckCircle2,
-  Clock,
-  Pencil,
-  Trash2,
-  ChevronLeft,
-  ChevronRight,
-} from "lucide-react";
+  CalendarBoldIcon,
+  AddNoteBulkIcon,
+  SearchIcon,
+  SuccessIcon,
+  ClockCircleLinearIcon,
+  EditIcon,
+  DeleteIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+} from "@heroui/shared-icons";
 import { CommonInput, CommonSelect } from "../../../../components/common";
 import {
   TestItem,
@@ -101,27 +100,27 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
   return (
     <div className="space-y-6">
       {/* 1. Header & Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/50 text-meraki-teal dark:text-teal-400 flex items-center justify-center">
-              <Award className="w-5 h-5" />
-            </div>
-            <h1 className="text-xl sm:text-2xl font-bold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <Activity fill="currentColor" width={20} height={20} />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
               {title}
             </h1>
+            <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-0.5">
+              {subtitle}
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-1">
-            {subtitle}
-          </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Button
             size="sm"
             onPress={onCreateNew}
-            className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-semibold shadow-xs rounded-xl h-9 px-3.5 text-xs font-heading"
-            startContent={<Plus size={15} />}
+            className="w-full sm:w-auto bg-meraki-teal hover:bg-meraki-teal-hover text-white font-semibold shadow-xs rounded-xl h-9 px-3.5 text-xs font-heading"
+            startContent={<Plus fill="currentColor" width={15} height={15} />}
           >
             Schedule New Test
           </Button>
@@ -132,7 +131,7 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
       <div className="space-y-2">
         <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-none">
           <span className="text-xs font-bold text-meraki-muted dark:text-zinc-400 font-heading shrink-0 mr-1 flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-meraki-teal dark:text-teal-400" /> Month:
+            <CalendarBoldIcon className="w-3.5 h-3.5 text-meraki-teal dark:text-teal-400" /> Month:
           </span>
           <button
             type="button"
@@ -185,7 +184,7 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
         {/* Subject Filter Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none">
           <span className="text-xs font-bold text-meraki-muted dark:text-zinc-400 font-heading shrink-0 mr-1 flex items-center gap-1.5">
-            <BookOpen className="w-3.5 h-3.5 text-meraki-teal dark:text-teal-400" /> Subject:
+            <AddNoteBulkIcon className="w-3.5 h-3.5 text-meraki-teal dark:text-teal-400" /> Subject:
           </span>
           {["ALL", ...SUBJECT_OPTIONS].map((sub) => (
             <button
@@ -211,7 +210,7 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
             placeholder="Search tests by title, subject, or DD-MM-YYYY date..."
             value={testSearchQuery}
             onValueChange={setTestSearchQuery}
-            startContent={<Search className="w-4 h-4 text-meraki-muted dark:text-zinc-400 shrink-0" />}
+            startContent={<SearchIcon className="w-4 h-4 text-meraki-muted dark:text-zinc-400 shrink-0" />}
           />
         </div>
         <div className="md:col-span-4">
@@ -262,16 +261,16 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
                   {/* Top Row: Date & Status */}
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 bg-meraki-soft-lavender/40 dark:bg-zinc-800 px-2.5 py-1 rounded-lg flex items-center gap-1.5">
-                      <Calendar size={13} className="text-meraki-teal dark:text-teal-400" />
+                      <CalendarBoldIcon width={13} height={13} className="text-meraki-teal dark:text-teal-400" />
                       {formatDateDMY(t.testDate)}
                     </span>
                     {t.gradedCount && t.gradedCount > 0 ? (
                       <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center gap-1">
-                        <CheckCircle2 size={11} /> {t.gradedCount} Graded
+                        <SuccessIcon fill="currentColor" width={11} height={11} /> {t.gradedCount} Graded
                       </span>
                     ) : (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-1">
-                        <Clock size={11} /> Pending
+                        <ClockCircleLinearIcon width={11} height={11} /> Pending
                       </span>
                     )}
                   </div>
@@ -304,7 +303,7 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
                       className="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-meraki-muted hover:text-meraki-deep-teal dark:hover:text-white flex items-center justify-center transition-colors"
                       title="Edit Test Details"
                     >
-                      <Pencil size={13} />
+                      <EditIcon width={13} height={13} />
                     </button>
                     <button
                       type="button"
@@ -315,7 +314,7 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
                       className="w-7 h-7 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/40 text-meraki-muted hover:text-rose-600 dark:hover:text-rose-400 flex items-center justify-center transition-colors"
                       title="Delete Test"
                     >
-                      <Trash2 size={13} />
+                      <DeleteIcon width={13} height={13} />
                     </button>
                   </div>
                 </div>
@@ -339,7 +338,7 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
                   onPress={() => setCardPage((p) => Math.max(1, p - 1))}
                   className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300"
                 >
-                  <ChevronLeft size={15} />
+                  <ChevronLeftIcon width={15} height={15} />
                 </Button>
                 <span className="text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 px-2 font-mono">
                   {cardPage} / {totalPages}
@@ -352,7 +351,7 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
                   onPress={() => setCardPage((p) => Math.min(totalPages, p + 1))}
                   className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:text-zinc-300"
                 >
-                  <ChevronRight size={15} />
+                  <ChevronRightIcon width={15} height={15} />
                 </Button>
               </div>
             </div>
@@ -360,7 +359,7 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
         </div>
       ) : (
         <Card className="p-12 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 shadow-xs">
-          <Award className="w-10 h-10 text-meraki-muted/50 mx-auto mb-3" />
+          <Activity fill="currentColor" className="w-10 h-10 text-meraki-muted/50 mx-auto mb-3" />
           <h3 className="font-bold text-sm text-meraki-deep-teal dark:text-white font-heading">
             No {testType === "CT" ? "Daily Tests" : "General Tests"} found for this filter
           </h3>
@@ -372,7 +371,7 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
               size="sm"
               onPress={onCreateNew}
               className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-semibold rounded-xl text-xs"
-              startContent={<Plus size={14} />}
+              startContent={<Plus fill="currentColor" size={14} />}
             >
               Create New Test
             </Button>

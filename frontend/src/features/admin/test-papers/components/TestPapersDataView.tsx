@@ -9,13 +9,13 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  FileText,
-  Download,
+  NewFile,
+  ForwardIcon,
   Plus,
-  Calendar,
-  MoreVertical,
-  Trash2,
-} from "lucide-react";
+  CalendarBoldIcon,
+  EllipsisIcon,
+  DeleteIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import {
   CommonCardView,
@@ -57,7 +57,7 @@ export const TestPapersDataView: React.FC<TestPapersDataViewProps> = ({
   const emptyContent = (
     <div className="flex flex-col items-center justify-center p-8 md:p-12 text-center bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border dark:border-zinc-800 shadow-2xs">
       <div className="w-14 h-14 rounded-2xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center mb-3">
-        <FileText size={28} />
+        <NewFile size={28} />
       </div>
       <h3 className="font-bold text-base text-meraki-deep-teal dark:text-white font-heading">
         {search ? "No Test Papers Found" : "No Test Papers Uploaded Yet"}
@@ -70,7 +70,7 @@ export const TestPapersDataView: React.FC<TestPapersDataViewProps> = ({
       <Button
         size="sm"
         onPress={onAddNew}
-        startContent={<Plus size={15} />}
+        startContent={<Plus fill="currentColor" size={15} />}
         className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs h-9 px-4 font-heading shadow-xs cursor-pointer"
       >
         Upload First Question Paper
@@ -123,14 +123,14 @@ export const TestPapersDataView: React.FC<TestPapersDataViewProps> = ({
                       aria-label="Actions"
                       className="w-7 h-7 min-w-7 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-lg"
                     >
-                      <MoreVertical size={15} />
+                      <EllipsisIcon width={15} height={15} />
                     </Button>
                   </DropdownTrigger>
                   <DropdownMenu aria-label="Test Paper Actions">
                     {t.fileUrl ? (
                       <DropdownItem
                         key="download"
-                        startContent={<Download size={14} className="text-zinc-500" />}
+                        startContent={<ForwardIcon width={14} height={14} className="text-zinc-500" />}
                         onPress={() => handleDownload(t)}
                       >
                         Download Question Paper
@@ -140,7 +140,7 @@ export const TestPapersDataView: React.FC<TestPapersDataViewProps> = ({
                       key="delete"
                       color="danger"
                       className="text-danger"
-                      startContent={<Trash2 size={14} />}
+                      startContent={<DeleteIcon width={14} height={14} />}
                       onPress={() => onDelete(t)}
                     >
                       Delete Question Paper
@@ -172,7 +172,7 @@ export const TestPapersDataView: React.FC<TestPapersDataViewProps> = ({
             {/* Bottom Row: Clean Date & Metadata only (No extra buttons) */}
             <div className="pt-3 mt-3 border-t border-slate-100 dark:border-zinc-800/80 flex items-center justify-between w-full">
               <div className="flex items-center gap-1.5 text-xs text-meraki-muted dark:text-zinc-400 font-mono">
-                <Calendar size={13} className="text-meraki-teal shrink-0" />
+                <CalendarBoldIcon width={13} height={13} className="text-meraki-teal shrink-0" />
                 <span>{formatDateDMY(t.scheduledDate) || "Date TBD"}</span>
               </div>
               <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500">
@@ -199,7 +199,7 @@ export const TestPapersDataView: React.FC<TestPapersDataViewProps> = ({
           renderCell: (t: TestPaperItem) => (
             <div className="flex items-center gap-2.5 py-0.5 max-w-[360px]">
               <div className="w-8 h-8 rounded-lg bg-meraki-teal/10 text-meraki-teal font-extrabold flex items-center justify-center font-heading text-xs shrink-0">
-                <FileText size={14} />
+                <NewFile size={14} />
               </div>
               <div className="min-w-0 flex-1">
                 <span
@@ -265,7 +265,7 @@ export const TestPapersDataView: React.FC<TestPapersDataViewProps> = ({
                 size="sm"
                 variant="flat"
                 className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal font-bold h-7 px-2.5 text-xs rounded-lg cursor-pointer"
-                startContent={<Download size={13} />}
+                startContent={<ForwardIcon width={13} height={13} />}
                 onPress={() => handleDownload(t)}
               >
                 Download PDF

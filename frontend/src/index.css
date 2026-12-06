@@ -5,6 +5,9 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
   /* Sleek Ultra-Thin Minimalist Scrollbars (5px Width) */
@@ -44,13 +47,65 @@
     background: rgba(45, 212, 191, 0.7);
   }
 
+  /* ======================================================== */
+  /* STANDARDIZED INTER TYPOGRAPHY SYSTEM                      */
+  /* Weights: 400 (Regular), 500 (Medium), 600 (Semi), 700 (Bold) */
+  /* Multi-Script Fallbacks: Hindi (Devanagari) & Gujarati     */
+  /* ======================================================== */
   body {
-    @apply bg-meraki-bg text-meraki-text font-body antialiased;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    @apply bg-meraki-bg text-meraki-text font-body;
+    font-family: "Inter", "Noto Sans Devanagari", "Noto Sans Gujarati", "Nirmala UI", system-ui, -apple-system, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11", "tnum";
+    font-weight: 400;
+    line-height: 1.5;
+    letter-spacing: -0.006em;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-heading tracking-tight;
+  /* Headings Scale: Tight letter-spacing, clear hierarchy, mobile-aware line-heights */
+  h1, .h1 {
+    @apply font-heading font-bold tracking-tight text-meraki-deep-teal dark:text-white;
+    font-size: clamp(1.375rem, 3vw, 1.75rem); /* 22px to 28px */
+    line-height: 1.25;
+    letter-spacing: -0.025em;
+  }
+
+  h2, .h2 {
+    @apply font-heading font-bold tracking-tight text-meraki-deep-teal dark:text-white;
+    font-size: clamp(1.125rem, 2.5vw, 1.375rem); /* 18px to 22px */
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+  }
+
+  h3, .h3 {
+    @apply font-heading font-semibold tracking-tight text-meraki-deep-teal dark:text-white;
+    font-size: 1.0625rem; /* 17px */
+    line-height: 1.35;
+    letter-spacing: -0.015em;
+  }
+
+  h4, .h4 {
+    @apply font-heading font-semibold text-meraki-deep-teal dark:text-white;
+    font-size: 0.9375rem; /* 15px */
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+  }
+
+  h5, h6 {
+    @apply font-heading font-medium text-meraki-deep-teal dark:text-white;
+    font-size: 0.8125rem; /* 13px */
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+
+  /* Forms, Inputs, Selects & Buttons inherit standardized Inter stack */
+  input, select, textarea, button {
+    font-family: inherit;
+    font-feature-settings: inherit;
+  }
+
+  /* Monospace figures: Tabular lining for numbers, roll IDs, fees, and dates */
+  .font-mono, [data-slot="chip"] span, td {
+    font-feature-settings: "tnum" on, "zero" on;
   }
 }
 
@@ -95,6 +150,162 @@
   .dark [data-slot="base"]:has([data-slot="body"]),
   .dark [role="dialog"] {
     background-color: #18181b !important;
+  }
+
+  /* ======================================================== */
+  /* FIXED FORM & MODAL LAYOUT WITH INTERNAL SCROLLING        */
+  /* ======================================================== */
+
+  /* 1. Prevent ANY modal wrapper from scrolling the outer window */
+  div[data-slot="wrapper"],
+  [data-slot="wrapper"] {
+    overflow: hidden !important;
+    overflow-y: hidden !important;
+    overflow-x: hidden !important;
+  }
+
+  /* 2. Modal Base: Strictly vertical flex column within 100dvh boundaries */
+  div[data-slot="wrapper"] > [data-slot="base"],
+  div[data-slot="wrapper"] [data-slot="base"] {
+    display: flex !important;
+    flex-direction: column !important;
+    max-height: calc(100dvh - 1.5rem) !important;
+    box-sizing: border-box !important;
+    overflow: hidden !important;
+    min-height: 0 !important;
+  }
+
+  @media (max-width: 640px) {
+    div[data-slot="wrapper"] > [data-slot="base"],
+    div[data-slot="wrapper"] [data-slot="base"] {
+      max-height: calc(100dvh - 0.75rem) !important;
+      height: calc(100dvh - 0.75rem) !important;
+      width: 100% !important;
+      margin: auto !important;
+    }
+  }
+
+  /* 3. Modal Header & Footer: Strictly pinned, zero shrinking */
+  div[data-slot="wrapper"] [data-slot="header"],
+  [data-slot="header"] {
+    flex-shrink: 0 !important;
+  }
+
+  div[data-slot="wrapper"] [data-slot="footer"],
+  [data-slot="footer"] {
+    flex-shrink: 0 !important;
+  }
+
+  /* 4. Support modals that have an inner <form> wrapper */
+  div[data-slot="wrapper"] form {
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    height: 100% !important;
+    overflow: hidden !important;
+  }
+
+  /* 5. Sole internal scrollable container with mobile keyboard clearance */
+  div[data-slot="wrapper"] [data-slot="body"],
+  [data-slot="body"] {
+    flex: 1 1 0% !important;
+    min-height: 0 !important;
+    overflow-y: auto !important;
+    overscroll-behavior: contain !important;
+    -webkit-overflow-scrolling: touch !important;
+    scroll-padding-bottom: 5rem !important;
+    scroll-padding-top: 1rem !important;
+  }
+
+  /* 6. Modal Close Button: High Contrast, Visible & Accessible */
+  div[data-slot="base"] > button,
+  div[data-slot="wrapper"] [data-slot*="close" i],
+  div[data-slot="wrapper"] button[aria-label*="close" i],
+  [data-slot="close-button"],
+  [data-slot="closeButton"],
+  button[data-slot="close-button"],
+  button[data-slot="closeButton"] {
+    position: absolute !important;
+    top: 0.875rem !important;
+    right: 0.875rem !important;
+    width: 2rem !important;
+    height: 2rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 0.75rem !important;
+    color: #0f172a !important; /* deep slate-900 */
+    background-color: #f1f5f9 !important; /* slate-100 */
+    border: 1px solid rgba(203, 213, 225, 0.9) !important; /* slate-300 */
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+    opacity: 1 !important;
+    transition: all 0.15s ease-in-out !important;
+    cursor: pointer !important;
+    z-index: 50 !important;
+  }
+
+  div[data-slot="base"] > button:hover,
+  div[data-slot="wrapper"] [data-slot*="close" i]:hover,
+  div[data-slot="wrapper"] button[aria-label*="close" i]:hover,
+  [data-slot="close-button"]:hover,
+  [data-slot="closeButton"]:hover,
+  button[data-slot="close-button"]:hover,
+  button[data-slot="closeButton"]:hover {
+    color: #020617 !important; /* slate-950 */
+    background-color: #e2e8f0 !important; /* slate-200 */
+    border-color: #94a3b8 !important; /* slate-400 */
+    transform: scale(1.05) !important;
+  }
+
+  .dark div[data-slot="base"] > button,
+  .dark div[data-slot="wrapper"] [data-slot*="close" i],
+  .dark div[data-slot="wrapper"] button[aria-label*="close" i],
+  .dark [data-slot="close-button"],
+  .dark [data-slot="closeButton"],
+  .dark button[data-slot="close-button"],
+  .dark button[data-slot="closeButton"] {
+    color: #ffffff !important;
+    background-color: #27272a !important; /* zinc-800 */
+    border: 1px solid rgba(82, 82, 91, 0.9) !important; /* zinc-600 */
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
+  }
+
+  .dark div[data-slot="base"] > button:hover,
+  .dark div[data-slot="wrapper"] [data-slot*="close" i]:hover,
+  .dark div[data-slot="wrapper"] button[aria-label*="close" i]:hover,
+  .dark [data-slot="close-button"]:hover,
+  .dark [data-slot="closeButton"]:hover,
+  .dark button[data-slot="close-button"]:hover,
+  .dark button[data-slot="closeButton"]:hover {
+    color: #ffffff !important;
+    background-color: #3f3f46 !important; /* zinc-700 */
+    border-color: #71717a !important; /* zinc-500 */
+  }
+
+  /* Make the SVG icon inside the close button crisp, bold & high-contrast */
+  div[data-slot="base"] > button svg,
+  div[data-slot="wrapper"] [data-slot*="close" i] svg,
+  div[data-slot="wrapper"] button[aria-label*="close" i] svg,
+  [data-slot="close-button"] svg,
+  [data-slot="closeButton"] svg,
+  button[data-slot="close-button"] svg,
+  button[data-slot="closeButton"] svg {
+    width: 1rem !important;
+    height: 1rem !important;
+    stroke: #0f172a !important; /* high-contrast dark stroke in light mode */
+    stroke-width: 2.5 !important;
+    opacity: 1 !important;
+  }
+
+  .dark div[data-slot="base"] > button svg,
+  .dark div[data-slot="wrapper"] [data-slot*="close" i] svg,
+  .dark div[data-slot="wrapper"] button[aria-label*="close" i] svg,
+  .dark [data-slot="close-button"] svg,
+  .dark [data-slot="closeButton"] svg,
+  .dark button[data-slot="close-button"] svg,
+  .dark button[data-slot="closeButton"] svg {
+    stroke: #ffffff !important; /* crisp white stroke in dark mode */
   }
 
   /* Outer Popover positioning wrapper: strictly invisible & borderless */
@@ -215,4 +426,60 @@
     animation: pageFadeIn 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     will-change: opacity, transform;
   }
+}
+
+/* ======================================================== */
+/* UNLAYERED HIGH-CONTRAST MODAL CLOSE BUTTON PILL          */
+/* Unlayered rules have maximum priority in CSS cascade     */
+/* ======================================================== */
+div[data-slot="base"] > button,
+div[data-slot="wrapper"] [data-slot*="close" i],
+div[data-slot="wrapper"] button[aria-label*="close" i],
+[data-slot="closeButton"],
+[data-slot="close-button"] {
+  position: absolute !important;
+  top: 0.875rem !important;
+  right: 0.875rem !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 0.75rem !important;
+  color: #0f172a !important;
+  background-color: #f1f5f9 !important;
+  border: 1px solid rgba(203, 213, 225, 0.9) !important;
+  box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05) !important;
+  opacity: 1 !important;
+  z-index: 50 !important;
+}
+
+div[data-slot="base"] > button svg,
+div[data-slot="wrapper"] [data-slot*="close" i] svg,
+div[data-slot="wrapper"] button[aria-label*="close" i] svg,
+[data-slot="closeButton"] svg,
+[data-slot="close-button"] svg {
+  width: 1rem !important;
+  height: 1rem !important;
+  stroke: #0f172a !important;
+  stroke-width: 2.5 !important;
+  opacity: 1 !important;
+}
+
+.dark div[data-slot="base"] > button,
+.dark div[data-slot="wrapper"] [data-slot*="close" i],
+.dark div[data-slot="wrapper"] button[aria-label*="close" i],
+.dark [data-slot="closeButton"],
+.dark [data-slot="close-button"] {
+  color: #ffffff !important;
+  background-color: #27272a !important;
+  border: 1px solid rgba(82, 82, 91, 0.9) !important;
+}
+
+.dark div[data-slot="base"] > button svg,
+.dark div[data-slot="wrapper"] [data-slot*="close" i] svg,
+.dark div[data-slot="wrapper"] button[aria-label*="close" i] svg,
+.dark [data-slot="closeButton"] svg,
+.dark [data-slot="close-button"] svg {
+  stroke: #ffffff !important;
 }

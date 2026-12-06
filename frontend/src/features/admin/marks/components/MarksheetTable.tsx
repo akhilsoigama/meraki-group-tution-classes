@@ -1,6 +1,6 @@
 import React from "react";
 import { Avatar, Skeleton } from "@heroui/react";
-import { Award } from "lucide-react";
+import { Activity } from "@heroui/shared-icons";
 import { StudentScoreRow } from "../marks.types";
 
 export interface MarksheetTableProps {
@@ -287,7 +287,7 @@ export const MarksheetTable: React.FC<MarksheetTableProps> = ({
               <tr>
                 <td colSpan={8} className="py-12 text-center text-meraki-muted dark:text-zinc-400">
                   <div className="flex flex-col items-center justify-center gap-2">
-                    <Award className="w-8 h-8 text-meraki-muted/60" />
+                    <Activity fill="currentColor" className="w-8 h-8 text-meraki-muted/60" />
                     <p className="text-xs font-semibold font-heading">
                       {searchQuery
                         ? "No students match your search query."

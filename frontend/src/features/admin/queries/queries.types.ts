@@ -7,7 +7,8 @@ export interface AdminQueryItem {
   chapter?: string;
   question: string;
   status: "PENDING" | "RESOLVED" | string;
-  reply?: string;
+  reply?: string | null;
+  replyAttachmentUrl?: string | null;
   createdAt?: string;
   submittedAt?: string;
   resolvedAt?: string;
@@ -17,5 +18,6 @@ export type AdminQueryFilterStatus = "ALL" | "PENDING" | "RESOLVED";
 
 export interface ResolveQueryDTO {
   queryId: number;
-  reply: string;
+  reply?: string;
+  replyAttachmentUrl?: string;
 }

@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { Button, useDisclosure } from "@heroui/react";
-import { ArrowLeft, Pencil, Save, Search } from "lucide-react";
+import { ArrowLeftIcon, EditIcon, CheckIcon, SearchIcon } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { api } from "../../../lib/api";
 import {
@@ -273,13 +273,13 @@ export default function DailyTestMarksPage() {
         <div className="space-y-6">
           {/* Breadcrumb & Sheet Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-100 dark:border-zinc-800">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <Button
                 size="sm"
                 variant="flat"
                 onPress={() => setViewMode("grid")}
                 className="bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-200 font-bold h-9 px-3 text-xs rounded-xl font-heading"
-                startContent={<ArrowLeft size={15} />}
+                startContent={<ArrowLeftIcon width={15} height={15} />}
               >
                Back to Tests
               </Button>
@@ -301,7 +301,7 @@ export default function DailyTestMarksPage() {
                   variant="flat"
                   onPress={() => startEditTest(currentTest)}
                   className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal dark:text-teal-400 font-semibold h-9 px-3 text-xs rounded-xl"
-                  startContent={<Pencil size={13} />}
+                  startContent={<EditIcon width={13} height={13} />}
                 >
                   Edit Test
                 </Button>
@@ -312,7 +312,7 @@ export default function DailyTestMarksPage() {
                 isLoading={isSaving}
                 isDisabled={!currentTest || studentsList.length === 0}
                 className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold shadow-xs rounded-xl h-9 px-4 text-xs font-heading"
-                startContent={!isSaving && <Save size={15} />}
+                startContent={!isSaving && <CheckIcon width={15} height={15} />}
               >
                 Save All Scores
               </Button>
@@ -330,7 +330,7 @@ export default function DailyTestMarksPage() {
               placeholder="Search students in this test..."
               value={studentSearchQuery}
               onValueChange={setStudentSearchQuery}
-              startContent={<Search className="w-4 h-4 text-meraki-muted dark:text-zinc-400 shrink-0" />}
+              startContent={<SearchIcon className="w-4 h-4 text-meraki-muted dark:text-zinc-400 shrink-0" />}
             />
           </div>
 
@@ -358,7 +358,7 @@ export default function DailyTestMarksPage() {
 
           {/* Mobile Sticky Floating Save Bar */}
           {currentTest && studentsList.length > 0 && (
-            <div className="fixed bottom-0 left-0 right-0 p-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 z-30 flex items-center justify-between gap-3 md:hidden shadow-lg">
+            <div className="fixed bottom-[68px] left-0 right-0 p-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200 dark:border-zinc-800 z-30 flex items-center justify-between gap-3 md:hidden shadow-lg">
               <div className="text-xs">
                 <span className="font-bold text-meraki-deep-teal dark:text-white block font-heading">
                   {scoredCount} of {studentsList.length} graded
@@ -370,7 +370,7 @@ export default function DailyTestMarksPage() {
                 onPress={handleSaveAllScores}
                 isLoading={isSaving}
                 className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl shadow-xs px-5 h-9 text-xs font-heading"
-                startContent={!isSaving && <Save size={14} />}
+                startContent={!isSaving && <CheckIcon width={14} height={14} />}
               >
                 Save All Scores
               </Button>

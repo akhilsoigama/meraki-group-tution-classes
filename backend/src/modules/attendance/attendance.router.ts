@@ -4,13 +4,13 @@ import { attendanceService } from "./attendance.service.js";
 import { validateBulkAttendanceCompiler } from "./attendance.validator.js";
 
 export const attendanceRouter = router({
-  // Query: Get overview of 4 standards (enrolled count, today's status)
-  getStandardsOverview: protectedProcedure.query(async () => {
+  // Query: Get overview of 4 standards (ADMIN / TEACHER only)
+  getStandardsOverview: adminProcedure.query(async () => {
     return await attendanceService.getStandardsOverview();
   }),
 
-  // Query: Get past attendance sessions summary grouped by date & batch
-  getSessionsSummary: protectedProcedure
+  // Query: Get past attendance sessions summary grouped by date & batch (ADMIN / TEACHER only)
+  getSessionsSummary: adminProcedure
     .input((input: unknown) => {
       const q = (input as { standard?: string; batch?: string }) || {};
       return {
@@ -22,8 +22,8 @@ export const attendanceRouter = router({
       return await attendanceService.getSessionsSummary(input);
     }),
 
-  // Query: Get attendance records for a specific date and optional batch
-  getByDate: protectedProcedure
+  // Query: Get attendance records for a specific date and optional batch (ADMIN / TEACHER only)
+  getByDate: adminProcedure
     .input((input: unknown) => {
       const q = (input as { date?: string; batch?: string }) || {};
       return {
@@ -36,17 +36,20 @@ export const attendanceRouter = router({
       return { date: input.date, records };
     }),
 
-  // Query: Get full attendance history & stats for a student
+  // Query: Get full attendance history & stats for a student (supports pre & post promotion)
   byStudent: protectedProcedure
     .input((input: unknown) => {
       const studentId = Number(typeof input === "object" && input !== null ? (input as any).studentId : input);
-      if (!studentId || isNaN(studentId)) {
+      return isNaN(studentId) ? 0 : studentId;
+    })
+    .query(async ({ ctx, input }) => {
+      if (ctx.user?.role === "STUDENT") {
+        return await attendanceService.getStudentAttendance({ userId: ctx.user.id });
+      }
+      if (!input) {
         throw new TRPCError({ code: "BAD_REQUEST", message: "Valid studentId is required" });
       }
-      return studentId;
-    })
-    .query(async ({ input }) => {
-      return await attendanceService.getStudentAttendance(input);
+      return await attendanceService.getStudentAttendance({ studentId: input });
     }),
 
   // Mutation: Record bulk attendance (ADMIN / TEACHER only)

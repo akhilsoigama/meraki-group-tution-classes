@@ -48,6 +48,7 @@ export default function ConfirmDeleteModal({
         base: "rounded-2xl border-none bg-meraki-surface dark:bg-zinc-900 mx-3 my-auto shadow-xl",
         header: "pb-3",
         footer: "pt-3",
+        closeButton: "top-3 sm:top-3.5 right-3 sm:right-3.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 hover:text-slate-950 dark:text-zinc-100 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer z-50 border border-slate-300 dark:border-zinc-700 shadow-2xs active:scale-95",
       }}
     >
       <ModalContent>

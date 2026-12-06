@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Button, useDisclosure } from "@heroui/react";
-import { Bell, Plus } from "lucide-react";
+import { Notification, Plus } from "@heroui/shared-icons";
 import {
   useAnnouncementsQuery,
   useCreateAnnouncementMutation,
@@ -68,22 +68,25 @@ export default function AnnouncementsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-meraki-border dark:border-zinc-800">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight flex items-center gap-2.5 font-heading">
-            <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center">
-              <Bell className="w-5 h-5" />
-            </div>
-            Announcements & Broadcast Notices
-          </h1>
-          <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-1">
-            Publish holiday alerts, celebration photos, and urgent schedule changes directly to student portal.
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <Notification fill="currentColor" width={20} height={20} />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
+              Announcements & Broadcast Notices
+            </h1>
+            <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-0.5">
+              Publish holiday alerts, celebration photos, and urgent schedule changes directly to student portal.
+            </p>
+          </div>
         </div>
 
         <Button
-          startContent={<Plus className="w-4 h-4" />}
-          className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold shadow-xs rounded-xl text-xs font-heading cursor-pointer shrink-0"
+          size="sm"
+          startContent={<Plus fill="currentColor" width={15} height={15} />}
+          className="w-full sm:w-auto bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold shadow-xs rounded-xl h-9 px-4 text-xs font-heading cursor-pointer shrink-0"
           onPress={handleOpenCreate}
         >
           New Announcement

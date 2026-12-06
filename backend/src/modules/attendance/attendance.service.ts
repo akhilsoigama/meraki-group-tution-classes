@@ -171,7 +171,8 @@ export class AttendanceService {
     );
   }
   async getAttendance(params?: { date?: string; batch?: string }) {
-    const date = params?.date || new Date().toISOString().split("T")[0];
+    const today = getTodayDate();
+    const date = params?.date || today;
     const batch = params?.batch || "all";
     const cacheKey = `coaching:attendance:${date}:${batch}`;
 
@@ -179,17 +180,30 @@ export class AttendanceService {
       cacheKey,
       async () => {
         try {
-          // Strictly exclude students admitted AFTER this date, and exclude INACTIVE students unless already recorded on this date
+          const isTodayOrFuture = date >= today;
           const conditions = [
-            sql`DATE(${studentsTable.createdAt}) <= ${date}`,
             sql`(${studentsTable.status} = 'ACTIVE' OR ${attendanceTable.id} IS NOT NULL)`,
           ];
 
-          if (batch && batch.toLowerCase() !== "all") {
-            conditions.push(sql`coalesce(${attendanceTable.batch}, ${studentsTable.batch}) ILIKE ${`%${batch}%`}`);
+          if (!isTodayOrFuture) {
+            conditions.push(
+              sql`(COALESCE(${studentsTable.dateOfAdmission}, DATE(${studentsTable.createdAt} AT TIME ZONE 'Asia/Kolkata')) <= ${date}::date OR ${attendanceTable.id} IS NOT NULL)`
+            );
           }
 
-          // Unified Single-Query LEFT JOIN: fetches students enrolled on or before this date + their status
+          if (batch && batch.toLowerCase() !== "all") {
+            if (isTodayOrFuture) {
+              conditions.push(
+                sql`(${studentsTable.batch} ILIKE ${`%${batch}%`} OR ${attendanceTable.batch} ILIKE ${`%${batch}%`})`
+              );
+            } else {
+              conditions.push(
+                sql`coalesce(${attendanceTable.batch}, ${studentsTable.batch}) ILIKE ${`%${batch}%`}`
+              );
+            }
+          }
+
+          // Unified Single-Query LEFT JOIN: fetches student details, promotion history, and attendance status
           const query = db
             .select({
               id: attendanceTable.id,
@@ -200,6 +214,11 @@ export class AttendanceService {
               currentBatch: studentsTable.batch,
               phone: usersTable.phone,
               parentPhone: studentsTable.parentPhone,
+              email: studentsTable.email,
+              schoolName: studentsTable.schoolName,
+              previousMarks: studentsTable.previousMarks,
+              statusFlag: studentsTable.status,
+              promotionHistory: studentsTable.promotionHistory,
               date: attendanceTable.date,
               slot: attendanceTable.slot,
               topicCovered: attendanceTable.topicCovered,
@@ -220,7 +239,7 @@ export class AttendanceService {
           return rows || [];
         } catch (err) {
           appLogger.error("AttendanceService.getAttendance error", err);
-          return [];
+          throw err;
         }
       },
       60
@@ -278,39 +297,59 @@ export class AttendanceService {
     };
   }
 
-  async getStudentAttendance(studentId: number) {
-    const cacheKey = `coaching:attendance:student:${studentId}`;
+  async getStudentAttendance(params: number | { studentId?: number; userId?: number }) {
+    const queryStudentId = typeof params === "number" ? params : params.studentId;
+    const queryUserId = typeof params === "number" ? undefined : params.userId;
+    const cacheKey = queryUserId
+      ? `coaching:attendance:user:${queryUserId}`
+      : `coaching:attendance:student:${queryStudentId}`;
+
     return await cacheManager.getOrSet(
       cacheKey,
       async () => {
         try {
-          // Fetch student admission date and current standard
           const [student] = await db
-            .select({ createdAt: studentsTable.createdAt, batch: studentsTable.batch })
+            .select({
+              id: studentsTable.id,
+              createdAt: studentsTable.createdAt,
+              batch: studentsTable.batch,
+              rollNo: studentsTable.rollNo,
+              promotionHistory: studentsTable.promotionHistory,
+            })
             .from(studentsTable)
-            .where(eq(studentsTable.id, studentId))
+            .where(
+              queryUserId
+                ? eq(studentsTable.userId, queryUserId)
+                : eq(studentsTable.id, Number(queryStudentId))
+            )
             .limit(1);
 
-          const studentBatch = student?.batch || "";
-          const standardMatch = studentBatch.match(/(9th|10th|11th|12th)/i)?.[0];
-
-          const admissionDateStr = student?.createdAt
-            ? new Date(student.createdAt).toISOString().split("T")[0]
-            : null;
-
-          const conditions = [eq(attendanceTable.studentId, studentId)];
-          if (admissionDateStr) {
-            conditions.push(gte(attendanceTable.date, admissionDateStr));
-          }
-          if (standardMatch) {
-            // Fresh student portal: student only sees attendance of their current active standard
-            conditions.push(sql`coalesce(${attendanceTable.batch}, ${studentBatch}) ILIKE ${`%${standardMatch}%`}`);
+          if (!student) {
+            return {
+              totalClasses: 0,
+              present: 0,
+              late: 0,
+              absent: 0,
+              rate: "100%",
+              currentBatch: "",
+              currentStandard: "",
+              promotionHistory: [],
+              logs: [],
+            };
           }
 
+          const studentBatch = student.batch || "";
+          const currentStandard = studentBatch.match(/(9th|10th|11th|12th)/i)?.[0] || "";
+          const promotionHistory = Array.isArray(student.promotionHistory)
+            ? student.promotionHistory
+            : [];
+
+          // Fetch ALL attendance logs across current & pre-promotion classes (newest first)
           const rows = await db
             .select()
             .from(attendanceTable)
-            .where(and(...conditions));
+            .where(eq(attendanceTable.studentId, student.id))
+            .orderBy(sql`${attendanceTable.date} desc`);
 
           if (rows && rows.length > 0) {
             const total = rows.length;
@@ -318,19 +357,34 @@ export class AttendanceService {
             const late = rows.filter((r) => r.status === "LATE").length;
             const absent = total - present - late;
             const rate = Math.round(((present + late * 0.5) / total) * 100);
-            return { totalClasses: total, present, late, absent, rate: `${rate}%`, logs: rows };
+            return {
+              totalClasses: total,
+              present,
+              late,
+              absent,
+              rate: `${rate}%`,
+              currentBatch: studentBatch,
+              currentStandard,
+              promotionHistory,
+              logs: rows,
+            };
           }
+
+          return {
+            totalClasses: 0,
+            present: 0,
+            late: 0,
+            absent: 0,
+            rate: "100%",
+            currentBatch: studentBatch,
+            currentStandard,
+            promotionHistory,
+            logs: [],
+          };
         } catch (err) {
-          appLogger.error(`AttendanceService.getStudentAttendance(${studentId}) error`, err);
+          appLogger.error(`AttendanceService.getStudentAttendance error`, err);
+          throw err;
         }
-        return {
-          totalClasses: 0,
-          present: 0,
-          late: 0,
-          absent: 0,
-          rate: "100%",
-          logs: [],
-        };
       },
       60
     );

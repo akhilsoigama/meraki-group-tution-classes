@@ -13,8 +13,10 @@ import "dotenv/config";
 
 // Core Services
 import { cacheManager, redisClient } from "./core/redis.js";
+import { appLogger } from "./core/logger.js";
 import { tokenBucketRateLimit } from "./core/security.js";
 import { initDbColumns } from "./plugins/db.js";
+import { feesService } from "./modules/fees/fees.service.js";
 
 // tRPC End-to-End Type-Safe Infrastructure
 import { fastifyTRPCPlugin } from "@trpc/server/adapters/fastify";
@@ -31,6 +33,10 @@ if (!fs.existsSync(uploadsDir)) {
 }
 
 const app = Fastify({
+  http: {
+    maxHeaderSize: 128 * 1024, // 128KB max header size to prevent 431 on large batch queries and cookies
+  },
+  maxParamLength: 5000, // 5000 chars for long tRPC batch procedure names
   bodyLimit: 50 * 1024 * 1024, // 50MB for high-resolution document and marksheet uploads
   logger: {
     level: process.env.NODE_ENV === "production" ? "info" : "debug",
@@ -46,14 +52,36 @@ const app = Fastify({
 await app.register(helmet, {
   contentSecurityPolicy: false, // Allows PWA SPA frontend assets
   crossOriginResourcePolicy: { policy: "cross-origin" },
+  crossOriginEmbedderPolicy: false,
+  crossOriginOpenerPolicy: false,
+  xFrameOptions: false, // Completely disable X-Frame-Options so PDFs can be embedded cross-origin
 });
 
 // Layer 2: CORS Origin Whitelist
+const allowedOrigins = process.env.PORTAL_URL
+  ? process.env.PORTAL_URL.split(",").map((u) => u.trim()).filter(Boolean)
+  : [];
+
 await app.register(cors, {
-  origin: true,
+  origin: (origin, cb) => {
+    if (!origin || process.env.NODE_ENV !== "production" || allowedOrigins.length === 0) {
+      return cb(null, true);
+    }
+    if (allowedOrigins.includes(origin)) {
+      return cb(null, true);
+    }
+    return cb(new Error("CORS origin not allowed"), false);
+  },
   credentials: true,
   methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
-  allowedHeaders: ["Content-Type", "Authorization", "X-Requested-With"],
+  allowedHeaders: [
+    "Content-Type",
+    "Authorization",
+    "X-Requested-With",
+    "trpc-accept",
+    "x-trpc-source",
+    "Accept",
+  ],
 });
 
 // Layer 2.4: Bridge Web Standard Fetch `Response` (used by tRPC v11) with Fastify & @fastify/compress
@@ -65,7 +93,13 @@ app.addHook("onSend", async (_request, reply, payload) => {
   ) {
     const webRes = payload as unknown as Response;
     reply.status(webRes.status);
-    webRes.headers.forEach((v, k) => reply.header(k, v));
+    webRes.headers.forEach((v, k) => {
+      const lowerKey = k.toLowerCase();
+      // Exclude content-length and content-encoding so @fastify/compress can safely compress without socket reset
+      if (lowerKey !== "content-length" && lowerKey !== "content-encoding") {
+        reply.header(k, v);
+      }
+    });
     return await webRes.text();
   }
   return payload;
@@ -114,6 +148,14 @@ await app.register(fastifyTRPCPlugin, {
   },
 });
 
+app.get("/", async (_request, reply) => {
+  return reply.header("Access-Control-Allow-Origin", "*").send({
+    status: "OK",
+    service: "Meraki Coaching Management API",
+    version: "1.0.0",
+  });
+});
+
 app.get("/health", async () => ({
   status: "OK",
   timestamp: new Date().toISOString(),
@@ -126,6 +168,13 @@ app.get("/health", async () => ({
 
 app.setErrorHandler((error: FastifyError, request: FastifyRequest, reply: FastifyReply) => {
   request.log.error(error);
+  appLogger.error(`Fastify uncaught error on ${request.method} ${request.url}:`, error);
+
+  const origin = request.headers.origin;
+  if (origin) {
+    reply.header("Access-Control-Allow-Origin", origin);
+    reply.header("Access-Control-Allow-Credentials", "true");
+  }
 
   const statusCode = error.statusCode || 500;
   return reply.status(statusCode).send({
@@ -141,6 +190,21 @@ try {
   const PORT = Number(process.env.PORT) || 4000;
   await app.listen({ port: PORT, host: "0.0.0.0" });
   console.log(`✓ Coaching Production-Secure API running on http://localhost:${PORT}`);
+
+  // Automatic Daily 3-Day Fee Due Reminder Scheduler (startup catch-up + hourly idempotent check)
+  const initialTimer = setTimeout(() => {
+    void feesService.processDailyFeeReminders();
+  }, 10_000);
+  const dailyFeeTimer = setInterval(() => {
+    void feesService.processDailyFeeReminders();
+  }, 60 * 60 * 1000);
+
+  const stopTimers = () => {
+    clearTimeout(initialTimer);
+    clearInterval(dailyFeeTimer);
+  };
+  process.once("SIGINT", stopTimers);
+  process.once("SIGTERM", stopTimers);
 } catch (err) {
   app.log.error(err);
   process.exit(1);

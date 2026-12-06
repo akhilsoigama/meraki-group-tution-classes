@@ -1,5 +1,6 @@
 import React, { useMemo } from "react";
-import { Avatar } from "@heroui/react";
+import { Button, Chip } from "@heroui/react";
+import { GraduationCap } from "lucide-react";
 import {
   CommonTableView,
   TableColumnConfig,
@@ -13,6 +14,7 @@ export interface AttendanceTableViewProps {
   isLoading: boolean;
   onStatusChange: (studentId: number, status: AttendanceStatus) => void;
   onRemarkChange: (studentId: number, remark: string) => void;
+  onPromoteStudent?: (student: StudentAttendanceItem) => void;
 }
 
 export const AttendanceTableView: React.FC<AttendanceTableViewProps> = ({
@@ -21,37 +23,52 @@ export const AttendanceTableView: React.FC<AttendanceTableViewProps> = ({
   isLoading,
   onStatusChange,
   onRemarkChange,
+  onPromoteStudent,
 }) => {
   const columns: TableColumnConfig<StudentAttendanceItem>[] = useMemo(
     () => [
       {
         key: "student",
         label: "Student",
-        renderCell: (s) => (
-          <div className="flex items-center gap-3">
-            <Avatar
-              name={s.name?.charAt(0) || "S"}
-              size="sm"
-              className="bg-meraki-teal/15 text-meraki-teal dark:bg-teal-950/60 dark:text-teal-300 font-bold text-xs shrink-0"
-            />
+        renderCell: (s) => {
+          const latestPromo = s.promotionHistory?.[0];
+          return (
             <div className="min-w-0">
-              <p className="font-bold text-sm text-meraki-deep-teal dark:text-white truncate font-heading leading-tight">
-                {s.name}
-              </p>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <p className="font-bold text-sm text-meraki-deep-teal dark:text-white truncate font-heading leading-tight">
+                  {s.name}
+                </p>
+                {latestPromo && (
+                  <Chip
+                    size="sm"
+                    variant="flat"
+                    className="bg-purple-50 dark:bg-purple-950/50 text-purple-700 dark:text-purple-300 text-[10px] font-semibold h-5"
+                  >
+                    From {latestPromo.fromBatch}
+                  </Chip>
+                )}
+              </div>
               <p className="text-[11px] font-mono text-meraki-muted dark:text-zinc-400 font-medium">
-                Roll #{s.rollNo || s.id}
+                Roll {s.rollNo || s.id}
               </p>
             </div>
-          </div>
-        ),
+          );
+        },
       },
       {
         key: "batch",
         label: "Class & Batch",
         renderCell: (s) => (
-          <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 inline-block font-sans">
-            {s.batch || "General"}
-          </span>
+          <div className="space-y-0.5">
+            <span className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 inline-block font-sans">
+              {s.batch || "General"}
+            </span>
+            {s.currentBatch && s.batch && s.currentBatch !== s.batch && (
+              <p className="text-[10px] font-mono text-meraki-teal dark:text-teal-400">
+                Now: {s.currentBatch}
+              </p>
+            )}
+          </div>
         ),
       },
       {
@@ -61,7 +78,7 @@ export const AttendanceTableView: React.FC<AttendanceTableViewProps> = ({
         renderCell: (s) => {
           const cur = attendanceMap[s.id]?.status || "PRESENT";
           return (
-            <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-xl gap-1 border border-slate-200/60 dark:border-zinc-700/60">
+            <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-xl gap-1">
               <button
                 type="button"
                 onClick={() => onStatusChange(s.id, "PRESENT")}
@@ -113,22 +130,32 @@ export const AttendanceTableView: React.FC<AttendanceTableViewProps> = ({
               placeholder="e.g. Doctor leave, bus delay..."
               value={remark}
               onChange={(e) => onRemarkChange(s.id, e.target.value)}
-              className="w-full max-w-xs h-9 px-3 text-xs rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700/60 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-meraki-teal dark:focus:border-meraki-teal transition-all font-heading"
+              className="w-full max-w-xs h-9 px-3 text-xs rounded-xl bg-slate-50 dark:bg-zinc-800/60 border border-slate-200/80 dark:border-zinc-700/60 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 focus:outline-none focus:border-meraki-teal transition-all font-heading"
             />
           );
         },
       },
-      {
-        key: "contact",
-        label: "Contact",
-        renderCell: (s) => (
-          <span className="font-mono text-xs text-zinc-600 dark:text-zinc-400">
-            {s.phone || s.parentPhone || "—"}
-          </span>
-        ),
-      },
+      ...(onPromoteStudent
+        ? [
+            {
+              key: "promote",
+              label: "Promotion",
+              renderCell: (s: StudentAttendanceItem) => (
+                <Button
+                  size="sm"
+                  variant="flat"
+                  onPress={() => onPromoteStudent(s)}
+                  startContent={<GraduationCap className="w-3.5 h-3.5 text-meraki-teal" />}
+                  className="h-7 px-2.5 rounded-lg bg-meraki-teal/10 text-meraki-teal font-bold text-[11px] font-heading cursor-pointer"
+                >
+                  Promote
+                </Button>
+              ),
+            },
+          ]
+        : []),
     ],
-    [attendanceMap, onStatusChange, onRemarkChange]
+    [attendanceMap, onStatusChange, onRemarkChange, onPromoteStudent]
   );
 
   const getRowActions = (s: StudentAttendanceItem): TableRowActions => ({
@@ -148,9 +175,7 @@ export const AttendanceTableView: React.FC<AttendanceTableViewProps> = ({
       isLoading={isLoading}
       rowActions={getRowActions}
       emptyTitle="No students found"
-      emptyMessage="No enrolled students match the selected date, class, or search filter."
+      emptyMessage="No students found for this date or batch."
     />
   );
 };
-
-export default AttendanceTableView;

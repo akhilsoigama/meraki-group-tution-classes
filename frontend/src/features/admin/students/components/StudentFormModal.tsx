@@ -6,27 +6,17 @@ import {
   ModalBody,
   ModalFooter,
   Button,
-  Tabs,
-  Tab,
   Avatar,
   Chip,
 } from "@heroui/react";
 import {
-  GraduationCap,
-  Pencil,
-  User,
-  Phone,
-  Mail,
-  Hash,
-  School,
-  Calendar,
-  CreditCard,
-  CheckCircle2,
-  AlertTriangle,
-  ArrowRight,
-  ArrowLeft,
-  Users,
-} from "lucide-react";
+  TagUser,
+  EditIcon,
+  WarningIcon,
+  ArrowRightIcon,
+  ArrowLeftIcon,
+  CheckIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { studentsApi } from "../students.api";
 import { studentFormSchema } from "../students.schema";
@@ -222,7 +212,7 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
             s.id !== (studentId || initialData?.id)
         );
         if (isDuplicate) {
-          newErrors.rollNo = `Roll #${trimmedRoll} is already assigned to an active student in ${formData.className} (${formData.batch})`;
+          newErrors.rollNo = `Roll ${trimmedRoll} is already assigned to an active student in ${formData.className} (${formData.batch})`;
         }
       }
     }
@@ -364,9 +354,6 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
     }
   };
 
-  const isPhoneValid = /^[6-9]\d{9}$/.test(formData.phone.trim());
-  const isParentPhoneValid = /^[6-9]\d{9}$/.test(formData.parentPhone.trim());
-
   return (
     <>
       <Modal
@@ -377,11 +364,13 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         isDismissable={false}
         scrollBehavior="inside"
         classNames={{
+          wrapper: "p-2 sm:p-4 md:p-6 overflow-hidden flex items-center justify-center",
           backdrop: "bg-slate-900/60 backdrop-blur-xs",
-          base: "border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl rounded-2xl max-h-[92vh] overflow-hidden flex flex-col mx-2 sm:mx-auto my-auto",
-          header: "border-b border-zinc-100 dark:border-zinc-800 py-3 px-4 sm:px-6 shrink-0",
-          body: "p-0 overflow-y-auto flex-1",
-          footer: "border-t border-zinc-100 dark:border-zinc-800 py-3 px-4 sm:px-6 shrink-0 bg-zinc-50/50 dark:bg-zinc-900/50",
+          base: "border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xl rounded-2xl h-[calc(100dvh-1rem)] sm:h-auto max-h-[calc(100dvh-1rem)] sm:max-h-[88dvh] overflow-hidden flex flex-col mx-auto my-auto w-full max-w-2xl min-h-0",
+          header: "border-b border-slate-100 dark:border-zinc-800 py-3 sm:py-3.5 px-4 sm:px-6 shrink-0 z-20 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs",
+          body: "p-4 sm:p-6 overflow-y-auto overscroll-contain flex-1 min-h-0 space-y-4 touch-auto",
+          footer: "border-t border-slate-100 dark:border-zinc-800 py-3 sm:py-3.5 px-4 sm:px-6 shrink-0 bg-slate-50/90 dark:bg-zinc-900/90 backdrop-blur-xs pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pb-3.5 z-20",
+          closeButton: "top-3 sm:top-3.5 right-3 sm:right-3.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 hover:text-slate-950 dark:text-zinc-100 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer z-50 border border-slate-300 dark:border-zinc-700 shadow-2xs active:scale-95",
         }}
       >
         <ModalContent>
@@ -389,109 +378,184 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
             <>
               {/* Modal Header */}
               <ModalHeader className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center shrink-0">
-                    {isEdit ? <Pencil className="w-5 h-5" /> : <GraduationCap className="w-5 h-5" />}
+                <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                  <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-meraki-teal/10 text-meraki-teal dark:bg-teal-950/50 dark:text-teal-400 flex items-center justify-center shrink-0">
+                    {isEdit ? <EditIcon className="w-4 h-4 sm:w-5 sm:h-5" /> : <TagUser className="w-4 h-4 sm:w-5 sm:h-5" />}
                   </div>
-                  <div>
-                    <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-white font-heading">
-                      {isEdit ? `Edit Student: ${formData.name || "Student Profile"}` : "Student Admission & Enrollment"}
+                  <div className="min-w-0">
+                    <h2 className="text-sm sm:text-lg font-bold text-zinc-900 dark:text-white font-heading truncate">
+                      {isEdit ? `Edit Student: ${formData.name || "Student Profile"}` : "Enroll New Student"}
                     </h2>
-                    <p className="text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+                    <p className="text-[11px] sm:text-xs text-zinc-500 dark:text-zinc-400 font-normal truncate mt-0.5">
                       {isEdit
-                        ? "Update personal records, batch allocation, or fee cycle."
-                        : "Official admission record with 3-step structured verification."}
+                        ? "Update student records and batch assignment."
+                        : "Register new student with academic and fee plan."}
                     </p>
                   </div>
                 </div>
-
-                {isDirty && (
-                  <Chip size="sm" variant="flat" color="warning" className="text-[10px] font-bold">
-                    Unsaved
-                  </Chip>
-                )}
               </ModalHeader>
 
-              {/* Multi-Tab Navigation */}
-              <div className="px-3 sm:px-6 pt-2 pb-1.5 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/40 dark:bg-zinc-900/40 overflow-x-auto no-scrollbar">
-                <Tabs
-                  selectedKey={activeTab}
-                  onSelectionChange={(key) => setActiveTab(String(key))}
-                  aria-label="Student Enrollment Steps"
-                  color="primary"
-                  variant="underlined"
-                  classNames={{
-                    tabList: "gap-2 sm:gap-6 p-0 w-full overflow-x-auto no-scrollbar",
-                    tab: "h-9 px-1.5 sm:px-1 text-[11px] sm:text-xs font-heading font-bold shrink-0",
-                    cursor: "bg-meraki-teal",
-                  }}
-                >
-                  <Tab
-                    key="personal"
-                    title={
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        <User className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">1. </span>
-                        <span>Personal</span>
-                        <span className="hidden sm:inline"> Details</span>
-                        {isPhoneValid && formData.name.length >= 3 && (
-                          <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
-                        )}
-                      </div>
-                    }
+              {/* Premium SaaS Registration Stepper (Mobile-First with Continuous Connecting Track) */}
+              <div className="shrink-0 relative px-3 sm:px-8 pt-3.5 pb-3 border-b border-slate-100 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 select-none z-10">
+                {/* Background Connecting Rail & Active Progress Line */}
+                <div className="absolute top-[32px] sm:top-[34px] left-[16.66%] right-[16.66%] h-0.5 bg-slate-200/90 dark:bg-zinc-800 -translate-y-1/2 z-0">
+                  <div
+                    className="h-full bg-gradient-to-r from-meraki-teal to-teal-500 transition-all duration-500 ease-out rounded-full"
+                    style={{
+                      width:
+                        activeTab === "personal"
+                          ? "0%"
+                          : activeTab === "academic"
+                          ? "50%"
+                          : "100%",
+                    }}
                   />
-                  <Tab
-                    key="academic"
-                    title={
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        <School className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">2. </span>
-                        <span>Academic</span>
-                        <span className="hidden sm:inline"> Info</span>
-                      </div>
-                    }
-                  />
-                  <Tab
-                    key="batch-fee"
-                    title={
-                      <div className="flex items-center gap-1.5 whitespace-nowrap">
-                        <CreditCard className="w-3.5 h-3.5" />
-                        <span className="hidden sm:inline">3. </span>
-                        <span>Fee & Batch</span>
-                        <span className="hidden sm:inline"> Allocation</span>
-                        {formData.rollNo.trim() && (
-                          <CheckCircle2 className="w-3 h-3 text-emerald-500 shrink-0" />
-                        )}
-                      </div>
-                    }
-                  />
-                </Tabs>
+                </div>
+
+                {/* 3 Step Nodes */}
+                <div className="relative z-10 grid grid-cols-3">
+                  {/* Step 1: Personal Details */}
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("personal")}
+                    className="group flex flex-col items-center text-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-meraki-teal rounded-xl py-1 px-1 transition-all"
+                    aria-current={activeTab === "personal" ? "step" : undefined}
+                  >
+                    <div
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ring-4 ${
+                        activeTab === "personal"
+                          ? "bg-meraki-teal text-white ring-meraki-teal/15 dark:ring-teal-400/20 shadow-sm shadow-meraki-teal/30 scale-105"
+                          : activeTab === "academic" || activeTab === "batch-fee"
+                          ? "bg-emerald-500 text-white ring-emerald-500/15 dark:ring-emerald-400/20 shadow-xs hover:scale-105"
+                          : "bg-white dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 ring-slate-100 dark:ring-zinc-800 border border-slate-200 dark:border-zinc-700"
+                      }`}
+                    >
+                      {activeTab === "academic" || activeTab === "batch-fee" ? (
+                        <CheckIcon className="w-3.5 h-3.5 stroke-[2.5]" />
+                      ) : (
+                        <span>1</span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 sm:mt-2 min-w-0 max-w-full">
+                      <p
+                        className={`text-[11px] sm:text-xs font-heading font-bold tracking-tight truncate transition-colors ${
+                          activeTab === "personal"
+                            ? "text-meraki-teal dark:text-teal-400"
+                            : activeTab === "academic" || activeTab === "batch-fee"
+                            ? "text-zinc-800 dark:text-zinc-200"
+                            : "text-zinc-400 dark:text-zinc-500"
+                        }`}
+                      >
+                        Personal
+                      </p>
+                      <p className="text-[10px] text-zinc-400 dark:text-zinc-500 hidden sm:block truncate font-normal">
+                        Student info
+                      </p>
+                    </div>
+                  </button>
+
+                  {/* Step 2: Academic Info */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (validateTab("personal")) setActiveTab("academic");
+                    }}
+                    className="group flex flex-col items-center text-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-meraki-teal rounded-xl py-1 px-1 transition-all"
+                    aria-current={activeTab === "academic" ? "step" : undefined}
+                  >
+                    <div
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ring-4 ${
+                        activeTab === "academic"
+                          ? "bg-meraki-teal text-white ring-meraki-teal/15 dark:ring-teal-400/20 shadow-sm shadow-meraki-teal/30 scale-105"
+                          : activeTab === "batch-fee"
+                          ? "bg-emerald-500 text-white ring-emerald-500/15 dark:ring-emerald-400/20 shadow-xs hover:scale-105"
+                          : "bg-white dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 ring-slate-100 dark:ring-zinc-800 border border-slate-200 dark:border-zinc-700"
+                      }`}
+                    >
+                      {activeTab === "batch-fee" ? (
+                        <CheckIcon className="w-3.5 h-3.5 stroke-[2.5]" />
+                      ) : (
+                        <span>2</span>
+                      )}
+                    </div>
+                    <div className="mt-1.5 sm:mt-2 min-w-0 max-w-full">
+                      <p
+                        className={`text-[11px] sm:text-xs font-heading font-bold tracking-tight truncate transition-colors ${
+                          activeTab === "academic"
+                            ? "text-meraki-teal dark:text-teal-400"
+                            : activeTab === "batch-fee"
+                            ? "text-zinc-800 dark:text-zinc-200"
+                            : "text-zinc-400 dark:text-zinc-500"
+                        }`}
+                      >
+                        Academic
+                      </p>
+                      <p className="text-[10px] text-zinc-400 dark:text-zinc-500 hidden sm:block truncate font-normal">
+                        Grade & school
+                      </p>
+                    </div>
+                  </button>
+
+                  {/* Step 3: Fee & Batch */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (validateTab("personal") && validateTab("academic")) setActiveTab("batch-fee");
+                    }}
+                    className="group flex flex-col items-center text-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-meraki-teal rounded-xl py-1 px-1 transition-all"
+                    aria-current={activeTab === "batch-fee" ? "step" : undefined}
+                  >
+                    <div
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ring-4 ${
+                        activeTab === "batch-fee"
+                          ? "bg-meraki-teal text-white ring-meraki-teal/15 dark:ring-teal-400/20 shadow-sm shadow-meraki-teal/30 scale-105"
+                          : "bg-white dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 ring-slate-100 dark:ring-zinc-800 border border-slate-200 dark:border-zinc-700"
+                      }`}
+                    >
+                      <span>3</span>
+                    </div>
+                    <div className="mt-1.5 sm:mt-2 min-w-0 max-w-full">
+                      <p
+                        className={`text-[11px] sm:text-xs font-heading font-bold tracking-tight truncate transition-colors ${
+                          activeTab === "batch-fee"
+                            ? "text-meraki-teal dark:text-teal-400"
+                            : "text-zinc-400 dark:text-zinc-500"
+                        }`}
+                      >
+                        Fee & Batch
+                      </p>
+                      <p className="text-[10px] text-zinc-400 dark:text-zinc-500 hidden sm:block truncate font-normal">
+                        Plan & schedule
+                      </p>
+                    </div>
+                  </button>
+                </div>
               </div>
 
               {/* Modal Body: Active Tab Content */}
-              <ModalBody className="p-4 sm:p-6 space-y-4">
+              <ModalBody
+                className="p-4 sm:p-6 space-y-4 overscroll-contain flex-1 min-h-0 overflow-y-auto"
+                style={{
+                  scrollPaddingBottom: "5rem",
+                  scrollPaddingTop: "1rem",
+                }}
+              >
                 {/* ==================================================== */}
                 {/* TAB 1: PERSONAL DETAILS                              */}
                 {/* ==================================================== */}
                 {activeTab === "personal" && (
                   <div className="space-y-4 animate-fadeIn">
-                    {/* Photo Upload & Identity Banner with HeroUI Avatar & CommonFileDropzone */}
-                    <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row items-center gap-4">
-                      <div className="flex flex-col items-center gap-1.5 shrink-0">
-                        <Avatar
-                          src={formData.photoUrl || undefined}
-                          name={formData.name || "S"}
-                          className="w-20 h-20 rounded-2xl text-xl font-bold bg-meraki-teal/15 text-meraki-teal border-2 border-white dark:border-zinc-700 shadow-sm"
-                        />
-                        <span className="text-[10px] font-semibold text-meraki-muted dark:text-zinc-400">
-                          Live Avatar
-                        </span>
-                      </div>
-
+                    {/* Compact Passport Photo Upload */}
+                    <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-zinc-800/40 border border-slate-200/80 dark:border-zinc-800">
+                      <Avatar
+                        src={formData.photoUrl || undefined}
+                        name={formData.name || "S"}
+                        className="w-16 h-16 sm:w-20 sm:h-20 text-xl font-bold bg-meraki-teal/15 text-meraki-teal dark:bg-meraki-teal/20 shrink-0 border border-meraki-teal/20 shadow-xs"
+                      />
                       <div className="flex-1 w-full min-w-0">
                         <CommonFileDropzone
                           label="Student Passport Photo"
-                          helperText="JPG, PNG, WEBP up to 5MB"
+                          helperText="JPG, PNG, WEBP (Max 5MB)"
                           accept={{
                             "image/*": [".jpg", ".jpeg", ".png", ".webp"],
                           }}
@@ -504,20 +568,23 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     </div>
 
                     {/* Name & Primary Mobile */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <CommonInput
                         label="Student Full Name"
+                        name="studentFullName"
+                        autoComplete="name"
                         placeholder="e.g. Rahul Sharma"
                         required
                         autoFocus
                         value={formData.name}
                         onChange={(e) => handleChange("name", e.target.value)}
                         error={errors.name}
-                        startContent={<User className="w-4 h-4 text-zinc-400" />}
                       />
 
                       <CommonInput
                         label="Student Mobile Number"
+                        name="studentMobileNumber"
+                        autoComplete="tel"
                         placeholder="10-digit mobile number"
                         required
                         type="tel"
@@ -528,29 +595,21 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                           handleChange("phone", val);
                         }}
                         error={errors.phone}
-                        startContent={<Phone className="w-4 h-4 text-zinc-400" />}
-                        endContent={
-                          isPhoneValid ? (
-                            <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                              <CheckCircle2 className="w-3.5 h-3.5" /> Valid
-                            </span>
-                          ) : null
-                        }
-                        helperText="Login ID & SMS notices for student"
+                        helperText="Used as Login ID for student portal"
                       />
                     </div>
 
                     {/* Email & Date of Birth */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <CommonInput
                         label="Email Address (Optional)"
-                        placeholder="rahul@example.com"
+                        name="studentEmailAddress"
+                        autoComplete="email"
+                        placeholder="student@example.com"
                         type="email"
                         value={formData.email}
                         onChange={(e) => handleChange("email", e.target.value)}
                         error={errors.email}
-                        startContent={<Mail className="w-4 h-4 text-zinc-400" />}
-                        helperText="For sending welcome credentials & reports"
                       />
 
                       <CommonDatePicker
@@ -572,33 +631,37 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                       helperText={`${formData.address.length}/200 characters`}
                     />
 
-                    {/* Date of Admission */}
-                    <div className="pt-1">
+                    {/* Date of Admission & Pincode */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <CommonDatePicker
                         label="Date of Admission (DOA)"
                         value={formData.dateOfAdmission}
                         onChange={(d) => handleChange("dateOfAdmission", d)}
-                        helperText="Admission date for calculating official attendance & fee cycle"
+                      />
+
+                      <CommonInput
+                        label="Area Pincode (Optional)"
+                        name="studentAreaPincode"
+                        autoComplete="postal-code"
+                        placeholder="e.g. 380015"
+                        maxLength={6}
+                        value={formData.pincode}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "").slice(0, 6);
+                          handleChange("pincode", val);
+                        }}
                       />
                     </div>
                   </div>
                 )}
 
-              
+                {/* ==================================================== */}
+                {/* TAB 2: ACADEMIC DETAILS                              */}
+                {/* ==================================================== */}
                 {activeTab === "academic" && (
                   <div className="space-y-4 animate-fadeIn">
-                    <div className="p-3.5 rounded-xl bg-teal-50/60 dark:bg-teal-950/20 border border-teal-200/60 dark:border-teal-800/40 text-xs text-meraki-deep-teal dark:text-teal-300">
-                      <p className="font-bold flex items-center gap-1.5 font-heading">
-                        <GraduationCap className="w-4 h-4 text-meraki-teal shrink-0" />
-                        Academic Profile & Parent Contact
-                      </p>
-                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
-                        Helps teachers baseline the student's foundation and establish direct communication with parents.
-                      </p>
-                    </div>
-
                     {/* Class & School Name */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <CommonSelect
                         label="Enrolling Class / Grade"
                         required
@@ -614,35 +677,42 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
 
                       <CommonInput
                         label="Current School Name"
+                        name="studentCurrentSchool"
+                        autoComplete="off"
                         placeholder="e.g. St. Xavier's High School"
                         value={formData.schoolName}
                         onChange={(e) => handleChange("schoolName", e.target.value)}
-                        startContent={<School className="w-4 h-4 text-zinc-400" />}
                       />
                     </div>
 
-                    {/* Parent Phone */}
-                    <CommonInput
-                      label="Parent / Guardian WhatsApp Number"
-                      placeholder="10-digit WhatsApp number"
-                      type="tel"
-                      maxLength={10}
-                      value={formData.parentPhone}
-                      onChange={(e) => {
-                        const val = e.target.value.replace(/\D/g, "").slice(0, 10);
-                        handleChange("parentPhone", val);
-                      }}
-                      error={errors.parentPhone}
-                      startContent={<Users className="w-4 h-4 text-zinc-400" />}
-                      endContent={
-                        isParentPhoneValid ? (
-                          <span className="flex items-center gap-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400 font-mono">
-                            <CheckCircle2 className="w-3.5 h-3.5" /> Valid
-                          </span>
-                        ) : null
-                      }
-                      helperText="Official WhatsApp recipient for daily attendance alerts & fee receipts"
-                    />
+                    {/* Parent Phone & Previous Marks */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                      <CommonInput
+                        label="Parent / Guardian WhatsApp Number"
+                        name="studentParentWhatsApp"
+                        autoComplete="tel"
+                        placeholder="10-digit WhatsApp number"
+                        type="tel"
+                        maxLength={10}
+                        value={formData.parentPhone}
+                        onChange={(e) => {
+                          const val = e.target.value.replace(/\D/g, "").slice(0, 10);
+                          handleChange("parentPhone", val);
+                        }}
+                        error={errors.parentPhone}
+                        helperText="Used for daily attendance & marks notices"
+                      />
+
+                      <CommonInput
+                        label="Previous Standard Percentage / Grade"
+                        name="studentPreviousMarks"
+                        autoComplete="off"
+                        placeholder="e.g. 88.5% or A1"
+                        value={formData.previousMarks}
+                        onChange={(e) => handleChange("previousMarks", e.target.value)}
+                        helperText="Previous year academic baseline"
+                      />
+                    </div>
                   </div>
                 )}
 
@@ -651,18 +721,8 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                 {/* ==================================================== */}
                 {activeTab === "batch-fee" && (
                   <div className="space-y-4 animate-fadeIn">
-                    <div className="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/60 dark:border-amber-800/40 text-xs text-amber-900 dark:text-amber-300">
-                      <p className="font-bold flex items-center gap-1.5 font-heading">
-                        <CreditCard className="w-4 h-4 text-amber-600 shrink-0" />
-                        Batch Schedule & Installment Schedule
-                      </p>
-                      <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-0.5">
-                        Configures slot timings, institute roll number, and automatic recurring payment tracker.
-                      </p>
-                    </div>
-
                     {/* Batch Cycle & Roll No */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <CommonSelect
                         label="Batch Slot Cycle"
                         required
@@ -676,18 +736,19 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
 
                       <CommonInput
                         label="Institute Roll Number"
+                        name="studentInstituteRoll"
+                        autoComplete="off"
                         placeholder="e.g. 101, 202, 901"
                         required
                         value={formData.rollNo}
                         onChange={(e) => handleChange("rollNo", e.target.value)}
                         error={errors.rollNo}
-                        startContent={<Hash className="w-4 h-4 text-zinc-400" />}
-                        helperText="Unique identifier for marks & attendance tracking"
+                        helperText="Unique roll ID within class batch"
                       />
                     </div>
 
                     {/* Payment Plan & Fee Due Day */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <CommonSelect
                         label="Fee Installment Plan"
                         required
@@ -727,14 +788,16 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     </div>
 
                     {/* Total Course Fee & Status */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <CommonInput
                         label="Total 6-Month Course Fee (₹)"
+                        name="studentTotalCourseFee"
+                        autoComplete="off"
                         placeholder="10800"
                         value={formData.totalCourseFee}
                         onChange={(e) => handleChange("totalCourseFee", e.target.value)}
                         startContent={<span className="text-xs font-mono font-bold text-zinc-400">₹</span>}
-                        helperText="Total course value across the academic semester"
+                        helperText="Total semester fee allocation"
                       />
 
                       <CommonSelect
@@ -754,13 +817,13 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
 
               {/* Modal Footer: Step Navigation & Submit */}
               <ModalFooter className="flex items-center justify-between">
-                <div>
+                <div className="flex items-center gap-2">
                   {activeTab !== "personal" && (
                     <Button
                       size="sm"
                       variant="flat"
-                      startContent={<ArrowLeft className="w-3.5 h-3.5" />}
-                      className="text-xs font-bold rounded-xl h-10 sm:h-9 touch-manipulation cursor-pointer"
+                      startContent={<ArrowLeftIcon className="w-3.5 h-3.5" />}
+                      className="text-xs font-bold rounded-xl h-9 touch-manipulation cursor-pointer"
                       onPress={() => {
                         if (activeTab === "batch-fee") setActiveTab("academic");
                         else if (activeTab === "academic") setActiveTab("personal");
@@ -769,13 +832,16 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                       Back
                     </Button>
                   )}
+                  <span className="text-[11px] font-mono font-medium text-zinc-400 dark:text-zinc-500 hidden sm:inline-block">
+                    {activeTab === "personal" ? "Step 1 of 3" : activeTab === "academic" ? "Step 2 of 3" : "Step 3 of 3"}
+                  </span>
                 </div>
 
                 <div className="flex items-center gap-2">
                   <Button
                     size="sm"
                     variant="light"
-                    className="text-xs font-bold text-zinc-600 dark:text-zinc-400 rounded-xl h-10 sm:h-9 touch-manipulation cursor-pointer"
+                    className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 rounded-xl h-9 touch-manipulation cursor-pointer"
                     onPress={handleSafeClose}
                   >
                     Cancel
@@ -785,8 +851,8 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     <Button
                       size="sm"
                       color="primary"
-                      endContent={<ArrowRight className="w-3.5 h-3.5" />}
-                      className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs h-10 sm:h-9 touch-manipulation cursor-pointer font-heading"
+                      endContent={<ArrowRightIcon className="w-3.5 h-3.5" />}
+                      className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs h-9 px-4 touch-manipulation cursor-pointer font-heading"
                       onPress={handleNextTab}
                     >
                       {activeTab === "personal" ? "Next: Academic Info" : "Next: Fee & Batch"}
@@ -796,7 +862,8 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                       size="sm"
                       color="primary"
                       isLoading={isSubmitting}
-                      className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs h-10 sm:h-9 touch-manipulation cursor-pointer font-heading px-4 sm:px-5"
+                      startContent={!isSubmitting && <CheckIcon className="w-4 h-4" />}
+                      className="text-xs font-bold bg-meraki-teal hover:bg-meraki-teal-hover text-white rounded-xl shadow-xs h-9 px-5 touch-manipulation cursor-pointer font-heading"
                       onPress={handleSubmit}
                     >
                       {isEdit ? "Update Student" : "Complete Admission"}
@@ -817,14 +884,15 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
           size="sm"
           placement="center"
           classNames={{
-            base: "border border-amber-200 dark:border-amber-900 bg-white dark:bg-zinc-900 rounded-2xl p-2",
+            wrapper: "p-4 sm:p-6",
+            base: "border border-amber-200 dark:border-amber-900 bg-white dark:bg-zinc-900 rounded-2xl p-2 mx-auto my-auto",
           }}
         >
           <ModalContent>
             {() => (
               <>
                 <ModalHeader className="flex items-center gap-2 text-amber-600">
-                  <AlertTriangle className="w-5 h-5 shrink-0" />
+                  <WarningIcon className="w-5 h-5 shrink-0" />
                   <span className="font-bold text-sm font-heading">Discard Unsaved Changes?</span>
                 </ModalHeader>
                 <ModalBody className="py-2 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">

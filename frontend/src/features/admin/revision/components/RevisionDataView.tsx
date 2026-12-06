@@ -9,12 +9,12 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  BookOpen,
-  Download,
+  AddNoteBulkIcon,
+  ForwardIcon,
   Plus,
-  MoreVertical,
-  Trash2,
-} from "lucide-react";
+  EllipsisIcon,
+  DeleteIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import {
   CommonCardView,
@@ -56,7 +56,7 @@ export const RevisionDataView: React.FC<RevisionDataViewProps> = ({
   const emptyContent = (
     <div className="flex flex-col items-center justify-center p-8 md:p-12 text-center bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border dark:border-zinc-800 shadow-2xs">
       <div className="w-14 h-14 rounded-2xl bg-meraki-soft-lavender text-meraki-lavender flex items-center justify-center mb-3">
-        <BookOpen size={28} />
+        <AddNoteBulkIcon width={28} height={28} fill="currentColor" />
       </div>
       <h3 className="font-bold text-base text-meraki-deep-teal dark:text-white font-heading">
         {search ? "No Revision Materials Found" : "No Revision Materials Uploaded Yet"}
@@ -69,7 +69,7 @@ export const RevisionDataView: React.FC<RevisionDataViewProps> = ({
       <Button
         size="sm"
         onPress={onAddNew}
-        startContent={<Plus size={15} />}
+        startContent={<Plus fill="currentColor" width={15} height={15} />}
         className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs h-9 px-4 font-heading shadow-xs cursor-pointer"
       >
         Add First Revision Sheet
@@ -115,14 +115,14 @@ export const RevisionDataView: React.FC<RevisionDataViewProps> = ({
                       aria-label="Actions"
                       className="w-7 h-7 min-w-7 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-lg cursor-pointer"
                     >
-                      <MoreVertical size={15} />
+                      <EllipsisIcon width={15} height={15} />
                     </Button>
                   </DropdownTrigger>
                   <DropdownMenu aria-label="Revision Actions">
                     {r.fileUrl ? (
                       <DropdownItem
                         key="download"
-                        startContent={<Download size={14} className="text-zinc-500" />}
+                        startContent={<ForwardIcon width={14} height={14} className="text-zinc-500" />}
                         onPress={() => handleDownload(r)}
                       >
                         Download PDF
@@ -132,7 +132,7 @@ export const RevisionDataView: React.FC<RevisionDataViewProps> = ({
                       key="delete"
                       color="danger"
                       className="text-danger"
-                      startContent={<Trash2 size={14} />}
+                      startContent={<DeleteIcon width={14} height={14} />}
                       onPress={() => onDelete(r)}
                     >
                       Delete Material
@@ -186,7 +186,7 @@ export const RevisionDataView: React.FC<RevisionDataViewProps> = ({
           renderCell: (r: RevisionNoteItem) => (
             <div className="flex items-center gap-2.5 py-0.5 max-w-[360px]">
               <div className="w-8 h-8 rounded-lg bg-meraki-soft-lavender text-meraki-lavender font-extrabold flex items-center justify-center font-heading text-xs shrink-0">
-                <BookOpen size={14} />
+                <AddNoteBulkIcon width={14} height={14} fill="currentColor" />
               </div>
               <div className="min-w-0 flex-1">
                 <span
@@ -238,7 +238,7 @@ export const RevisionDataView: React.FC<RevisionDataViewProps> = ({
                 size="sm"
                 variant="flat"
                 className="bg-meraki-teal/10 hover:bg-meraki-teal/20 text-meraki-teal font-bold h-7 px-2.5 text-xs rounded-lg cursor-pointer"
-                startContent={<Download size={13} />}
+                startContent={<ForwardIcon width={13} height={13} />}
                 onPress={() => handleDownload(r)}
               >
                 Download PDF

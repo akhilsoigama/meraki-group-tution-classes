@@ -1,29 +1,46 @@
-import { router, publicProcedure, adminProcedure } from "../../trpc/trpc.js";
+import {
+  router,
+  protectedProcedure,
+  adminProcedure,
+  resolveStudentScopeForUser,
+} from "../../trpc/trpc.js";
 import { TRPCError } from "@trpc/server";
 import { worksheetsService } from "./worksheets.service.js";
 import { validateWorksheetMetadataCompiler } from "./worksheets.validator.js";
 
 export const worksheetsRouter = router({
-  // Query: List worksheets filtered by class
-  list: publicProcedure
+  // Query: List worksheets filtered by class (STUDENT restricted to own class)
+  list: protectedProcedure
     .input((input: unknown) => {
       if (typeof input === "string") return input;
       return (input as { className?: string } | undefined)?.className;
     })
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
+      if (ctx.user.role === "STUDENT") {
+        const scope = await resolveStudentScopeForUser(ctx.user.id);
+        if (!scope || !scope.className) return [];
+        return await worksheetsService.listWorksheets(scope.className);
+      }
       return await worksheetsService.listWorksheets(input);
     }),
 
-  // Query: Get single worksheet
-  byId: publicProcedure
+  // Query: Get single worksheet (STUDENT restricted to own class)
+  byId: protectedProcedure
     .input((input: unknown) => {
       const id = Number(typeof input === "object" && input !== null ? (input as any).id : input);
       if (!id || isNaN(id)) throw new TRPCError({ code: "BAD_REQUEST", message: "Valid worksheet ID is required" });
       return id;
     })
-    .query(async ({ input }) => {
+    .query(async ({ ctx, input }) => {
       const ws = await worksheetsService.getWorksheetById(input);
       if (!ws) throw new TRPCError({ code: "NOT_FOUND", message: "Worksheet not found" });
+      if (ctx.user.role === "STUDENT") {
+        const scope = await resolveStudentScopeForUser(ctx.user.id);
+        const wsClass = String(ws.className || "").toLowerCase();
+        if (!scope || (wsClass && wsClass !== "all" && wsClass !== scope.className)) {
+          throw new TRPCError({ code: "FORBIDDEN", message: "Access denied to another class worksheet" });
+        }
+      }
       return ws;
     }),
 

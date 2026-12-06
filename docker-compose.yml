@@ -1,62 +1,85 @@
-version: "3.8"
-
 services:
   # ============================================================
-  # 1. In-Memory Redis Cache & Token Bucket Store
+  # 1. PostgreSQL Primary Database (Persistent Local VPS Store)
+  # ============================================================
+  postgres:
+    image: postgres:15-alpine
+    container_name: coaching_postgres
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5432:5432"
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER:-coaching_admin}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
+      - POSTGRES_DB=${POSTGRES_DB:-coaching_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - coaching_network
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-coaching_admin} -d ${POSTGRES_DB:-coaching_db}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ============================================================
+  # 2. In-Memory Redis Cache & Token Bucket Store
   # ============================================================
   redis:
     image: redis:7-alpine
     container_name: coaching_redis
     restart: unless-stopped
     command: >
-      redis-server 
-      --appendonly yes 
-      --maxmemory 256mb 
-      --maxmemory-policy allkeys-lru
+      redis-server  --appendonly yes  --maxmemory 256mb  --maxmemory-policy allkeys-lru
     volumes:
       - redis_data:/data
     networks:
       - coaching_network
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: [ "CMD", "redis-cli", "ping" ]
       interval: 10s
       timeout: 3s
       retries: 3
 
   # ============================================================
-  # 2. Fastify TypeScript Backend API Server
+  # 3. Fastify TypeScript Backend API Server
   # ============================================================
   backend:
     build:
-      context: ./backend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: backend/Dockerfile
     container_name: coaching_backend
     restart: unless-stopped
     ports:
       - "4000:4000"
+    env_file:
+      - ./backend/.env
     environment:
       - NODE_ENV=production
       - PORT=4000
-      - DATABASE_URL=${DATABASE_URL}
+      - DATABASE_URL=postgresql://${POSTGRES_USER:-coaching_admin}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-coaching_db}
       - JWT_SECRET=${JWT_SECRET}
       - REDIS_URL=redis://redis:6379
     volumes:
       - ./uploads:/app/uploads
     depends_on:
+      postgres:
+        condition: service_healthy
       redis:
         condition: service_healthy
     networks:
       - coaching_network
 
   # ============================================================
-  # 3. React Vite PWA Frontend (Served via Nginx)
+  # 4. React Vite PWA Frontend (Served via Nginx)
   # ============================================================
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: frontend/Dockerfile
       args:
-        - VITE_API_URL=
+        - VITE_API_BASE_URL=
     container_name: coaching_frontend
     restart: unless-stopped
     ports:
@@ -71,5 +94,7 @@ networks:
     driver: bridge
 
 volumes:
+  postgres_data:
+    driver: local
   redis_data:
     driver: local

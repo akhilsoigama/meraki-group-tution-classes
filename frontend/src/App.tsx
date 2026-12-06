@@ -1,8 +1,9 @@
 import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import AppLayout from "./components/layout/AppLayout";
 import RoleGuard from "./components/guards/RoleGuard";
 import PageLoadingFallback from "./components/common/PageLoadingFallback";
+
+const AppLayout = lazy(() => import("./components/layout/AppLayout"));
 
 // Public Login Route
 const LoginPage = lazy(() => import("./features/auth/LoginPage"));

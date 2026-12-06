@@ -1,6 +1,6 @@
-import React, { useState, useRef } from "react";
-import { Card, CardBody, Button } from "@heroui/react";
-import { Plus, Send, Camera, AlertCircle } from "lucide-react";
+import React, { useState } from "react";
+import { Card, CardHeader, CardBody, Divider, Button, Tabs, Tab, Chip } from "@heroui/react";
+import { Plus, Send, Zap } from "lucide-react";
 import { toast } from "sonner";
 import { CommonInput, CommonSelect, CommonTextarea } from "../../../../components/common";
 import { createQuerySchema } from "../queries.schema";
@@ -25,27 +25,8 @@ export const SubmitQueryCard: React.FC<SubmitQueryCardProps> = ({
   const [chapter, setChapter] = useState("");
   const [pageRef, setPageRef] = useState("");
   const [urgency, setUrgency] = useState<"NORMAL" | "URGENT">("NORMAL");
-  const [photoUrl, setPhotoUrl] = useState("");
   const [questionText, setQuestionText] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
-
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
-  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 3 * 1024 * 1024) {
-        toast.error("Image should be less than 3MB");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPhotoUrl(reader.result as string);
-        toast.success("Problem photo attached!");
-      };
-      reader.readAsDataURL(file);
-    }
-  };
 
   const subjectOptions = [
     { value: "Mathematics", label: "Mathematics" },
@@ -78,7 +59,7 @@ export const SubmitQueryCard: React.FC<SubmitQueryCardProps> = ({
     const formattedQuestion = [
       chapter.trim() ? `[${chapter.trim()}]` : "",
       pageRef.trim() ? `[Ref: ${pageRef.trim()}]` : "",
-      urgency === "URGENT" ? "[⚡ URGENT]" : "",
+      urgency === "URGENT" ? "[URGENT]" : "",
       questionText.trim(),
     ]
       .filter(Boolean)
@@ -96,19 +77,36 @@ export const SubmitQueryCard: React.FC<SubmitQueryCardProps> = ({
       setQuestionText("");
       setChapter("");
       setPageRef("");
-      setPhotoUrl("");
       setUrgency("NORMAL");
       setFormErrors({});
     });
   };
 
   return (
-    <Card className="bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border shadow-2xs sticky top-20">
-      <CardBody className="p-5 sm:p-6">
-        <h2 className="text-sm font-bold text-meraki-deep-teal dark:text-white flex items-center gap-2 mb-4 font-heading">
-          <Plus className="w-4 h-4 text-meraki-teal" /> Ask a New Question
+    <Card
+      shadow="sm"
+      radius="lg"
+      className="bg-meraki-surface dark:bg-zinc-900 border-none lg:sticky lg:top-20"
+    >
+      <CardHeader className="px-4 sm:px-6 pt-4 sm:pt-5 pb-3 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-bold text-meraki-deep-teal dark:text-white flex items-center gap-2 font-heading">
+          <span className="w-6 h-6 rounded-lg bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal flex items-center justify-center">
+            <Plus className="w-3.5 h-3.5" />
+          </span>
+          Ask a New Doubt
         </h2>
+        <Chip
+          size="sm"
+          variant="flat"
+          className="bg-slate-100 dark:bg-zinc-800 text-meraki-muted dark:text-zinc-300 font-mono text-[11px] h-6"
+        >
+          {userClassName}
+        </Chip>
+      </CardHeader>
 
+      <Divider className="bg-slate-100 dark:bg-zinc-800" />
+
+      <CardBody className="p-4 sm:p-6">
         <form onSubmit={handleSubmit} className="space-y-4">
           <CommonSelect
             label="Subject"
@@ -130,100 +128,65 @@ export const SubmitQueryCard: React.FC<SubmitQueryCardProps> = ({
             />
 
             <CommonInput
-              label="Page & Question Ref"
+              label="Page / Q. No."
               value={pageRef}
               onValueChange={setPageRef}
-              placeholder="e.g. Page 142, Q5"
+              placeholder="e.g. Page 42, Q5"
             />
           </div>
 
-          {/* Priority / Urgency Toggle */}
+          {/* HeroUI Priority Tabs */}
           <div className="space-y-1.5">
-            <label className="text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 font-heading">
-              Priority Urgency
+            <label className="text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 font-heading block">
+              Priority
             </label>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setUrgency("NORMAL")}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer font-heading ${
-                  urgency === "NORMAL"
-                    ? "bg-meraki-teal/10 border-meraki-teal text-meraki-teal dark:bg-teal-950/40"
-                    : "bg-slate-50 border-slate-200 text-zinc-500 dark:bg-zinc-800 dark:border-zinc-700"
-                }`}
-              >
-                Normal Doubt
-              </button>
-              <button
-                type="button"
-                onClick={() => setUrgency("URGENT")}
-                className={`py-2 px-3 rounded-xl text-xs font-bold border transition-all cursor-pointer font-heading ${
+            <Tabs
+              fullWidth
+              aria-label="Doubt priority"
+              selectedKey={urgency}
+              onSelectionChange={(key) => setUrgency(key as "NORMAL" | "URGENT")}
+              size="sm"
+              variant="solid"
+              classNames={{
+                tabList: "bg-slate-100 dark:bg-zinc-800 p-1 rounded-xl",
+                cursor:
                   urgency === "URGENT"
-                    ? "bg-rose-50 border-rose-500 text-rose-600 dark:bg-rose-950/40"
-                    : "bg-slate-50 border-slate-200 text-zinc-500 dark:bg-zinc-800 dark:border-zinc-700"
-                }`}
-              >
-                ⚡ Urgent (Test Tomorrow)
-              </button>
+                    ? "bg-rose-500 rounded-lg shadow-xs"
+                    : "bg-meraki-teal rounded-lg shadow-xs",
+                tab: "h-8 text-xs font-bold font-heading",
+                tabContent:
+                  "group-data-[selected=true]:text-white text-meraki-muted dark:text-zinc-400 flex items-center gap-1.5",
+              }}
+            >
+              <Tab key="NORMAL" title="Normal" />
+              <Tab
+                key="URGENT"
+                title={
+                  <span className="inline-flex items-center gap-1">
+                    <Zap className="w-3.5 h-3.5" />
+                    Urgent
+                  </span>
+                }
+              />
+            </Tabs>
+          </div>
+
+          <div className="space-y-1">
+            <CommonTextarea
+              label="Your Question"
+              required
+              value={questionText}
+              onValueChange={setQuestionText}
+              placeholder="Write the full question or the step where you got stuck..."
+              rows={4}
+              maxLength={1000}
+              errorMessage={formErrors.question}
+            />
+            <div className="flex items-center justify-between text-[11px] text-meraki-muted dark:text-zinc-400 px-0.5">
+              <span>Min 10 characters</span>
+              <span className="font-mono">{questionText.length}/1000</span>
             </div>
           </div>
-
-          {/* Photo / Screenshot Attachment */}
-          <div className="p-3 rounded-xl border border-dashed border-meraki-border dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/40">
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/*"
-              className="hidden"
-              onChange={handlePhotoSelect}
-            />
-            {photoUrl ? (
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <img
-                    src={photoUrl}
-                    alt="Doubt Preview"
-                    className="w-12 h-12 object-cover rounded-lg border border-slate-200 dark:border-zinc-700"
-                  />
-                  <div>
-                    <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold font-mono block">
-                      Photo Attached ✓
-                    </span>
-                    <span className="text-[10px] text-zinc-400">Ready to send with doubt</span>
-                  </div>
-                </div>
-                <Button
-                  size="sm"
-                  variant="light"
-                  color="danger"
-                  className="text-xs font-bold cursor-pointer"
-                  onPress={() => setPhotoUrl("")}
-                >
-                  Remove
-                </Button>
-              </div>
-            ) : (
-              <Button
-                size="sm"
-                variant="flat"
-                startContent={<Camera className="w-3.5 h-3.5 text-meraki-teal" />}
-                className="w-full text-xs font-bold text-meraki-teal bg-meraki-teal/10 hover:bg-meraki-teal/20 rounded-lg cursor-pointer font-heading"
-                onPress={() => fileInputRef.current?.click()}
-              >
-                Attach Question Photo / Screenshot
-              </Button>
-            )}
-          </div>
-
-          <CommonTextarea
-            label="Detailed Question"
-            required
-            value={questionText}
-            onValueChange={setQuestionText}
-            placeholder="Write question statement, numerical problem, or where you got stuck..."
-            rows={4}
-            errorMessage={formErrors.question}
-          />
 
           <Button
             type="submit"
@@ -231,7 +194,7 @@ export const SubmitQueryCard: React.FC<SubmitQueryCardProps> = ({
             startContent={!isSubmitting && <Send className="w-4 h-4" />}
             className="w-full bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl shadow-xs text-xs font-heading cursor-pointer h-10"
           >
-            Submit Question
+            Submit Doubt
           </Button>
         </form>
       </CardBody>

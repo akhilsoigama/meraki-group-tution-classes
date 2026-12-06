@@ -1,33 +1,40 @@
 import { eq, desc } from "drizzle-orm";
 import { db, pool } from "../../plugins/db.js";
 import { worksheetsTable } from "../../db/schemas/index.js";
+import { cacheManager } from "../../core/redis.js";
 import { appLogger } from "../../core/logger.js";
 import { saveBase64File, deletePhysicalFile } from "../../core/fileStorage.js";
 import { WorksheetEntity, formatWorksheetItem } from "./worksheets.model.js";
 
 export class WorksheetsService {
   async listWorksheets(className?: string): Promise<WorksheetEntity[]> {
-    try {
-      if (className && className !== "ALL") {
-        const rows = await db
-          .select()
-          .from(worksheetsTable)
-          .where(eq(worksheetsTable.className, className))
-          .orderBy(desc(worksheetsTable.createdAt));
-        return (rows || []).map(formatWorksheetItem);
-      }
+    const cacheKey = `coaching:worksheets:list:${className || "ALL"}`;
+    return await cacheManager.getOrSet(
+      cacheKey,
+      async () => {
+        try {
+          if (className && className !== "ALL") {
+            const rows = await db
+              .select()
+              .from(worksheetsTable)
+              .where(eq(worksheetsTable.className, className))
+              .orderBy(desc(worksheetsTable.createdAt));
+            return (rows || []).map(formatWorksheetItem);
+          }
 
-      const rows = await db
-        .select()
-        .from(worksheetsTable)
-        .orderBy(desc(worksheetsTable.createdAt));
-      return (rows || []).map(formatWorksheetItem);
-    } catch (err) {
-      appLogger.error("WorksheetsService.listWorksheets error", err);
-      // Fallback direct SQL query
-      const res = await pool.query("SELECT * FROM worksheets ORDER BY created_at DESC");
-      return (res.rows || []).map(formatWorksheetItem);
-    }
+          const rows = await db
+            .select()
+            .from(worksheetsTable)
+            .orderBy(desc(worksheetsTable.createdAt));
+          return (rows || []).map(formatWorksheetItem);
+        } catch (err) {
+          appLogger.error("WorksheetsService.listWorksheets error", err);
+          const res = await pool.query("SELECT * FROM worksheets ORDER BY created_at DESC");
+          return (res.rows || []).map(formatWorksheetItem);
+        }
+      },
+      300
+    );
   }
 
   async getWorksheetById(id: number): Promise<WorksheetEntity | null> {
@@ -64,6 +71,7 @@ export class WorksheetsService {
         })
         .returning();
 
+      await cacheManager.delPrefix("coaching:worksheets");
       appLogger.info(`Created worksheet '${data.title}' for class ${data.className}`);
       return formatWorksheetItem(inserted);
     } catch {
@@ -73,6 +81,7 @@ export class WorksheetsService {
          RETURNING id, class_name AS "className", chapter, title, file_url AS "fileUrl", file_size AS "fileSize", created_at AS "createdAt"`,
         [data.className, data.chapter, data.title, finalFileUrl, data.fileSize || null]
       );
+      await cacheManager.delPrefix("coaching:worksheets");
       return formatWorksheetItem(res.rows[0]);
     }
   }
@@ -99,6 +108,7 @@ export class WorksheetsService {
         })
         .where(eq(worksheetsTable.id, id))
         .returning();
+      await cacheManager.delPrefix("coaching:worksheets");
       return formatWorksheetItem(updated);
     } catch {
       const res = await pool.query(
@@ -108,6 +118,7 @@ export class WorksheetsService {
          RETURNING id, class_name AS "className", chapter, title, file_url AS "fileUrl", file_size AS "fileSize", created_at AS "createdAt"`,
         [data.className, data.chapter, data.title, finalFileUrl, data.fileSize, id]
       );
+      await cacheManager.delPrefix("coaching:worksheets");
       return formatWorksheetItem(res.rows[0]);
     }
   }
@@ -129,6 +140,7 @@ export class WorksheetsService {
       await pool.query("DELETE FROM worksheets WHERE id = $1", [id]);
     }
 
+    await cacheManager.delPrefix("coaching:worksheets");
     appLogger.info(`Deleted worksheet ID ${id}`);
     return true;
   }

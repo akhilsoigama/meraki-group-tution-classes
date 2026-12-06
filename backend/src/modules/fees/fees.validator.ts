@@ -19,6 +19,18 @@ export const collectFeeSchema = vine.object({
 
 export const validateCollectFeeCompiler = vine.compile(collectFeeSchema);
 
+export const studentPayFeeSchema = vine.object({
+  feeId: vine.number().positive(),
+  transactionId: vine
+    .string()
+    .trim()
+    .minLength(6)
+    .maxLength(80)
+    .regex(/^[A-Za-z0-9\-_]+$/),
+});
+
+export const validateStudentPayFeeCompiler = vine.compile(studentPayFeeSchema);
+
 export async function validateCollectFeeInput(raw: unknown) {
   try {
     const data = await validateCollectFeeCompiler.validate(raw);

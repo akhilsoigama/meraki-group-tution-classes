@@ -1,6 +1,5 @@
-import React, { useState, useRef } from "react";
-import { ReceiptText, Camera } from "lucide-react";
-import { Button } from "@heroui/react";
+import React, { useState, useEffect } from "react";
+import { Receipt, Check } from "lucide-react";
 import { toast } from "sonner";
 import {
   CommonModal,
@@ -8,13 +7,16 @@ import {
   CommonSelect,
   CommonButton,
   CommonDatePicker,
+  CommonFileDropzone,
 } from "../../../../components/common";
-import { useCreateExpenseMutation } from "../expenses.queries";
+import { useCreateExpenseMutation, useUpdateExpenseMutation } from "../expenses.queries";
+import { ExpenseItem } from "../expenses.api";
 import { createExpenseSchema } from "../expenses.schema";
 
 interface AddExpenseModalProps {
   isOpen: boolean;
   onClose: () => void;
+  initialData?: ExpenseItem | null;
 }
 
 const CATEGORY_OPTIONS = [
@@ -38,33 +40,61 @@ const PAYMENT_MODE_OPTIONS = [
 export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
   isOpen,
   onClose,
+  initialData,
 }) => {
+  const isEdit = Boolean(initialData?.id);
+  const todayStr = new Date().toISOString().split("T")[0];
+
   const [title, setTitle] = useState("");
-  const [amount, setAmount] = useState<number | string>("");
+  const [amount, setAmount] = useState<string>("");
   const [category, setCategory] = useState<string>("PRINTING_XEROX");
   const [paymentMode, setPaymentMode] = useState<string>("UPI");
   const [vendorName, setVendorName] = useState<string>("");
   const [receiptUrl, setReceiptUrl] = useState<string>("");
-  const [expenseDate, setExpenseDate] = useState(new Date().toISOString().split("T")[0]);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [expenseDate, setExpenseDate] = useState(todayStr);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
   const createMutation = useCreateExpenseMutation();
+  const updateMutation = useUpdateExpenseMutation();
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
-  const handleReceiptUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 3 * 1024 * 1024) {
-        toast.error("Receipt slip should be less than 3MB");
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setReceiptUrl(reader.result as string);
-        toast.success("Bill / Receipt slip attached!");
-      };
-      reader.readAsDataURL(file);
+  useEffect(() => {
+    if (!isOpen) return;
+    if (initialData) {
+      setTitle(initialData.title || "");
+      setAmount(initialData.amount !== undefined ? String(initialData.amount) : "");
+      setCategory(initialData.category || "GENERAL");
+      setPaymentMode(initialData.paymentMode || "UPI");
+      setVendorName(initialData.vendorName || "");
+      setReceiptUrl(initialData.receiptUrl || "");
+      setExpenseDate(
+        (initialData.expenseDate || initialData.date || todayStr).slice(0, 10)
+      );
+    } else {
+      setTitle("");
+      setAmount("");
+      setCategory("PRINTING_XEROX");
+      setPaymentMode("UPI");
+      setVendorName("");
+      setReceiptUrl("");
+      setExpenseDate(todayStr);
     }
+    setSelectedFile(null);
+    setErrors({});
+  }, [initialData, isOpen, todayStr]);
+
+  const handleFileChange = (file: File | null) => {
+    setSelectedFile(file);
+    if (!file) {
+      setReceiptUrl("");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      setReceiptUrl(reader.result as string);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async () => {
@@ -92,27 +122,32 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
       return;
     }
 
-    createMutation.mutate(
-      {
-        title: title.trim(),
-        amount: numAmount,
-        category,
-        paymentMode,
-        vendorName: vendorName.trim() || undefined,
-        receiptUrl: receiptUrl || undefined,
-        expenseDate,
-      },
-      {
+    const payload = {
+      title: title.trim(),
+      amount: numAmount,
+      category,
+      paymentMode,
+      vendorName: vendorName.trim(),
+      receiptUrl: isEdit ? receiptUrl : receiptUrl || undefined,
+      expenseDate,
+    };
+
+    if (isEdit && initialData?.id) {
+      updateMutation.mutate(
+        { id: initialData.id, data: payload },
+        {
+          onSuccess: () => {
+            onClose();
+          },
+        }
+      );
+    } else {
+      createMutation.mutate(payload, {
         onSuccess: () => {
-          setTitle("");
-          setAmount("");
-          setVendorName("");
-          setReceiptUrl("");
-          setErrors({});
           onClose();
         },
-      }
-    );
+      });
+    }
   };
 
   return (
@@ -120,9 +155,13 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       size="lg"
-      icon={<ReceiptText className="w-5 h-5 text-rose-600 dark:text-rose-400" />}
-      title="Record Classroom Expense (Kharch Entry)"
-      subtitle="Log institute operational running costs, vendor invoices, and bills."
+      icon={<Receipt className="w-5 h-5 text-rose-600 dark:text-rose-400" />}
+      title={isEdit ? "Edit Expense Record" : "Record Classroom Expense (Kharch Entry)"}
+      subtitle={
+        isEdit
+          ? "Update bill amount, category, payee, or receipt attachment."
+          : "Log institute operational running costs, vendor invoices, and bills."
+      }
       footer={
         <div className="flex items-center justify-end gap-2.5 w-full">
           <CommonButton variant="flat" onPress={onClose} className="h-10 px-4">
@@ -131,15 +170,22 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
           <CommonButton
             variant="primary"
             onPress={handleSubmit}
-            isLoading={createMutation.isPending}
+            isLoading={isSubmitting}
+            startContent={!isSubmitting && <Check className="w-4 h-4" />}
             className="h-10 px-5 font-bold"
           >
-            Record Expense
+            {isEdit ? "Save Changes" : "Record Expense"}
           </CommonButton>
         </div>
       }
     >
-      <form onSubmit={(e) => { e.preventDefault(); handleSubmit(); }} className="space-y-4">
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          handleSubmit();
+        }}
+        className="space-y-4"
+      >
         <CommonInput
           label="Expense Title / Description"
           placeholder="e.g. Class 10th & 12th Test Question Papers Xerox"
@@ -154,8 +200,8 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
             label="Amount (₹)"
             type="number"
             placeholder="2400"
-            value={String(amount)}
-            onValueChange={(val) => setAmount(val)}
+            value={amount}
+            onValueChange={setAmount}
             required
             errorMessage={errors.amount}
           />
@@ -192,52 +238,15 @@ export const AddExpenseModal: React.FC<AddExpenseModalProps> = ({
           errorMessage={errors.expenseDate}
         />
 
-        {/* Bill / Receipt Slip Upload */}
-        <div className="p-3.5 rounded-xl border border-dashed border-meraki-border dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-800/40">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept="image/*,application/pdf"
-            className="hidden"
-            onChange={handleReceiptUpload}
-          />
-          {receiptUrl ? (
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <img
-                  src={receiptUrl}
-                  alt="Receipt Preview"
-                  className="w-12 h-12 object-cover rounded-lg border border-slate-200 dark:border-zinc-700"
-                />
-                <div>
-                  <span className="text-xs text-emerald-600 dark:text-emerald-400 font-bold font-mono block">
-                    Receipt Slip Attached ✓
-                  </span>
-                  <span className="text-[10px] text-zinc-400">Cash memo / bill attached for audit</span>
-                </div>
-              </div>
-              <Button
-                size="sm"
-                variant="light"
-                color="danger"
-                className="text-xs font-bold cursor-pointer"
-                onPress={() => setReceiptUrl("")}
-              >
-                Remove
-              </Button>
-            </div>
-          ) : (
-            <Button
-              size="sm"
-              variant="flat"
-              startContent={<Camera className="w-3.5 h-3.5 text-meraki-teal" />}
-              className="w-full text-xs font-bold text-meraki-teal bg-meraki-teal/10 hover:bg-meraki-teal/20 rounded-lg cursor-pointer font-heading"
-              onPress={() => fileInputRef.current?.click()}
-            >
-              Attach Cash Memo / Bill Photo (Optional)
-            </Button>
-          )}
-        </div>
+        <CommonFileDropzone
+          label="Cash Memo / Bill Slip (Optional)"
+          helperText="JPG, PNG, WEBP, or PDF up to 10MB"
+          maxSize={10 * 1024 * 1024}
+          value={selectedFile}
+          currentFileUrl={receiptUrl}
+          onFileChange={handleFileChange}
+          disabled={isSubmitting}
+        />
       </form>
     </CommonModal>
   );

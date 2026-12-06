@@ -20,11 +20,18 @@ import {
   Info,
   ChevronRight,
   Check,
+  CheckCircle2,
+  XCircle,
+  Clock,
 } from "lucide-react";
 import { useQueriesQuery } from "../../features/admin/queries/queries.queries";
 import { useFeesQuery } from "../../features/admin/fees/fees.queries";
 import { useExpensesQuery } from "../../features/admin/expenses/expenses.queries";
 import { useStudentAnnouncementsQuery } from "../../features/student/announcements/announcements.queries";
+import { useStudentFeesQuery } from "../../features/student/fees/fees.queries";
+import { useStudentAttendanceQuery } from "../../features/student/attendance/attendance.queries";
+import { StudentFeeReceipt } from "../../features/student/fees/fees.api";
+import { getSession } from "../../lib/auth";
 import { AnnouncementItem } from "../../features/admin/announcements/announcements.types";
 import { FeeRecord } from "@meraki/shared";
 import { ExpenseItem } from "../../features/admin/expenses/expenses.api";
@@ -36,7 +43,7 @@ interface NotificationDropdownProps {
 
 interface UnifiedNotification {
   id: string;
-  category: "DOUBT" | "FEE" | "EXPENSE" | "ANNOUNCEMENT";
+  category: "DOUBT" | "FEE" | "EXPENSE" | "ANNOUNCEMENT" | "ATTENDANCE";
   title: string;
   subtitle?: string;
   message?: string;
@@ -62,13 +69,23 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAd
     }
   });
 
-  // 1. Admin Queries: Doubts, Fees collections, Salary/Expenses
-  const queriesQuery = useQueriesQuery();
-  const feesQuery = useFeesQuery();
-  const expensesQuery = useExpensesQuery();
+  // 1. Admin Queries: Doubts, Fees collections, Salary/Expenses (Only executed if user is Admin)
+  const queriesQuery = useQueriesQuery({ enabled: Boolean(isAdmin) });
+  const feesQuery = useFeesQuery(undefined, {
+    enabled: Boolean(isAdmin),
+    refetchInterval: isAdmin ? 30000 : false,
+  });
+  const expensesQuery = useExpensesQuery(undefined, { enabled: Boolean(isAdmin) });
 
-  // 2. Student Queries: Announcements
-  const studentAnnouncementsQuery = useStudentAnnouncementsQuery();
+  // 2. Student Queries: Announcements, Daily Fee Due Reminders & Same-Day Attendance Alerts
+  const { user: sessionUser } = getSession();
+  const studentAnnouncementsQuery = useStudentAnnouncementsQuery({ enabled: !isAdmin });
+  const studentFeesQuery = useStudentFeesQuery(
+    !isAdmin && sessionUser?.id ? Number(sessionUser.id) : undefined
+  );
+  const studentAttendanceQuery = useStudentAttendanceQuery(
+    !isAdmin && sessionUser?.id ? Number(sessionUser.id) : undefined
+  );
 
   // Compile Unified Notifications List
   const notifications: UnifiedNotification[] = useMemo(() => {
@@ -82,7 +99,7 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAd
         list.push({
           id: `doubt-${q.id}`,
           category: "DOUBT",
-          title: `Doubt: ${q.studentName || "Student"}${q.rollNo ? ` (#${q.rollNo})` : ""}`,
+          title: `Doubt: ${q.studentName || "Student"}${q.rollNo ? ` (Roll ${q.rollNo})` : ""}`,
           subtitle: `${q.subject}${q.className ? ` • Class ${q.className}` : ""}`,
           message: q.question,
           dateStr: q.createdAt || q.submittedAt,
@@ -96,19 +113,25 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAd
         });
       });
 
-      // B) Fee Submissions
+      // B) Fee Submissions (prioritize most recently paid installments)
       const fees = (feesQuery.data as FeeRecord[]) || [];
-      const paidFees = fees.filter((f) => f.status === "PAID");
+      const paidFees = fees
+        .filter((f) => f.status === "PAID")
+        .sort((a, b) => {
+          const dateA = a.paymentDate ? new Date(a.paymentDate).getTime() : 0;
+          const dateB = b.paymentDate ? new Date(b.paymentDate).getTime() : 0;
+          return dateB !== dateA ? dateB - dateA : Number(b.id) - Number(a.id);
+        });
       paidFees.slice(0, 8).forEach((f) => {
         list.push({
           id: `fee-${f.id}`,
           category: "FEE",
-          title: `Fee Collected: ₹${f.amountPaid || f.amountDue || "1,800"}`,
-          subtitle: `${f.studentName || "Student"}${f.batch ? ` • ${f.batch}` : ""}`,
-          message: `Fee received for ${f.month} via ${f.paymentMode || "Cash/UPI"}`,
+          title: `Fee Paid: ₹${Number(f.amountPaid || f.amountDue || 0).toLocaleString("en-IN")}`,
+          subtitle: `${f.studentName || "Student"}${f.rollNo ? ` (Roll ${f.rollNo})` : ""}${f.batch ? ` • ${f.batch}` : ""}`,
+          message: `Fee paid for ${f.month} via ${f.paymentMode || "UPI"}${f.transactionId ? ` • Ref: ${f.transactionId}` : ""}`,
           dateStr: f.paymentDate || f.dueDate || undefined,
           route: "/admin/fees",
-          badge: "Fee Submission",
+          badge: "Fee Paid",
           badgeClass: "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
           iconBgClass: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
           icon: CreditCard,
@@ -145,14 +168,99 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAd
         return timeB - timeA;
       });
     } else {
+      const list: UnifiedNotification[] = [];
+
+      const todayStamp = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Kolkata",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+      }).format(new Date());
+
+      // Same-day attendance alerts (shown only on the day attendance is recorded)
+      const attendanceLogs = studentAttendanceQuery.data?.logs || [];
+      attendanceLogs
+        .filter((log: any) => String(log.date || "").split("T")[0] === todayStamp)
+        .forEach((log: any) => {
+          const st = String(log.status || "PRESENT").toUpperCase();
+          const isAbsent = st === "ABSENT";
+          const isLate = st === "LATE";
+
+          list.push({
+            id: `attendance-${todayStamp}-${st}`,
+            category: "ATTENDANCE",
+            title: isAbsent
+              ? "Marked Absent Today"
+              : isLate
+                ? "Marked Late Today"
+                : "Marked Present Today",
+            subtitle: [log.batch || studentAttendanceQuery.data?.currentBatch, log.slot]
+              .filter(Boolean)
+              .join(" • "),
+            message: log.topicCovered
+              ? `Topic: ${log.topicCovered}`
+              : log.remark || "Today's class attendance has been recorded.",
+            dateStr: new Date().toISOString(),
+            route: "/student/attendance",
+            badge: isAbsent ? "Absent Today" : isLate ? "Late Today" : "Present Today",
+            badgeClass: isAbsent
+              ? "text-rose-600 dark:text-rose-400 bg-rose-500/10"
+              : isLate
+                ? "text-amber-600 dark:text-amber-400 bg-amber-500/10"
+                : "text-emerald-600 dark:text-emerald-400 bg-emerald-500/10",
+            iconBgClass: isAbsent
+              ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+              : isLate
+                ? "bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                : "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
+            icon: isAbsent ? XCircle : isLate ? Clock : CheckCircle2,
+          });
+        });
+
+      // Daily refreshing fee due reminders (appears fresh each calendar day until PAID)
+      const studentFees = (studentFeesQuery.data as StudentFeeReceipt[]) || [];
+
+      studentFees
+        .filter((f) => f.status === "PENDING" && f.isReminderDue)
+        .forEach((f) => {
+          const remaining = Math.max(Number(f.amountDue || f.amount || 0) - Number(f.amountPaid || 0), 0);
+          const d = typeof f.daysRemaining === "number" ? f.daysRemaining : 0;
+          const urgency =
+            d < 0
+              ? `Overdue by ${Math.abs(d)} day(s)`
+              : d === 0
+                ? "Due Today"
+                : `Due in ${d} day(s)`;
+
+          list.push({
+            id: `fee-due-${f.id}-${todayStamp}`,
+            category: "FEE",
+            title: `Fee Due Reminder: ₹${remaining.toLocaleString("en-IN")}`,
+            subtitle: `${f.month} • ${urgency}`,
+            message: `Please pay before due date to stop daily reminders.`,
+            dateStr: new Date().toISOString(),
+            route: "/student/fees",
+            badge: d <= 0 ? "Urgent Due" : "3-Day Reminder",
+            badgeClass:
+              d <= 0
+                ? "text-rose-600 dark:text-rose-400 bg-rose-500/10"
+                : "text-amber-600 dark:text-amber-400 bg-amber-500/10",
+            iconBgClass:
+              d <= 0
+                ? "bg-rose-500/15 text-rose-600 dark:text-rose-400"
+                : "bg-amber-500/15 text-amber-600 dark:text-amber-400",
+            icon: CreditCard,
+          });
+        });
+
       // Student: Announcements broadcasted by institute
       const announcements = (studentAnnouncementsQuery.data as AnnouncementItem[]) || [];
-      return announcements.map((a) => {
+      announcements.forEach((a) => {
         const isExam = a.type === "EXAM_ALERT";
         const isHoliday = a.type === "HOLIDAY";
         const isEvent = a.type === "CELEBRATION";
 
-        return {
+        list.push({
           id: `announcement-${a.id}`,
           category: "ANNOUNCEMENT",
           title: a.title,
@@ -176,10 +284,20 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAd
             ? "bg-purple-500/15 text-purple-600 dark:text-purple-400"
             : "bg-meraki-teal/15 text-meraki-teal",
           icon: isExam ? AlertCircle : isHoliday ? Calendar : isEvent ? Sparkles : Info,
-        };
+        });
       });
+
+      return list;
     }
-  }, [isAdmin, queriesQuery.data, feesQuery.data, expensesQuery.data, studentAnnouncementsQuery.data]);
+  }, [
+    isAdmin,
+    queriesQuery.data,
+    feesQuery.data,
+    expensesQuery.data,
+    studentAnnouncementsQuery.data,
+    studentFeesQuery.data,
+    studentAttendanceQuery.data,
+  ]);
 
   // Compute unread count
   const unreadList = useMemo(() => {

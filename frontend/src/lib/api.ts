@@ -60,6 +60,18 @@ export const api = {
       const res = await trpc.auth.changePassword.mutate(data);
       return { success: true, data: res };
     },
+    async requestPasswordReset(phone: string) {
+      const res = await trpc.auth.requestPasswordReset.mutate({ phone });
+      return { success: true, data: res };
+    },
+    async resetPasswordWithOtp(data: {
+      phone: string;
+      otp: string;
+      newPassword: string;
+    }) {
+      const res = await trpc.auth.resetPasswordWithOtp.mutate(data);
+      return { success: true, data: res };
+    },
   },
 
   // Expenses via tRPC
@@ -71,7 +83,7 @@ export const api = {
         success: true,
         totalAmount: (data as any)?.totalAmount || "0",
         count: (data as any)?.count || (Array.isArray(data) ? data.length : 0),
-        data: (Array.isArray(data) ? data : (data as any)?.items || []) as any[],
+        data: (Array.isArray(data) ? data : (data as any)?.data || (data as any)?.items || []) as any[],
       };
     },
 

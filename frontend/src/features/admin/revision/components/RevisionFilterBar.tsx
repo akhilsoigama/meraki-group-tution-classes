@@ -1,6 +1,12 @@
 import React from "react";
 import { Button } from "@heroui/react";
-import { Plus, Search, Loader2, Table2, LayoutGrid } from "lucide-react";
+import {
+  Plus,
+  SearchIcon,
+  LoadingIcon,
+  AlignLeftBoldIcon,
+  AlignHorizontallyBoldIcon,
+} from "@heroui/shared-icons";
 import { CommonInput, CommonSelect } from "../../../../components/common";
 
 interface RevisionFilterBarProps {
@@ -33,7 +39,7 @@ export const RevisionFilterBar: React.FC<RevisionFilterBarProps> = ({
             <h1 className="text-xl md:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
               Meraki Revision Material & Formula Sheets
             </h1>
-            {isLoading && <Loader2 size={16} className="animate-spin text-meraki-teal" />}
+            {isLoading && <LoadingIcon width={16} height={16} className="animate-spin text-meraki-teal" />}
           </div>
           <p className="text-xs md:text-sm text-meraki-muted dark:text-zinc-400 mt-0.5">
             Quick formula sheets, mind maps, and doubt resolution summaries for Slot 2 Revision.
@@ -42,9 +48,9 @@ export const RevisionFilterBar: React.FC<RevisionFilterBarProps> = ({
 
         <Button
           size="sm"
-          startContent={<Plus size={16} />}
+          startContent={<Plus fill="currentColor" width={16} height={16} />}
           onPress={onAddNew}
-          className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold shadow-xs h-9 px-4 text-xs rounded-xl font-heading"
+          className="w-full sm:w-auto bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold shadow-xs h-9 px-4 text-xs rounded-xl font-heading"
         >
           Add Revision Sheet
         </Button>
@@ -56,12 +62,12 @@ export const RevisionFilterBar: React.FC<RevisionFilterBarProps> = ({
             value={search}
             onValueChange={onSearchChange}
             placeholder="Search by title, subject, or class..."
-            startContent={<Search size={16} className="text-meraki-muted shrink-0" />}
+            startContent={<SearchIcon width={16} height={16} className="text-meraki-muted shrink-0" />}
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5">
-          <div className="w-48">
+        <div className="flex items-center gap-2.5 w-full md:w-auto">
+          <div className="flex-1 sm:w-48 sm:flex-none">
             <CommonSelect
               value={selectedType}
               onValueChange={onTypeChange}
@@ -80,9 +86,9 @@ export const RevisionFilterBar: React.FC<RevisionFilterBarProps> = ({
             onPress={onToggleViewMode}
             startContent={
               viewMode === "card" ? (
-                <Table2 size={15} className="text-meraki-teal" />
+                <AlignLeftBoldIcon width={15} height={15} className="text-meraki-teal" />
               ) : (
-                <LayoutGrid size={15} className="text-meraki-teal" />
+                <AlignHorizontallyBoldIcon width={15} height={15} className="text-meraki-teal" />
               )
             }
             className="h-10 px-3.5 rounded-xl border-meraki-border hover:border-meraki-teal bg-meraki-surface dark:bg-zinc-900 text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 font-heading shadow-2xs"

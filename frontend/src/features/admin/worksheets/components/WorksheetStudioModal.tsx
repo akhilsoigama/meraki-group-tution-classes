@@ -9,18 +9,19 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  FileText,
-  Download,
-  Printer,
-  X,
-  FileCheck,
-  ZoomIn,
-  ZoomOut,
-  RotateCw,
-  Maximize2,
-} from "lucide-react";
+  NewFile,
+  ForwardIcon,
+  CopyDocumentBulkIcon,
+  CloseIcon,
+  AddNoteBulkIcon,
+  PlusFilledIcon,
+  Minus,
+  LoadingIcon,
+  AlignVerticallyBoldIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { WorksheetItem } from "@meraki/shared";
+import { resolveDocumentUrl } from "../../../../components/common";
 
 interface WorksheetStudioModalProps {
   isOpen: boolean;
@@ -46,14 +47,30 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
     setRotation(0);
   };
 
+  const resolvedUrl = resolveDocumentUrl(worksheet.fileUrl);
+  const isValidDoc = Boolean(
+    resolvedUrl &&
+    resolvedUrl !== "/" &&
+    resolvedUrl !== "#" &&
+    resolvedUrl !== "http://localhost:4000/" &&
+    resolvedUrl !== "http://localhost:4000" &&
+    !resolvedUrl.endsWith("localhost:4000/") &&
+    !resolvedUrl.endsWith("localhost:4000")
+  );
+
+  const isPdf =
+    isValidDoc &&
+    (resolvedUrl.toLowerCase().includes("pdf") ||
+      resolvedUrl.startsWith("data:application/pdf"));
+
   const handleDownload = (e?: React.MouseEvent) => {
     e?.stopPropagation();
-    if (!worksheet.fileUrl) {
+    if (!isValidDoc) {
       toast.error("No file attached to this worksheet");
       return;
     }
     const link = document.createElement("a");
-    link.href = worksheet.fileUrl;
+    link.href = resolvedUrl;
     link.download = `${worksheet.chapter || "Worksheet"}_Class${worksheet.className || ""}.pdf`;
     document.body.appendChild(link);
     link.click();
@@ -62,8 +79,12 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
   };
 
   const handlePrint = () => {
-    if (!worksheet.fileUrl) {
+    if (!isValidDoc) {
       toast.error("No file to print");
+      return;
+    }
+    if (isPdf) {
+      window.open(resolvedUrl, "_blank");
       return;
     }
     const printWindow = window.open("", "_blank");
@@ -78,26 +99,17 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
           <style>
             body { margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: sans-serif; }
             img { max-width: 100%; height: auto; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
-            iframe { width: 100%; height: 100vh; border: none; }
           </style>
         </head>
         <body>
           <h2>${worksheet.chapter || "Worksheet"} - Class ${worksheet.className}</h2>
           <p>${worksheet.title || ""}</p>
-          ${
-            worksheet.fileUrl.endsWith(".pdf")
-              ? `<iframe src="${worksheet.fileUrl}"></iframe>`
-              : `<img src="${worksheet.fileUrl}" onload="window.print();window.close();" />`
-          }
+          <img src="${resolvedUrl}" onload="window.print();window.close();" />
         </body>
       </html>
     `);
     printWindow.document.close();
   };
-
-  const isPdf =
-    worksheet.fileUrl?.toLowerCase().includes("pdf") ||
-    worksheet.fileUrl?.startsWith("data:application/pdf");
 
   return (
     <Modal
@@ -117,7 +129,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
         <ModalHeader className="flex items-center justify-between gap-2 sm:gap-3 text-white">
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-teal-500/15 text-teal-400 border border-teal-500/20 flex items-center justify-center shrink-0">
-              <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
+              <NewFile className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
@@ -128,7 +140,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
                   size="sm"
                   color="success"
                   variant="flat"
-                  startContent={<FileCheck className="w-3 h-3" />}
+                  startContent={<AddNoteBulkIcon className="w-3 h-3" />}
                   className="font-mono font-bold text-[10px] h-5 hidden xs:inline-flex shrink-0"
                 >
                   Class {worksheet.className}
@@ -147,7 +159,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
               variant="flat"
               onPress={handlePrint}
               className="bg-zinc-800 text-zinc-200 hover:bg-zinc-700 text-xs font-heading font-bold min-w-8 sm:min-w-0 px-2 sm:px-3 h-8"
-              startContent={<Printer className="w-3.5 h-3.5" />}
+              startContent={<CopyDocumentBulkIcon className="w-3.5 h-3.5" />}
             >
               <span className="hidden sm:inline">Print</span>
             </Button>
@@ -156,7 +168,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
               color="primary"
               onPress={() => handleDownload()}
               className="bg-meraki-teal hover:bg-meraki-teal-hover text-white text-xs font-heading font-bold shadow-xs min-w-8 sm:min-w-0 px-2 sm:px-3 h-8"
-              startContent={<Download className="w-3.5 h-3.5" />}
+              startContent={<ForwardIcon className="w-3.5 h-3.5" />}
             >
               <span className="hidden sm:inline">Download</span>
             </Button>
@@ -168,7 +180,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
               className="text-zinc-400 hover:text-white min-w-8 w-8 h-8 rounded-xl cursor-pointer"
               title="Close"
             >
-              <X className="w-4 h-4" />
+              <CloseIcon className="w-4 h-4" />
             </Button>
           </div>
         </ModalHeader>
@@ -176,15 +188,15 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
         {/* Body */}
         <ModalBody className="p-0 relative flex flex-col items-center justify-center bg-radial from-zinc-900 to-black overflow-hidden min-h-[300px] sm:min-h-[440px] max-h-[82vh]">
           <div className="w-full h-full flex items-center justify-center p-3 sm:p-6 overflow-auto max-h-[78vh] scrollbar-thin scrollbar-thumb-zinc-700">
-            {isPdf && worksheet.fileUrl ? (
+            {isPdf && isValidDoc ? (
               <div className="w-full h-full flex flex-col items-center justify-center">
                 <iframe
-                  src={worksheet.fileUrl}
+                  src={resolvedUrl}
                   title={worksheet.chapter || "Worksheet"}
                   className="w-full min-h-[460px] sm:min-h-[580px] rounded-xl border border-zinc-800 bg-white"
                 />
               </div>
-            ) : worksheet.fileUrl ? (
+            ) : isValidDoc ? (
               <div
                 style={{
                   transform: `scale(${zoomLevel}) rotate(${rotation}deg)`,
@@ -193,14 +205,14 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
                 className="origin-center transition-transform duration-200 ease-out flex items-center justify-center"
               >
                 <img
-                  src={worksheet.fileUrl}
+                  src={resolvedUrl}
                   alt={worksheet.title}
                   className="max-h-[56vh] sm:max-h-[64vh] w-auto max-w-[88vw] sm:max-w-[80vw] rounded-xl object-contain shadow-2xl ring-1 ring-white/10 select-none mx-auto"
                 />
               </div>
             ) : (
               <div className="text-center p-8 sm:p-12 space-y-3">
-                <FileText className="w-16 h-16 text-meraki-muted mx-auto opacity-40" />
+                <NewFile className="w-16 h-16 text-meraki-muted mx-auto opacity-40" />
                 <h3 className="text-sm font-bold font-heading">No File Attached</h3>
                 <p className="text-xs text-zinc-400">This worksheet does not have an attached PDF or scan.</p>
               </div>
@@ -208,7 +220,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
           </div>
 
           {/* Floating Controls Toolbar */}
-          {!isPdf && worksheet.fileUrl && (
+          {!isPdf && isValidDoc && (
             <div className="absolute bottom-3 sm:bottom-4 left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
               <ButtonGroup
                 size="sm"
@@ -223,7 +235,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
                   title="Zoom In"
                   className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
                 >
-                  <ZoomIn className="w-4 h-4" />
+                  <PlusFilledIcon className="w-4 h-4" />
                 </Button>
                 <div className="flex items-center justify-center px-2 text-[11px] font-mono font-bold text-zinc-300 min-w-[42px] select-none">
                   {Math.round(zoomLevel * 100)}%
@@ -236,7 +248,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
                   title="Zoom Out"
                   className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
                 >
-                  <ZoomOut className="w-4 h-4" />
+                  <Minus className="w-4 h-4" />
                 </Button>
                 <div className="w-[1px] h-4 bg-zinc-700 self-center mx-0.5" />
                 <Button
@@ -247,7 +259,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
                   title="Rotate 90°"
                   className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
                 >
-                  <RotateCw className="w-4 h-4" />
+                  <LoadingIcon className="w-4 h-4" />
                 </Button>
                 <Button
                   isIconOnly
@@ -257,7 +269,7 @@ export const WorksheetStudioModal: React.FC<WorksheetStudioModalProps> = ({
                   title="Reset View"
                   className="text-zinc-300 hover:text-white min-w-8 w-8 h-8 rounded-xl"
                 >
-                  <Maximize2 className="w-4 h-4" />
+                  <AlignVerticallyBoldIcon className="w-4 h-4" />
                 </Button>
               </ButtonGroup>
             </div>

@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { queriesApi, AdminQueryItem } from "./queries.api";
+import { queriesApi, AdminQueryItem, ResolveQueryDTO } from "./queries.api";
 import { toast } from "sonner";
 
 export const adminQueriesQueryKeys = {
@@ -7,19 +7,19 @@ export const adminQueriesQueryKeys = {
   list: () => ["admin", "queries", "list"] as const,
 };
 
-export function useQueriesQuery() {
+export function useQueriesQuery(options?: { enabled?: boolean }) {
   return useQuery({
     queryKey: adminQueriesQueryKeys.list(),
     queryFn: () => queriesApi.list(),
     staleTime: 1000 * 60 * 2,
+    enabled: options?.enabled !== undefined ? options.enabled : true,
   });
 }
 
 export function useResolveQueryMutation() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (params: { queryId: number; reply: string }) =>
-      queriesApi.resolve(params.queryId, params.reply),
+    mutationFn: (params: ResolveQueryDTO) => queriesApi.resolve(params),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: adminQueriesQueryKeys.all });
       toast.success("Doubt resolved & solution sent to student!");

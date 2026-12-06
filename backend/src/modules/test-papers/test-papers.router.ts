@@ -1,11 +1,23 @@
-import { router, publicProcedure, adminProcedure } from "../../trpc/trpc.js";
+import {
+  router,
+  protectedProcedure,
+  adminProcedure,
+  resolveStudentScopeForUser,
+  isItemMatchingStudentScope,
+} from "../../trpc/trpc.js";
 import { TRPCError } from "@trpc/server";
 import { testPapersService } from "./test-papers.service.js";
 import { validateCreateTestPaperCompiler } from "./test-papers.validator.js";
 
 export const testPapersRouter = router({
-  list: publicProcedure.query(async () => {
-    return await testPapersService.listPapers();
+  list: protectedProcedure.query(async ({ ctx }) => {
+    const allPapers = await testPapersService.listPapers();
+    if (ctx.user.role === "STUDENT") {
+      const scope = await resolveStudentScopeForUser(ctx.user.id);
+      if (!scope) return [];
+      return allPapers.filter((p) => isItemMatchingStudentScope(p.className, scope));
+    }
+    return allPapers;
   }),
 
   create: adminProcedure

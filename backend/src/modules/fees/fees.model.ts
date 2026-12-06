@@ -1,6 +1,6 @@
 /**
  * Fees Domain Model
- * Encapsulates fee installments, payment statuses, and 3-day WhatsApp reminder calculations.
+ * Encapsulates fee installments, payment statuses, and 3-day automatic due reminder calculations.
  */
 
 export type FeePaymentMode = "UPI" | "CASH";
@@ -17,6 +17,8 @@ export interface FeeEntity {
   status: FeeStatus;
   dueDate?: string | null;
   paymentDate?: string | null;
+  lastReminderSentDate?: string | null;
+  reminderCount?: number;
   createdAt?: string | Date;
 }
 
@@ -34,37 +36,54 @@ export interface FeeListItemModel {
   status: FeeStatus;
   dueDate?: string | null;
   paymentDate?: string | null;
+  lastReminderSentDate?: string | null;
+  reminderCount?: number;
   isReminderDue: boolean;
   daysRemaining: number | null;
 }
 
-export interface FeeReminderDetailsModel {
-  feeId: number;
-  studentName: string;
-  month: string;
-  amountDue: string;
-  dueDate?: string | null;
-  recipientPhone: string;
-  message: string;
-  whatsappUrl: string;
+/**
+ * Returns current calendar date (YYYY-MM-DD) in Asia/Kolkata (IST) timezone.
+ */
+export function getTodayISTDateString(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Asia/Kolkata",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(now);
+}
+
+function parseYmdUtcMs(ymdStr: string): number {
+  const clean = ymdStr.trim().split("T")[0];
+  const [y, m, d] = clean.split("-").map(Number);
+  if (y && m && d) {
+    return Date.UTC(y, m - 1, d);
+  }
+  const parsed = new Date(ymdStr);
+  return Date.UTC(parsed.getFullYear(), parsed.getMonth(), parsed.getDate());
 }
 
 /**
- * Domain Helper: Calculates remaining days until fee due date and checks 3-day reminder alert threshold
+ * Domain Helper: Calculates remaining days until fee due date and checks 3-day reminder alert threshold.
+ * Returns isReminderDue = true when status is PENDING and daysRemaining <= 3 (includes overdue).
  */
-export function calculateDueDays(dueDateStr?: string | null, status?: string): { daysRemaining: number | null; isReminderDue: boolean } {
+export function calculateDueDays(
+  dueDateStr?: string | null,
+  status?: string
+): { daysRemaining: number | null; isReminderDue: boolean } {
   if (!dueDateStr || status !== "PENDING") {
     return { daysRemaining: null, isReminderDue: false };
   }
 
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const todayUtcMs = parseYmdUtcMs(getTodayISTDateString());
+  const dueUtcMs = parseYmdUtcMs(dueDateStr);
 
-  const due = new Date(dueDateStr);
-  due.setHours(0, 0, 0, 0);
+  if (!Number.isFinite(todayUtcMs) || !Number.isFinite(dueUtcMs)) {
+    return { daysRemaining: null, isReminderDue: false };
+  }
 
-  const diffTime = due.getTime() - today.getTime();
-  const daysRemaining = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  const daysRemaining = Math.round((dueUtcMs - todayUtcMs) / (1000 * 60 * 60 * 24));
   const isReminderDue = daysRemaining <= 3;
 
   return { daysRemaining, isReminderDue };

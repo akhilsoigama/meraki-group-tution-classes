@@ -202,36 +202,43 @@ export class TestsService {
   }
 
   async getStudentMarks(studentId: number) {
-    // Resolve studentId: check if studentId is studentsTable.id or studentsTable.userId
-    let resolvedStudentId = studentId;
-    const [st] = await db
-      .select({ id: studentsTable.id })
-      .from(studentsTable)
-      .where(or(eq(studentsTable.id, studentId), eq(studentsTable.userId, studentId)))
-      .limit(1);
-    if (st) {
-      resolvedStudentId = st.id;
-    }
+    const cacheKey = `coaching:tests:student:${studentId}`;
+    return await cacheManager.getOrSet(
+      cacheKey,
+      async () => {
+        // Resolve studentId: check if studentId is studentsTable.id or studentsTable.userId
+        let resolvedStudentId = studentId;
+        const [st] = await db
+          .select({ id: studentsTable.id })
+          .from(studentsTable)
+          .where(or(eq(studentsTable.id, studentId), eq(studentsTable.userId, studentId)))
+          .limit(1);
+        if (st) {
+          resolvedStudentId = st.id;
+        }
 
-    const rows = await db
-      .select({
-        id: testMarksTable.id,
-        testId: testMarksTable.testId,
-        testName: testsTable.testName,
-        testType: testsTable.testType,
-        subject: testsTable.subject,
-        testDate: testsTable.testDate,
-        totalMarks: testsTable.totalMarks,
-        marksObtained: testMarksTable.marksObtained,
-        remark: testMarksTable.remark,
-        notes: testMarksTable.notes,
-      })
-      .from(testMarksTable)
-      .innerJoin(testsTable, eq(testMarksTable.testId, testsTable.id))
-      .where(eq(testMarksTable.studentId, resolvedStudentId))
-      .orderBy(desc(testsTable.testDate));
+        const rows = await db
+          .select({
+            id: testMarksTable.id,
+            testId: testMarksTable.testId,
+            testName: testsTable.testName,
+            testType: testsTable.testType,
+            subject: testsTable.subject,
+            testDate: testsTable.testDate,
+            totalMarks: testsTable.totalMarks,
+            marksObtained: testMarksTable.marksObtained,
+            remark: testMarksTable.remark,
+            notes: testMarksTable.notes,
+          })
+          .from(testMarksTable)
+          .innerJoin(testsTable, eq(testMarksTable.testId, testsTable.id))
+          .where(eq(testMarksTable.studentId, resolvedStudentId))
+          .orderBy(desc(testsTable.testDate));
 
-    return rows || [];
+        return rows || [];
+      },
+      120
+    );
   }
 
   async recordTestMarks(

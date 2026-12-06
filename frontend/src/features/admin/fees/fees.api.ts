@@ -27,14 +27,7 @@ export const feesApi = {
     };
   },
 
-  async generateReminder(feeId: number | string) {
-    const res = await trpc.fees.generateReminder.mutate(Number(feeId));
-    return {
-      success: true,
-      recipientPhone: (res as any)?.recipientPhone || "",
-      dueDate: (res as any)?.dueDate,
-      message: (res as any)?.message || "",
-      whatsappUrl: (res as any)?.whatsappUrl || "",
-    };
+  async triggerDailyReminders() {
+    return await trpc.fees.triggerDailyReminders.mutate();
   },
 };

@@ -1,8 +1,10 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useDisclosure, Chip, Button } from "@heroui/react";
-import { Calendar, Plus, CheckCircle2, Clock, CalendarOff } from "lucide-react";
+import { Calendar, Plus, CheckCircle2, Clock } from "lucide-react";
 import { toast } from "sonner";
 import {
+  attendanceQueryKeys,
   useAttendanceQuery,
   useRecordBulkAttendanceMutation,
   useStandardsOverviewQuery,
@@ -20,6 +22,9 @@ import {
   AttendanceSessionSummaryItem,
   formatDateDMY,
 } from "./attendance.types";
+import { studentQueryKeys, useStudentsQuery } from "../students/students.queries";
+import { PromoteStudentModal } from "../students/components/PromoteStudentModal";
+import { StudentItem } from "../students/students.types";
 import {
   AttendanceStandardTabs,
   AttendanceSessionsCatalog,
@@ -40,7 +45,10 @@ export default function AttendanceManagerPage() {
     onOpen: openTakeModal,
     onClose: closeTakeModal,
   } = useDisclosure();
+  const queryClient = useQueryClient();
   const [modalStandard, setModalStandard] = useState<string>("10th");
+  const [promotingStudent, setPromotingStudent] = useState<StudentItem | null>(null);
+  const { data: directoryStudents = [] } = useStudentsQuery();
 
   // Overview Queries
   const {
@@ -58,10 +66,15 @@ export default function AttendanceManagerPage() {
   });
 
   // Active Session Detail State
-  const sessionDate = activeSession?.date || new Date().toISOString().split("T")[0];
+  const sessionDate = activeSession?.date || new Date().toLocaleDateString("en-CA");
   const [selectedBatch, setSelectedBatch] = useState<string>("ALL");
   const [search, setSearch] = useState("");
-  const [viewMode, setViewMode] = useState<"table" | "card">("table");
+  const [viewMode, setViewMode] = useState<"table" | "card">(() => {
+    if (typeof window !== "undefined" && window.innerWidth < 768) {
+      return "card";
+    }
+    return "table";
+  });
 
   // Active Session Roster Query
   const {
@@ -96,6 +109,10 @@ export default function AttendanceManagerPage() {
       currentBatch: rec.currentBatch,
       phone: rec.phone || "",
       parentPhone: rec.parentPhone || "",
+      email: rec.email || "",
+      schoolName: rec.schoolName || "",
+      previousMarks: rec.previousMarks || "",
+      promotionHistory: Array.isArray(rec.promotionHistory) ? rec.promotionHistory : [],
     }));
   }, [existingAttendance]);
 
@@ -197,21 +214,24 @@ export default function AttendanceManagerPage() {
   }, [standardsOverview, selectedStandard]);
 
   // Quick Bulk Actions in Roster View
-  const handleMarkAll = (status: "PRESENT" | "ABSENT") => {
-    setAttendanceMap((prev) => {
-      const next = { ...prev };
-      filteredStudents.forEach((s) => {
-        next[s.id] = {
-          status,
-          remark: next[s.id]?.remark || "",
-        };
+  const handleMarkAll = useCallback(
+    (status: "PRESENT" | "ABSENT") => {
+      setAttendanceMap((prev) => {
+        const next = { ...prev };
+        filteredStudents.forEach((s) => {
+          next[s.id] = {
+            status,
+            remark: next[s.id]?.remark || "",
+          };
+        });
+        return next;
       });
-      return next;
-    });
-    toast.success(`Marked all ${filteredStudents.length} students as ${status}`);
-  };
+      toast.success(`Marked all ${filteredStudents.length} students as ${status}`);
+    },
+    [filteredStudents]
+  );
 
-  const handleStatusChange = (studentId: number, status: AttendanceStatus) => {
+  const handleStatusChange = useCallback((studentId: number, status: AttendanceStatus) => {
     setAttendanceMap((prev) => ({
       ...prev,
       [studentId]: {
@@ -219,9 +239,9 @@ export default function AttendanceManagerPage() {
         remark: prev[studentId]?.remark || "",
       },
     }));
-  };
+  }, []);
 
-  const handleRemarkChange = (studentId: number, remark: string) => {
+  const handleRemarkChange = useCallback((studentId: number, remark: string) => {
     setAttendanceMap((prev) => ({
       ...prev,
       [studentId]: {
@@ -229,10 +249,10 @@ export default function AttendanceManagerPage() {
         remark,
       },
     }));
-  };
+  }, []);
 
   // Save changes to Active Session
-  const handleSaveActiveSession = async () => {
+  const handleSaveActiveSession = useCallback(async () => {
     if (filteredStudents.length === 0) {
       toast.error("No students to save attendance for");
       return;
@@ -258,24 +278,53 @@ export default function AttendanceManagerPage() {
     } catch (err: any) {
       toast.error(err.message || "Failed to save attendance");
     }
-  };
+  }, [filteredStudents, attendanceMap, bulkMutation, sessionDate, refetchRoster, refetchSessions, refetchOverview]);
 
-  const handleQuickTake = (std: string) => {
-    setModalStandard(std);
-    openTakeModal();
-  };
+  const handleQuickTake = useCallback(
+    (std: string) => {
+      setModalStandard(std);
+      openTakeModal();
+    },
+    [openTakeModal]
+  );
 
-  const handleModalSuccess = () => {
+  const handleModalSuccess = useCallback(() => {
     refetchOverview();
     refetchSessions();
     if (activeSession) refetchRoster();
-  };
+  }, [activeSession, refetchOverview, refetchSessions, refetchRoster]);
 
-  const handleRefreshAll = () => {
+  const handleRefreshAll = useCallback(() => {
     refetchOverview();
     refetchSessions();
     if (activeSession) refetchRoster();
-  };
+  }, [activeSession, refetchOverview, refetchSessions, refetchRoster]);
+
+  const handleOpenPromote = useCallback(
+    (attStudent: StudentAttendanceItem) => {
+      const matched = (directoryStudents as StudentItem[]).find(
+        (st) => Number(st.id) === Number(attStudent.id)
+      );
+      const batchStr = attStudent.currentBatch || attStudent.batch || "10th (Batch A)";
+      const stdMatch = batchStr.match(/(9th|10th|11th|12th)/i)?.[0] || "10th";
+
+      setPromotingStudent(
+        matched || {
+          id: attStudent.id,
+          name: attStudent.name,
+          rollNo: attStudent.rollNo || String(attStudent.id),
+          phone: attStudent.phone || "",
+          parentPhone: attStudent.parentPhone || "",
+          batch: batchStr,
+          className: stdMatch,
+          previousMarks: attStudent.previousMarks || "",
+          promotionHistory: attStudent.promotionHistory || [],
+          status: "ACTIVE",
+        }
+      );
+    },
+    [directoryStudents]
+  );
 
   const currentStdOverview = useMemo(() => {
     return standardsOverview.find(
@@ -294,14 +343,14 @@ export default function AttendanceManagerPage() {
         description="Daily standard-wise student attendance register with visual session cards and analytics."
       />
 
-      {/* 1. Sleek ERP Header */}
-      <div className="flex items-center justify-between gap-2 sm:gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
+      {/* 1. Sleek ERP Header (Zero Truncation on Mobile) */}
+      <div className="flex items-center justify-between gap-2.5 sm:gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
         <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl sm:rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0 shadow-2xs">
             <Calendar className="w-4.5 h-4.5 sm:w-5 sm:h-5" />
           </div>
           <div className="min-w-0">
-            <h1 className="text-base sm:text-xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading truncate">
+            <h1 className="text-sm sm:text-xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading whitespace-nowrap">
               Attendance Register
             </h1>
             <p className="text-xs text-meraki-muted dark:text-zinc-400 hidden sm:block mt-0.5">
@@ -313,11 +362,11 @@ export default function AttendanceManagerPage() {
         <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <PrimaryActionButton
             onPress={() => handleQuickTake(selectedStandard)}
-            startIcon={<Plus size={15} />}
-            className="h-8 sm:h-9 px-2.5 sm:px-4 text-xs font-heading font-bold"
+            startIcon={<Plus className="w-3.5 h-3.5" />}
+            className="h-8 sm:h-9 px-2.5 sm:px-4 text-xs font-heading font-bold rounded-xl shadow-xs"
           >
             <span className="hidden sm:inline">Take Attendance</span>
-            <span className="sm:hidden">Take</span>
+            <span className="sm:hidden font-bold">Take</span>
           </PrimaryActionButton>
         </div>
       </div>
@@ -336,7 +385,7 @@ export default function AttendanceManagerPage() {
       {/* 2.1 Today's Attendance Status Banner for Current Standard */}
       {!activeSession && (
         <div
-          className={`p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 shadow-2xs ${
+          className={`p-3 sm:p-3.5 rounded-2xl border transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 sm:gap-3 shadow-2xs ${
             isTodayMarked
               ? "bg-emerald-50/70 dark:bg-emerald-950/20 border-emerald-200/80 dark:border-emerald-800/60"
               : isHoliday
@@ -344,9 +393,9 @@ export default function AttendanceManagerPage() {
               : "bg-amber-50/80 dark:bg-amber-950/20 border-amber-200/90 dark:border-amber-800/60"
           }`}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div
-              className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
+              className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 shadow-2xs ${
                 isTodayMarked
                   ? "bg-emerald-500 text-white"
                   : isHoliday
@@ -355,17 +404,18 @@ export default function AttendanceManagerPage() {
               }`}
             >
               {isTodayMarked ? (
-                <CheckCircle2 size={20} />
+                <CheckCircle2 className="w-4 h-4" />
               ) : isHoliday ? (
-                <CalendarOff size={20} />
+                <Calendar className="w-4 h-4" />
               ) : (
-                <Clock size={20} className="animate-pulse" />
+                <Clock className="w-4 h-4 animate-pulse" />
               )}
             </div>
-            <div>
-              <div className="flex items-center gap-2">
+
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <h3
-                  className={`text-sm sm:text-base font-extrabold font-heading ${
+                  className={`text-xs sm:text-sm font-extrabold font-heading ${
                     isTodayMarked
                       ? "text-emerald-900 dark:text-emerald-300"
                       : isHoliday
@@ -373,14 +423,10 @@ export default function AttendanceManagerPage() {
                       : "text-amber-900 dark:text-amber-300"
                   }`}
                 >
-                  {isTodayMarked
-                    ? `Class ${selectedStandard} — Today's Attendance Marked`
-                    : isHoliday
-                    ? `Class ${selectedStandard} — Scheduled Off / Holiday`
-                    : `Class ${selectedStandard} — Attendance Pending for Today`}
+                  Class {selectedStandard} — {isTodayMarked ? "Attendance Marked" : isHoliday ? "Holiday / Scheduled Off" : "Attendance Pending"}
                 </h3>
                 <span
-                  className={`px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider ${
+                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 ${
                     isTodayMarked
                       ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/60 dark:text-emerald-200"
                       : isHoliday
@@ -392,7 +438,7 @@ export default function AttendanceManagerPage() {
                 </span>
               </div>
               <p
-                className={`text-xs mt-0.5 ${
+                className={`text-[11px] sm:text-xs mt-0.5 leading-snug ${
                   isTodayMarked
                     ? "text-emerald-700/90 dark:text-emerald-400"
                     : isHoliday
@@ -401,12 +447,12 @@ export default function AttendanceManagerPage() {
                 }`}
               >
                 {isTodayMarked
-                  ? `Present: ${currentStdOverview?.todayPresent || 0} | Absent: ${
+                  ? `Present: ${currentStdOverview?.todayPresent || 0} • Absent: ${
                       currentStdOverview?.todayAbsent || 0
-                    } | Turnout Rate: ${currentStdOverview?.todayRate || "0%"}`
+                    } • Turnout: ${currentStdOverview?.todayRate || "0%"}`
                   : isHoliday
-                  ? `${holidayReason || "Sunday Weekly Off"} — No regular scheduled batch classes today.`
-                  : `Attendance register has not been submitted yet for today (${formatDateDMY(new Date().toISOString())}).`}
+                  ? `${holidayReason || "Sunday Weekly Off"} — No regular scheduled batch classes.`
+                  : `Attendance register has not been submitted yet for today.`}
               </p>
             </div>
           </div>
@@ -417,8 +463,8 @@ export default function AttendanceManagerPage() {
                 size="sm"
                 variant="flat"
                 onPress={() => handleQuickTake(selectedStandard)}
-                startContent={<CheckCircle2 size={14} />}
-                className="w-full sm:w-auto bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-heading font-bold text-xs h-8 sm:h-9 px-3.5 rounded-xl border-none cursor-pointer"
+                startContent={<CheckCircle2 className="w-3.5 h-3.5" />}
+                className="w-full sm:w-auto bg-emerald-600/15 hover:bg-emerald-600/25 text-emerald-800 dark:text-emerald-300 font-heading font-bold text-xs h-8 px-3 rounded-xl border-none cursor-pointer"
               >
                 Update / Re-take
               </Button>
@@ -427,8 +473,8 @@ export default function AttendanceManagerPage() {
                 size="sm"
                 variant="flat"
                 onPress={() => handleQuickTake(selectedStandard)}
-                startContent={<Plus size={14} />}
-                className="w-full sm:w-auto bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-800 dark:text-indigo-300 font-heading font-bold text-xs h-8 sm:h-9 px-3.5 rounded-xl border-none cursor-pointer"
+                startContent={<Plus className="w-3.5 h-3.5" />}
+                className="w-full sm:w-auto bg-indigo-600/15 hover:bg-indigo-600/25 text-indigo-800 dark:text-indigo-300 font-heading font-bold text-xs h-8 px-3 rounded-xl border-none cursor-pointer"
               >
                 Take Optional Session
               </Button>
@@ -436,8 +482,8 @@ export default function AttendanceManagerPage() {
               <Button
                 size="sm"
                 onPress={() => handleQuickTake(selectedStandard)}
-                startContent={<Plus size={14} />}
-                className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-heading font-bold text-xs h-8 sm:h-9 px-4 rounded-xl shadow-xs cursor-pointer border-none"
+                startContent={<Plus className="w-3.5 h-3.5" />}
+                className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-heading font-bold text-xs h-8 px-3.5 rounded-xl shadow-xs cursor-pointer border-none"
               >
                 Take Attendance Now
               </Button>
@@ -468,29 +514,31 @@ export default function AttendanceManagerPage() {
         <div className="space-y-4 pt-1">
           {/* Breadcrumb Navigation Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-3.5 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-2xs">
-            <div className="flex items-center gap-2.5 min-w-0">
+            {/* Tier 1: Back to Sessions + Session Details */}
+            <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <BackButton
                 onPress={() => setActiveSession(null)}
                 label="Sessions"
-                className="h-8 px-3 text-xs"
+                className="h-8 px-2.5 text-xs shrink-0"
               />
 
-              <div className="flex items-center gap-2 truncate">
-                <span className="text-xs sm:text-sm font-extrabold text-meraki-deep-teal dark:text-white font-heading truncate">
-                  Class {selectedStandard} - {formatDateDMY(activeSession.date)}
+              <div className="flex items-center gap-2 min-w-0 flex-wrap">
+                <span className="text-xs sm:text-sm font-extrabold text-meraki-deep-teal dark:text-white font-heading">
+                  Class {selectedStandard} • {formatDateDMY(activeSession.date)}
                 </span>
-                <span className="px-2 py-0.5 rounded-lg bg-meraki-teal/10 text-meraki-teal dark:text-teal-400 font-bold font-mono text-[11px] shrink-0">
+                <span className="px-2 py-0.5 rounded-lg bg-meraki-teal/10 text-meraki-teal dark:text-teal-400 font-bold font-mono text-[11px] shrink-0 border border-meraki-teal/20">
                   {activeSession.batch || "All Batches"}
                 </span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2 self-end sm:self-auto">
+            {/* Tier 2: Tactile Quick Bulk Mark Buttons (Grid on Mobile, Inline on Desktop) */}
+            <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 w-full sm:w-auto pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-100 dark:border-zinc-800">
               <CommonButton
                 variant="flat"
                 size="sm"
                 onPress={() => handleMarkAll("PRESENT")}
-                className="h-8 px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 cursor-pointer"
+                className="h-8.5 px-3 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-950/80 border border-emerald-200/80 dark:border-emerald-800/60 cursor-pointer justify-center"
               >
                 All Present
               </CommonButton>
@@ -498,7 +546,7 @@ export default function AttendanceManagerPage() {
                 variant="flat"
                 size="sm"
                 onPress={() => handleMarkAll("ABSENT")}
-                className="h-8 px-3 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 cursor-pointer"
+                className="h-8.5 px-3 text-xs font-bold text-rose-700 dark:text-rose-300 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 dark:hover:bg-rose-950/80 border border-rose-200/80 dark:border-rose-800/60 cursor-pointer justify-center"
               >
                 All Absent
               </CommonButton>
@@ -532,6 +580,7 @@ export default function AttendanceManagerPage() {
               isLoading={isRosterLoading}
               onStatusChange={handleStatusChange}
               onRemarkChange={handleRemarkChange}
+              onPromoteStudent={handleOpenPromote}
             />
           ) : (
             <AttendanceCardView
@@ -540,6 +589,7 @@ export default function AttendanceManagerPage() {
               isLoading={isRosterLoading}
               onStatusChange={handleStatusChange}
               onRemarkChange={handleRemarkChange}
+              onPromoteStudent={handleOpenPromote}
             />
           )}
         </div>
@@ -554,6 +604,21 @@ export default function AttendanceManagerPage() {
           onSuccess={handleModalSuccess}
         />
       )}
+
+      {/* Student Promotion Modal (Accessible directly from Attendance Register & Take Attendance) */}
+      <PromoteStudentModal
+        isOpen={Boolean(promotingStudent)}
+        onClose={() => setPromotingStudent(null)}
+        student={promotingStudent}
+        existingStudents={directoryStudents as StudentItem[]}
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.all });
+          queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
+          refetchOverview();
+          refetchSessions();
+          refetchRoster();
+        }}
+      />
     </div>
   );
 }

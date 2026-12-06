@@ -1,13 +1,12 @@
 import React, { useState, useMemo } from "react";
 import { Skeleton } from "@heroui/react";
-import {
-  Calendar,
-  ChevronRight,
-} from "lucide-react";
+import { Calendar, ChevronRight } from "lucide-react";
 import { AttendanceSessionSummaryItem, formatDateDMY } from "../attendance.types";
 import {
   PrimaryActionButton,
   CommonSearchBar,
+  CommonPagination,
+  usePagination,
 } from "../../../../components/common";
 
 interface AttendanceSessionsCatalogProps {
@@ -103,7 +102,20 @@ export const AttendanceSessionsCatalog: React.FC<AttendanceSessionsCatalogProps>
     });
 
     return Array.from(map.values());
-  }, [sessions, batchFilter, monthFilter, searchQuery]);
+  }, [sessions, batchFilter, monthFilter, searchQuery, selectedStandard]);
+
+  const {
+    page,
+    setPage,
+    totalPages,
+    pageSize,
+    totalItems,
+    paginatedItems: paginatedSessions,
+  } = usePagination(
+    filteredSessions,
+    12,
+    `${selectedStandard}|${batchFilter}|${monthFilter}|${searchQuery}`
+  );
 
   const getDayOfWeek = (dateStr: string) => {
     try {
@@ -223,8 +235,9 @@ export const AttendanceSessionsCatalog: React.FC<AttendanceSessionsCatalogProps>
 
       {/* 4. Professional Session Cards (4 columns on Desktop, Clean Proportions, No Present/Absent) */}
       {!isLoading && filteredSessions.length > 0 && (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-          {filteredSessions.map((session, idx) => {
+        <>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            {paginatedSessions.map((session, idx) => {
             const isToday =
               session.date === new Date().toISOString().split("T")[0];
             const rateNum = parseInt(session.rate) || 0;
@@ -288,7 +301,16 @@ export const AttendanceSessionsCatalog: React.FC<AttendanceSessionsCatalogProps>
               </div>
             );
           })}
-        </div>
+          </div>
+          <CommonPagination
+            page={page}
+            totalPages={totalPages}
+            totalItems={totalItems}
+            pageSize={pageSize}
+            itemLabel="sessions"
+            onPageChange={setPage}
+          />
+        </>
       )}
     </div>
   );

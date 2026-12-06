@@ -14,5 +14,6 @@ export interface StudentQueryEntity {
   question: string;
   status: QueryStatus;
   reply?: string | null;
+  replyAttachmentUrl?: string | null;
   createdAt: string;
 }

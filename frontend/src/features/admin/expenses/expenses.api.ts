@@ -8,8 +8,8 @@ export interface ExpenseItem {
   date?: string;
   expenseDate?: string;
   paymentMode?: "UPI" | "CASH" | "NET_BANKING" | "CHEQUE" | string;
-  vendorName?: string;
-  receiptUrl?: string;
+  vendorName?: string | null;
+  receiptUrl?: string | null;
 }
 
 export interface CreateExpenseDTO {
@@ -21,6 +21,8 @@ export interface CreateExpenseDTO {
   vendorName?: string;
   receiptUrl?: string;
 }
+
+export type UpdateExpenseDTO = Partial<CreateExpenseDTO>;
 
 export const expensesApi = {
   async list(month?: string): Promise<ExpenseItem[]> {
@@ -35,5 +37,18 @@ export const expensesApi = {
   async create(data: CreateExpenseDTO) {
     const res = await trpc.expenses.create.mutate(data);
     return res as unknown as ExpenseItem;
+  },
+
+  async update(id: number | string, data: UpdateExpenseDTO) {
+    const res = await trpc.expenses.update.mutate({
+      id: Number(id),
+      ...data,
+    });
+    return res as unknown as ExpenseItem;
+  },
+
+  async delete(id: number | string) {
+    const res = await trpc.expenses.delete.mutate(Number(id));
+    return res;
   },
 };

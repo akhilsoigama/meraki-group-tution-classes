@@ -30,7 +30,8 @@ export function useAttendanceSessionsQuery(params?: { standard?: string; batch?:
 
 export function useAttendanceQuery(
   dateOrParams?: string | { date?: string; batch?: string },
-  batchArg?: string
+  batchArg?: string,
+  options?: { enabled?: boolean }
 ) {
   const params =
     typeof dateOrParams === "string"
@@ -43,6 +44,7 @@ export function useAttendanceQuery(
       const res = await attendanceApi.list(params);
       return res.data || [];
     },
+    enabled: options?.enabled !== undefined ? options.enabled : true,
     staleTime: 1000 * 60 * 2,
   });
 }

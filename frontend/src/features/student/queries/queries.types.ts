@@ -7,7 +7,8 @@ export interface StudentQueryItem {
   chapter?: string;
   question: string;
   status: "PENDING" | "RESOLVED" | string;
-  reply?: string;
+  reply?: string | null;
+  replyAttachmentUrl?: string | null;
   createdAt?: string;
   submittedAt?: string;
   resolvedAt?: string;

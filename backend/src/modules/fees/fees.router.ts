@@ -1,17 +1,20 @@
-import { router, protectedProcedure, adminProcedure } from "../../trpc/trpc.js";
+import { router, protectedProcedure, adminProcedure, resolveStudentIdForUser } from "../../trpc/trpc.js";
 import { TRPCError } from "@trpc/server";
 import { feesService } from "./fees.service.js";
-import { validateCollectFeeCompiler } from "./fees.validator.js";
+import {
+  validateCollectFeeCompiler,
+  validateStudentPayFeeCompiler,
+} from "./fees.validator.js";
 
 export const feesRouter = router({
-  // Query: List fee records with optional month and status filter
-  list: protectedProcedure
+  // Query: List all students' fee records (ADMIN / TEACHER only)
+  list: adminProcedure
     .input((input: unknown) => (input as { month?: string; status?: string }) || {})
     .query(async ({ input }) => {
       return await feesService.listFees(input);
     }),
 
-  // Query: Get fee payment receipts for a specific student
+  // Query: Get fee payment receipts for a specific student (scoped to logged-in Student)
   byStudent: protectedProcedure
     .input((input: unknown) => {
       const studentId = Number(typeof input === "object" && input !== null ? (input as any).studentId : input);
@@ -20,8 +23,14 @@ export const feesRouter = router({
       }
       return studentId;
     })
-    .query(async ({ input }) => {
-      return await feesService.getStudentFees(input);
+    .query(async ({ input, ctx }) => {
+      let targetStudentId = input;
+      if (ctx.user?.role === "STUDENT") {
+        const ownStudentId = await resolveStudentIdForUser(ctx.user.id);
+        if (!ownStudentId) return [];
+        targetStudentId = ownStudentId;
+      }
+      return await feesService.getStudentFees(targetStudentId);
     }),
 
   // Mutation: Record/Collect installment payment (ADMIN / TEACHER only)
@@ -40,23 +49,44 @@ export const feesRouter = router({
       }
     }),
 
-  // Mutation: Generate personalized WhatsApp reminder link (ADMIN / TEACHER only)
-  generateReminder: adminProcedure
-    .input((raw: unknown) => {
-      const feeId = Number(typeof raw === "object" && raw !== null ? (raw as any).feeId || (raw as any).id : raw);
-      if (!feeId || isNaN(feeId)) {
-        throw new TRPCError({ code: "BAD_REQUEST", message: "Valid fee installment ID is required" });
-      }
-      return feeId;
-    })
-    .mutation(async ({ input }) => {
+  // Query: Get institute UPI QR configuration for student fee payments
+  getPaymentQrConfig: protectedProcedure.query(() => {
+    return feesService.getPaymentQrConfig();
+  }),
+
+  // Mutation: Student submits UPI QR payment confirmation (sets PAID & surfaces notification to Admin)
+  submitStudentPayment: protectedProcedure
+    .input((raw: unknown) => raw)
+    .mutation(async ({ input, ctx }) => {
       try {
-        return await feesService.generateFeeReminder(input);
+        const validated = await validateStudentPayFeeCompiler.validate(input);
+        const ownStudentId = await resolveStudentIdForUser(ctx.user.id);
+        if (!ownStudentId) {
+          throw new TRPCError({
+            code: "FORBIDDEN",
+            message: "Student profile not found for this account.",
+          });
+        }
+        return await feesService.submitStudentPayment(
+          ownStudentId,
+          validated.feeId,
+          validated.transactionId
+        );
       } catch (err: any) {
+        if (err instanceof TRPCError) throw err;
+        const msg =
+          (Array.isArray(err?.messages) && err.messages[0]?.message) ||
+          err?.message ||
+          "Failed to submit fee payment";
         throw new TRPCError({
-          code: "NOT_FOUND",
-          message: err.message || "Failed to generate reminder",
+          code: "BAD_REQUEST",
+          message: msg,
         });
       }
     }),
+
+  // Mutation: Manually run daily 3-day fee due reminder check now (ADMIN / TEACHER only)
+  triggerDailyReminders: adminProcedure.mutation(async () => {
+    return await feesService.processDailyFeeReminders();
+  }),
 });

@@ -8,14 +8,13 @@ import {
   Button,
 } from "@heroui/react";
 import {
-  FileText,
-  GraduationCap,
-  Layers,
-  BookOpen,
-  Clock,
-  Calendar,
-  CheckCircle2,
-} from "lucide-react";
+  NewFile,
+  TagUser,
+  CopyDocumentBulkIcon,
+  AddNoteBulkIcon,
+  ClockCircleLinearIcon,
+  CheckIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import {
   CommonInput,
@@ -139,16 +138,19 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
       size="lg"
       scrollBehavior="inside"
       classNames={{
-        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-meraki-surface dark:bg-zinc-900 mx-3 my-auto max-h-[92vh]",
-        header: "border-b border-meraki-border dark:border-zinc-800 pb-3",
-        footer: "border-t border-meraki-border dark:border-zinc-800 pt-3",
+        wrapper: "p-2 sm:p-4 md:p-6 overflow-hidden flex items-center justify-center",
+        base: "rounded-2xl border border-meraki-border dark:border-zinc-800 bg-meraki-surface dark:bg-zinc-900 mx-auto my-auto h-[calc(100dvh-1rem)] sm:h-auto max-h-[calc(100dvh-1rem)] sm:max-h-[85dvh] overflow-hidden flex flex-col min-h-0",
+        header: "shrink-0 border-b border-meraki-border dark:border-zinc-800 pb-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs z-20",
+        body: "flex-1 min-h-0 overflow-y-auto overscroll-contain py-4 space-y-4 touch-auto",
+        footer: "shrink-0 border-t border-meraki-border dark:border-zinc-800 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pb-3.5 bg-slate-50/90 dark:bg-zinc-900/90 backdrop-blur-xs z-20",
+        closeButton: "top-3 sm:top-3.5 right-3 sm:right-3.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer z-50 border border-slate-200/80 dark:border-zinc-700/80 shadow-2xs active:scale-95",
       }}
     >
       <ModalContent>
         <ModalHeader className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg bg-meraki-teal/10 dark:bg-teal-950/50 text-meraki-teal dark:text-teal-400 flex items-center justify-center">
-              <FileText className="w-4 h-4" />
+              <NewFile className="w-4 h-4" />
             </div>
             <h2 className="text-base font-extrabold text-meraki-deep-teal dark:text-white font-heading">
               Upload Question Paper
@@ -170,7 +172,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               if (errors.testTitle) setErrors({ ...errors, testTitle: undefined as any });
             }}
             error={errors.testTitle}
-            startContent={<FileText size={15} className={errors.testTitle ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+            startContent={<NewFile size={15} className={errors.testTitle ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
           />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -180,7 +182,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               placeholder="Select Class"
               value={className}
               onValueChange={setClassName}
-              startContent={<GraduationCap size={15} className="text-meraki-teal shrink-0" />}
+              startContent={<TagUser size={15} className="text-meraki-teal shrink-0" />}
               options={CLASS_OPTIONS}
             />
 
@@ -190,7 +192,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               placeholder="Select Evaluation Type"
               value={testType}
               onValueChange={(val) => setTestType(val as any)}
-              startContent={<Layers size={15} className="text-meraki-teal shrink-0" />}
+              startContent={<CopyDocumentBulkIcon width={15} height={15} fill="currentColor" className="text-meraki-teal shrink-0" />}
               options={TEST_TYPE_OPTIONS}
             />
           </div>
@@ -206,7 +208,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
                 if (errors.subject) setErrors({ ...errors, subject: undefined as any });
               }}
               error={errors.subject}
-              startContent={<BookOpen size={15} className={errors.subject ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+              startContent={<AddNoteBulkIcon width={15} height={15} fill="currentColor" className={errors.subject ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
             />
 
             <CommonInput
@@ -222,7 +224,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               min={10}
               max={100}
               error={errors.totalMarks}
-              startContent={<FileText size={15} className={errors.totalMarks ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+              startContent={<NewFile width={15} height={15} fill="currentColor" className={errors.totalMarks ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
             />
 
             <CommonInput
@@ -238,7 +240,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
               min={15}
               max={300}
               error={errors.durationMinutes}
-              startContent={<Clock size={15} className={errors.durationMinutes ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
+              startContent={<ClockCircleLinearIcon width={15} height={15} className={errors.durationMinutes ? "text-rose-500" : "text-meraki-muted dark:text-zinc-400"} />}
             />
           </div>
 
@@ -271,7 +273,7 @@ export const UploadTestPaperModal: React.FC<UploadTestPaperModalProps> = ({
             size="sm"
             isLoading={createMutation.isPending}
             onPress={handleSubmit}
-            startContent={!createMutation.isPending && <CheckCircle2 size={15} />}
+            startContent={!createMutation.isPending && <CheckIcon width={15} height={15} />}
           >
             Publish Question Paper
           </Button>

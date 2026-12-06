@@ -20,21 +20,25 @@ export async function saveBase64File(
   if (!dataUrl.startsWith("data:")) {
     return dataUrl;
   }
-  const matches = dataUrl.match(/^data:([A-Za-z0-9-+\/]+);base64,(.+)$/);
+  const matches = dataUrl.match(/^data:([A-Za-z0-9.+\-\/]+)(?:;[^;,]+)*;base64,(.+)$/);
   if (!matches || matches.length !== 3) {
-    return dataUrl;
+    throw new Error("Invalid file upload encoding. Expected valid base64 data URI.");
   }
   const mimeType = matches[1].toLowerCase();
   const base64Data = matches[2];
-  let extension = ".pdf";
-  if (mimeType.includes("jpeg") || mimeType.includes("jpg")) {
+  let extension = "";
+  if (mimeType === "image/jpeg" || mimeType === "image/jpg") {
     extension = ".jpg";
-  } else if (mimeType.includes("png")) {
+  } else if (mimeType === "image/png") {
     extension = ".png";
-  } else if (mimeType.includes("webp")) {
+  } else if (mimeType === "image/webp") {
     extension = ".webp";
-  } else if (mimeType.includes("pdf")) {
+  } else if (mimeType === "application/pdf") {
     extension = ".pdf";
+  } else {
+    throw new Error(
+      `Unsupported file type '${mimeType}'. Only PDF, JPG, PNG, and WEBP uploads are allowed.`
+    );
   }
 
   const subDir = path.join(uploadsBaseDir, subfolder);

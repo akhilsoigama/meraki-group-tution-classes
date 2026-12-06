@@ -7,6 +7,8 @@ export { default as DataViewContainer } from "./DataViewContainer";
 export { default as ConfirmDeleteModal } from "./ConfirmDeleteModal";
 export { default as CommonModal } from "./CommonModal";
 export type { CommonModalProps } from "./CommonModal";
+export { default as FixedFormLayout } from "./FixedFormLayout";
+export type { FixedFormLayoutProps } from "./FixedFormLayout";
 export { default as CommonSearchModal } from "./CommonSearchModal";
 export type { CommonSearchModalProps } from "./CommonSearchModal";
 export { default as CommonSearchBar } from "./CommonSearchBar";
@@ -42,3 +44,14 @@ export {
   PrimaryActionButton,
 } from "./CommonButton";
 export type { CommonButtonProps, CommonButtonVariant } from "./CommonButton";
+
+// Document & PDF Viewer
+export { default as DocumentPreviewModal, resolveDocumentUrl } from "./DocumentPreviewModal";
+export type { DocumentPreviewModalProps } from "./DocumentPreviewModal";
+
+// Shared Doubts Components
+export { DoubtMetadataChips } from "./DoubtMetadataChips";
+export { DoubtFilterBar } from "./DoubtFilterBar";
+export { DoubtAnswerBox } from "./DoubtAnswerBox";
+export { CommonPagination, usePagination } from "./CommonPagination";
+export type { DoubtStatusTab } from "./DoubtFilterBar";

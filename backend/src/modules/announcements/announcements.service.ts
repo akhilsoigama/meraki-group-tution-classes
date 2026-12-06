@@ -3,6 +3,7 @@ import { db } from "../../plugins/db.js";
 import { announcementsTable } from "../../db/schemas/index.js";
 import { cacheManager } from "../../core/redis.js";
 import { appLogger } from "../../core/logger.js";
+import { saveBase64File, deletePhysicalFile } from "../../core/fileStorage.js";
 import { AnnouncementEntity, AnnouncementType } from "./announcements.model.js";
 
 export class AnnouncementsService {
@@ -34,13 +35,16 @@ export class AnnouncementsService {
     imageUrl?: string;
   }): Promise<AnnouncementEntity> {
     try {
+      const savedImageUrl = data.imageUrl
+        ? await saveBase64File(data.imageUrl, "announcements", "notice")
+        : undefined;
       const [record] = await db
         .insert(announcementsTable)
         .values({
           title: data.title,
           message: data.message,
           type: data.type,
-          imageUrl: data.imageUrl,
+          imageUrl: savedImageUrl,
         })
         .returning();
 
@@ -63,13 +67,26 @@ export class AnnouncementsService {
     }
   ): Promise<AnnouncementEntity> {
     try {
+      let nextImageUrl: string | null | undefined = data.imageUrl;
+      if (data.imageUrl && data.imageUrl.startsWith("data:")) {
+        const [existing] = await db
+          .select({ imageUrl: announcementsTable.imageUrl })
+          .from(announcementsTable)
+          .where(eq(announcementsTable.id, id))
+          .limit(1);
+        if (existing?.imageUrl) {
+          deletePhysicalFile(existing.imageUrl);
+        }
+        nextImageUrl = await saveBase64File(data.imageUrl, "announcements", "notice");
+      }
+
       const [updated] = await db
         .update(announcementsTable)
         .set({
           ...(data.title ? { title: data.title } : {}),
           ...(data.message ? { message: data.message } : {}),
           ...(data.type ? { type: data.type } : {}),
-          ...(data.imageUrl !== undefined ? { imageUrl: data.imageUrl } : {}),
+          ...(nextImageUrl !== undefined ? { imageUrl: nextImageUrl } : {}),
         })
         .where(eq(announcementsTable.id, id))
         .returning();
@@ -89,6 +106,15 @@ export class AnnouncementsService {
 
   async deleteAnnouncement(id: number): Promise<boolean> {
     try {
+      const [existing] = await db
+        .select({ imageUrl: announcementsTable.imageUrl })
+        .from(announcementsTable)
+        .where(eq(announcementsTable.id, id))
+        .limit(1);
+      if (existing?.imageUrl) {
+        deletePhysicalFile(existing.imageUrl);
+      }
+
       await db.delete(announcementsTable).where(eq(announcementsTable.id, id));
       await cacheManager.del("coaching:announcements:all");
       appLogger.info(`Deleted announcement ID ${id}`);

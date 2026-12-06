@@ -14,13 +14,13 @@ import {
   Tab,
 } from "@heroui/react";
 import {
-  CalendarDays,
-  Clock,
-  Bell,
-  Edit3,
-  CheckCircle2,
-  Send,
-} from "lucide-react";
+  CalendarBoldIcon,
+  ClockCircleLinearIcon,
+  Notification,
+  EditIcon,
+  CheckIcon,
+  SendFilledIcon,
+} from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { timetableApi } from "./timetable.api";
 import { CommonInput, SEOHead } from "../../../components/common";
@@ -164,22 +164,22 @@ export default function TimetableGridPage() {
         description="Weekly coaching institute schedule matrix, slots, batches, and timing."
       />
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-black text-meraki-deep-teal dark:text-white tracking-tight flex items-center gap-2.5 font-heading">
-              <div className="w-9 h-9 rounded-2xl bg-meraki-teal/10 text-meraki-teal dark:text-teal-400 flex items-center justify-center">
-                <CalendarDays className="w-5 h-5" />
-              </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-zinc-800">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0 shadow-2xs">
+            <CalendarBoldIcon width={20} height={20} />
+          </div>
+          <div>
+            <h1 className="text-lg sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-heading">
               Timetable Management (Live Matrix)
             </h1>
+            <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-0.5">
+              Tap any class slot to live-modify subjects, timings, and broadcast changes to students.
+            </p>
           </div>
-          <p className="text-xs sm:text-sm text-meraki-muted dark:text-zinc-400 mt-1">
-            Tap any class slot to live-modify subjects, timings, and broadcast changes to students.
-          </p>
         </div>
 
-        {/* Day Switcher via HeroUI Tabs */}
+        {/* Day Switcher via Compact HeroUI Tabs */}
         <Tabs
           selectedKey={selectedDayCycle}
           onSelectionChange={(key) => setSelectedDayCycle(key as "MWF" | "TTS")}
@@ -188,22 +188,23 @@ export default function TimetableGridPage() {
           radius="lg"
           size="sm"
           classNames={{
-            tabList: "bg-slate-100 dark:bg-zinc-800 p-1",
-            cursor: "bg-meraki-teal shadow-xs",
-            tab: "text-xs font-bold font-heading h-8 px-4",
-            tabContent: "group-data-[selected=true]:text-white text-meraki-muted dark:text-zinc-400",
+            base: "w-fit self-start sm:self-auto",
+            tabList: "bg-slate-100 dark:bg-zinc-800 p-1 gap-1 overflow-visible rounded-xl",
+            cursor: "bg-meraki-teal shadow-xs rounded-lg",
+            tab: "text-xs font-bold font-heading h-7 px-3.5",
+            tabContent: "group-data-[selected=true]:text-white text-meraki-muted dark:text-zinc-400 whitespace-nowrap",
           }}
         >
-          <Tab key="MWF" title="MWF (Mon-Wed-Fri)" />
-          <Tab key="TTS" title="TTS (Tue-Thu-Sat)" />
+          <Tab key="MWF" title="MWF (M·W·F)" />
+          <Tab key="TTS" title="TTS (T·T·S)" />
         </Tabs>
       </div>
 
       {/* Batch Notification Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white dark:bg-zinc-900 rounded-2xl border-none shadow-xs dark:shadow-none">
+      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-slate-200/80 dark:border-zinc-800 shadow-xs dark:shadow-none">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center shrink-0">
-            <Bell size={16} />
+          <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 text-meraki-teal dark:bg-teal-950/60 dark:text-teal-300 flex items-center justify-center shrink-0">
+            <Notification width={16} height={16} fill="currentColor" />
           </div>
           <div>
             <span className="text-xs font-bold text-meraki-deep-teal dark:text-white block font-heading">
@@ -219,7 +220,7 @@ export default function TimetableGridPage() {
           <Button
             size="sm"
             variant="flat"
-            startContent={<Send size={13} />}
+            startContent={<SendFilledIcon width={13} height={13} />}
             className="flex-1 sm:flex-none rounded-xl font-bold text-xs bg-meraki-teal/15 text-meraki-teal hover:bg-meraki-teal/25 font-heading"
             onPress={() => handleSendNotification("Batch A")}
           >
@@ -228,7 +229,7 @@ export default function TimetableGridPage() {
           <Button
             size="sm"
             variant="flat"
-            startContent={<Send size={13} />}
+            startContent={<SendFilledIcon width={13} height={13} />}
             className="flex-1 sm:flex-none rounded-xl font-bold text-xs bg-meraki-soft-lavender text-meraki-lavender hover:bg-purple-200/50 dark:hover:bg-purple-900/40 font-heading"
             onPress={() => handleSendNotification("Batch B")}
           >
@@ -260,7 +261,7 @@ export default function TimetableGridPage() {
                       isSlot1 ? "bg-meraki-teal text-white" : "bg-meraki-lavender text-white"
                     } flex items-center justify-center`}
                   >
-                    <Clock size={16} />
+                    <ClockCircleLinearIcon width={16} height={16} />
                   </div>
                   <div>
                     <h3
@@ -318,7 +319,7 @@ export default function TimetableGridPage() {
                               {classData.batchA}
                             </p>
                           </div>
-                          <Edit3 size={13} className="text-meraki-muted group-hover:text-meraki-teal shrink-0 mt-1" />
+                          <EditIcon width={13} height={13} className="text-meraki-muted group-hover:text-meraki-teal shrink-0 mt-1" />
                         </button>
 
                         {/* Batch B Cell (Click to Edit) */}
@@ -334,7 +335,7 @@ export default function TimetableGridPage() {
                               {classData.batchB}
                             </p>
                           </div>
-                          <Edit3 size={13} className="text-meraki-muted group-hover:text-meraki-lavender shrink-0 mt-1" />
+                          <EditIcon width={13} height={13} className="text-meraki-muted group-hover:text-meraki-lavender shrink-0 mt-1" />
                         </button>
                       </div>
                     );
@@ -347,7 +348,7 @@ export default function TimetableGridPage() {
       </div>
 
       {/* HeroUI Edit Slot Modal */}
-      <Modal isOpen={isOpen} onClose={onClose} size="md" scrollBehavior="inside" className="rounded-2xl">
+      <Modal isOpen={isOpen} onClose={onClose} size="md" placement="center" classNames={{ wrapper: "p-4 sm:p-6", base: "rounded-2xl mx-auto my-auto" }}>
         <ModalContent className="bg-meraki-surface dark:bg-zinc-900 p-2">
           {editingSlot && (
             <>
@@ -388,7 +389,7 @@ export default function TimetableGridPage() {
                 </Button>
                 <Button
                   isLoading={updateSlotMutation.isPending}
-                  startContent={!updateSlotMutation.isPending && <CheckCircle2 size={15} />}
+                  startContent={!updateSlotMutation.isPending && <CheckIcon width={15} height={15} />}
                   className="bg-meraki-teal hover:bg-meraki-teal-hover text-white font-bold rounded-xl text-xs shadow-xs font-heading"
                   onPress={handleSaveSlot}
                 >

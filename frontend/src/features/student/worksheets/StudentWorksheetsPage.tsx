@@ -1,12 +1,11 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Button } from "@heroui/react";
-import { Download, RefreshCw, FileText, Eye } from "lucide-react";
+import { Eye } from "lucide-react";
 import { toast } from "sonner";
 import { getSession } from "../../../lib/auth";
 import { useStudentWorksheetsQuery as useWorksheetsQuery } from "./worksheets.queries";
-import { DataViewContainer } from "../../../components/common";
+import { DataViewContainer, DocumentPreviewModal } from "../../../components/common";
 import { TableColumn, WorksheetItem } from "@meraki/shared";
-import { WorksheetStudioModal } from "../../admin/worksheets/components";
 
 export default function StudentWorksheetsPage() {
   const { user } = getSession();
@@ -14,7 +13,7 @@ export default function StudentWorksheetsPage() {
   const [search, setSearch] = useState("");
   const [previewWorksheet, setPreviewWorksheet] = useState<WorksheetItem | null>(null);
 
-  const { data: worksheets = [], isLoading, refetch } = useWorksheetsQuery(studentClass);
+  const { data: worksheets = [], isLoading } = useWorksheetsQuery(studentClass);
 
   const filtered = useMemo(() => {
     return worksheets.filter((w: any) => {
@@ -75,13 +74,7 @@ export default function StudentWorksheetsPage() {
           variant="flat"
           startContent={<Eye className="w-3.5 h-3.5" />}
           className="rounded-xl font-bold text-xs bg-meraki-teal/15 text-meraki-teal hover:bg-meraki-teal/25 dark:bg-teal-950/70 dark:text-teal-300 border-none h-8 px-3 cursor-pointer"
-          onPress={() => {
-            if (item.fileUrl) {
-              setPreviewWorksheet(item);
-            } else {
-              toast.info(`No document attached for "${item.chapter}"`);
-            }
-          }}
+          onPress={() => setPreviewWorksheet(item)}
         >
           View
         </Button>
@@ -92,29 +85,16 @@ export default function StudentWorksheetsPage() {
   return (
     <>
       <DataViewContainer<WorksheetItem>
-      title={`Class ${studentClass} Worksheets`}
-      subtitle="Chapter-wise practice problem sets and question sheets"
-      badge={`${filtered.length} Sheets`}
-      actionButton={
-        <Button
-          size="sm"
-          variant="flat"
-          onPress={() => refetch()}
-          isLoading={isLoading}
-          className="bg-slate-100 hover:bg-slate-200 text-meraki-deep-teal dark:bg-zinc-800 dark:text-zinc-200 font-semibold h-9 px-3 text-xs rounded-xl border-none shadow-xs dark:shadow-none"
-          startContent={!isLoading && <RefreshCw size={14} />}
-        >
-          Refresh
-        </Button>
-      }
-      searchTerm={search}
-      onSearchChange={setSearch}
-      searchPlaceholder="Search chapter or topic..."
-      items={filtered}
-      isLoading={isLoading}
-      columns={columns}
-      keyExtractor={(item) => item.id}
-      emptyTitle="No worksheets available"
+        title={`Class ${studentClass} Worksheets`}
+        subtitle="Chapter-wise practice problem sets and question sheets"
+        searchTerm={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search chapter or topic..."
+        items={filtered}
+        isLoading={isLoading}
+        columns={columns}
+        keyExtractor={(item) => item.id}
+        emptyTitle="No worksheets available"
       emptyDescription={
         search
           ? "No worksheets match your search criteria."
@@ -123,16 +103,9 @@ export default function StudentWorksheetsPage() {
       renderCard={(item) => (
         <Card
           key={item.id}
-          isPressable
-          onPress={() => {
-            if (item.fileUrl) {
-              setPreviewWorksheet(item);
-            } else {
-              toast.info(`No document attached for "${item.chapter}"`);
-            }
-          }}
+          onClick={() => setPreviewWorksheet(item)}
           shadow="none"
-          className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xs dark:shadow-none hover:border-meraki-teal/50 hover:shadow-md transition-all duration-200 text-left"
+          className="bg-meraki-surface dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-xs dark:shadow-none hover:border-meraki-teal/50 hover:shadow-md transition-all duration-200 text-left cursor-pointer"
         >
           <CardBody className="p-5 flex flex-col justify-between space-y-3.5">
             <div>
@@ -166,13 +139,7 @@ export default function StudentWorksheetsPage() {
                 variant="flat"
                 startContent={<Eye className="w-3.5 h-3.5 shrink-0" />}
                 className="w-full rounded-xl font-bold text-xs bg-meraki-teal/15 text-meraki-teal hover:bg-meraki-teal/25 dark:bg-teal-950/70 dark:text-teal-300 border-none h-8 px-3 cursor-pointer"
-                onPress={() => {
-                  if (item.fileUrl) {
-                    setPreviewWorksheet(item);
-                  } else {
-                    toast.info(`No document attached for "${item.chapter}"`);
-                  }
-                }}
+                onPress={() => setPreviewWorksheet(item)}
               >
                 View Worksheet
               </Button>
@@ -181,10 +148,14 @@ export default function StudentWorksheetsPage() {
         </Card>
       )}
     />
-    <WorksheetStudioModal
+    <DocumentPreviewModal
       isOpen={Boolean(previewWorksheet)}
       onClose={() => setPreviewWorksheet(null)}
-      worksheet={previewWorksheet}
+      title={previewWorksheet?.chapter || "Worksheet"}
+      subtitle={previewWorksheet?.title}
+      badge={`Class ${previewWorksheet?.className || studentClass}`}
+      fileUrl={previewWorksheet?.fileUrl}
+      fileName={`${previewWorksheet?.chapter || "Worksheet"}_Class${previewWorksheet?.className || studentClass}.pdf`}
     />
     </>
   );

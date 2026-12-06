@@ -38,21 +38,11 @@ export default function AdminProfilePage() {
   const [isSavingInstitute, setIsSavingInstitute] = useState(false);
   const [isChangingPass, setIsChangingPass] = useState(false);
 
-  // Profile Form State - Dedicated Admin Identity
-  const [name, setName] = useState(() => {
-    return user?.role === "ADMIN" && user.name !== "Akhil Soigama" ? user.name : "Institute Admin";
-  });
-  const [phone, setPhone] = useState(() => {
-    return user?.role === "ADMIN" && user.phone !== "9823423424" ? user.phone : "9999999999";
-  });
-  const [email, setEmail] = useState(() => {
-    return user?.role === "ADMIN" && (user as any)?.email && !(user as any)?.email?.includes("akhilsoigama")
-      ? (user as any).email
-      : "admin@merakituitions.com";
-  });
-  const [photoUrl, setPhotoUrl] = useState(() => {
-    return user?.role === "ADMIN" && user?.name === "Akhil Soigama" ? "" : ((user as any)?.photoUrl || "");
-  });
+  // Profile Form State - Strictly from Authenticated DB User Session
+  const [name, setName] = useState(() => user?.name || "");
+  const [phone, setPhone] = useState(() => user?.phone || "");
+  const [email, setEmail] = useState(() => (user as any)?.email || "");
+  const [photoUrl, setPhotoUrl] = useState(() => (user as any)?.photoUrl || "");
 
   // Institute Settings State (Persistent across sessions)
   const [instituteName, setInstituteName] = useState(() => {
@@ -88,11 +78,10 @@ export default function AdminProfilePage() {
     try {
       const res = await api.auth.getProfile();
       if (res.success && res.profile) {
-        const isStudentLeak = user?.role === "ADMIN" && (res.profile.phone === "9823423424" || res.profile.name === "Akhil Soigama" || res.profile.role === "STUDENT");
-        const resolvedName = isStudentLeak ? "Institute Admin" : (res.profile.name || "Institute Admin");
-        const resolvedPhone = isStudentLeak ? "9999999999" : (res.profile.phone || "9999999999");
-        const resolvedEmail = isStudentLeak ? "admin@merakituitions.com" : (res.profile.email || "admin@merakituitions.com");
-        const resolvedPhoto = isStudentLeak ? "" : (res.profile.photoUrl || "");
+        const resolvedName = res.profile.name || "";
+        const resolvedPhone = res.profile.phone || "";
+        const resolvedEmail = res.profile.email || "";
+        const resolvedPhoto = res.profile.photoUrl || "";
 
         setName(resolvedName);
         setPhone(resolvedPhone);

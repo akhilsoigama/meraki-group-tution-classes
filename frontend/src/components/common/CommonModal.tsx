@@ -52,11 +52,12 @@ export const CommonModal: React.FC<CommonModalProps> = ({
       hideCloseButton={hideCloseButton}
       placement="center"
       classNames={{
-        base: `rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-3 my-auto shadow-2xl overflow-hidden ${className}`,
-        header: "border-b border-slate-100 dark:border-zinc-800/80 pb-3.5 pt-4 px-5 sm:px-6",
-        body: "py-4 px-5 sm:px-6 space-y-4 max-h-[75vh] overflow-y-auto",
-        footer: "border-t border-slate-100 dark:border-zinc-800/80 pt-3 pb-4 px-5 sm:px-6 flex items-center justify-end gap-2.5",
-        closeButton: "top-3.5 right-3.5 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer",
+        wrapper: "p-2 sm:p-4 md:p-6 overflow-hidden flex items-center justify-center",
+        base: `rounded-2xl border border-slate-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 mx-auto my-auto h-[calc(100dvh-1rem)] sm:h-auto max-h-[calc(100dvh-1rem)] sm:max-h-[88dvh] shadow-2xl overflow-hidden flex flex-col min-h-0 ${className}`,
+        header: "shrink-0 border-b border-slate-100 dark:border-zinc-800/80 pb-3.5 pt-4 px-5 sm:px-6 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs z-20",
+        body: "flex-1 min-h-0 py-4 px-5 sm:px-6 space-y-4 overflow-y-auto overscroll-contain touch-auto",
+        footer: "shrink-0 border-t border-slate-100 dark:border-zinc-800/80 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pb-4 px-5 sm:px-6 flex items-center justify-end gap-2.5 bg-slate-50/90 dark:bg-zinc-900/90 backdrop-blur-xs z-20",
+        closeButton: "top-3 sm:top-3.5 right-3 sm:right-3.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-800 hover:text-slate-950 dark:text-zinc-100 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer z-50 border border-slate-300 dark:border-zinc-700 shadow-2xs active:scale-95",
       }}
     >
       <ModalContent>

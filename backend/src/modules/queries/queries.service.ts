@@ -3,6 +3,7 @@ import { db } from "../../plugins/db.js";
 import { studentQueriesTable } from "../../db/schemas/index.js";
 import { cacheManager } from "../../core/redis.js";
 import { appLogger } from "../../core/logger.js";
+import { saveBase64File } from "../../core/fileStorage.js";
 import { StudentQueryEntity } from "./queries.model.js";
 
 export class QueriesService {
@@ -70,12 +71,28 @@ export class QueriesService {
     } as StudentQueryEntity;
   }
 
-  async resolveQuery(queryId: number, resolutionText: string): Promise<StudentQueryEntity> {
+  async resolveQuery(
+    queryId: number,
+    resolutionText?: string,
+    replyAttachmentData?: string | null
+  ): Promise<StudentQueryEntity> {
+    const cleanReply = (resolutionText || "").trim();
+    const cleanAttachment = (replyAttachmentData || "").trim();
+
+    if (!cleanReply && !cleanAttachment) {
+      throw new Error("Please enter a reply or attach an image/PDF solution.");
+    }
+
+    const savedAttachmentUrl = cleanAttachment
+      ? await saveBase64File(cleanAttachment, "queries", "reply")
+      : null;
+
     const [updated] = await db
       .update(studentQueriesTable)
       .set({
         status: "RESOLVED",
-        reply: resolutionText,
+        reply: cleanReply || null,
+        replyAttachmentUrl: savedAttachmentUrl,
       })
       .where(eq(studentQueriesTable.id, queryId))
       .returning();

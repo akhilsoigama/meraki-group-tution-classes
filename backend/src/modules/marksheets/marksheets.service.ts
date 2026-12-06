@@ -10,51 +10,58 @@ export class MarksheetsService {
   async listMarksheets(params?: { standard?: string; studentId?: number }): Promise<MarksheetItem[]> {
     const standard = params?.standard || "ALL";
     const studentId = params?.studentId;
+    const cacheKey = `coaching:marksheets:list:${standard}:${studentId || "all"}`;
 
-    try {
-      const conditions = [];
-      if (standard && standard !== "ALL") {
-        conditions.push(
-          or(
-            ilike(marksheetsTable.standard, `%${standard}%`),
-            ilike(studentsTable.batch, `%${standard}%`)
-          )
-        );
-      }
-      if (studentId) {
-        conditions.push(eq(marksheetsTable.studentId, studentId));
-      }
+    return await cacheManager.getOrSet(
+      cacheKey,
+      async () => {
+        try {
+          const conditions = [];
+          if (standard && standard !== "ALL") {
+            conditions.push(
+              or(
+                ilike(marksheetsTable.standard, `%${standard}%`),
+                ilike(studentsTable.batch, `%${standard}%`)
+              )
+            );
+          }
+          if (studentId) {
+            conditions.push(eq(marksheetsTable.studentId, studentId));
+          }
 
-      const rows = await db
-        .select({
-          id: marksheetsTable.id,
-          studentId: marksheetsTable.studentId,
-          studentName: usersTable.name,
-          rollNo: studentsTable.rollNo,
-          batch: studentsTable.batch,
-          title: marksheetsTable.title,
-          examName: marksheetsTable.examName,
-          standard: marksheetsTable.standard,
-          academicYear: marksheetsTable.academicYear,
-          fileUrl: marksheetsTable.fileUrl,
-          fileType: marksheetsTable.fileType,
-          percentage: marksheetsTable.percentage,
-          totalMarks: marksheetsTable.totalMarks,
-          status: marksheetsTable.status,
-          remarks: marksheetsTable.remarks,
-          uploadedAt: marksheetsTable.uploadedAt,
-        })
-        .from(marksheetsTable)
-        .innerJoin(studentsTable, eq(marksheetsTable.studentId, studentsTable.id))
-        .innerJoin(usersTable, eq(studentsTable.userId, usersTable.id))
-        .where(conditions.length > 0 ? and(...conditions) : undefined)
-        .orderBy(desc(marksheetsTable.uploadedAt));
+          const rows = await db
+            .select({
+              id: marksheetsTable.id,
+              studentId: marksheetsTable.studentId,
+              studentName: usersTable.name,
+              rollNo: studentsTable.rollNo,
+              batch: studentsTable.batch,
+              title: marksheetsTable.title,
+              examName: marksheetsTable.examName,
+              standard: marksheetsTable.standard,
+              academicYear: marksheetsTable.academicYear,
+              fileUrl: marksheetsTable.fileUrl,
+              fileType: marksheetsTable.fileType,
+              percentage: marksheetsTable.percentage,
+              totalMarks: marksheetsTable.totalMarks,
+              status: marksheetsTable.status,
+              remarks: marksheetsTable.remarks,
+              uploadedAt: marksheetsTable.uploadedAt,
+            })
+            .from(marksheetsTable)
+            .innerJoin(studentsTable, eq(marksheetsTable.studentId, studentsTable.id))
+            .innerJoin(usersTable, eq(studentsTable.userId, usersTable.id))
+            .where(conditions.length > 0 ? and(...conditions) : undefined)
+            .orderBy(desc(marksheetsTable.uploadedAt));
 
-      return (rows || []).map(formatMarksheetItem);
-    } catch (err) {
-      appLogger.error("MarksheetsService.listMarksheets error", err);
-      return [];
-    }
+          return (rows || []).map(formatMarksheetItem);
+        } catch (err) {
+          appLogger.error("MarksheetsService.listMarksheets error", err);
+          return [];
+        }
+      },
+      120
+    );
   }
 
   async getMarksheetById(id: number): Promise<MarksheetItem | null> {
@@ -92,7 +99,10 @@ export class MarksheetsService {
 
   async uploadMarksheet(dto: UploadMarksheetDTO): Promise<MarksheetItem> {
     try {
-      const finalFileUrl = await saveBase64File(dto.fileUrl, "marksheets", "ms") || dto.fileUrl;
+      const finalFileUrl = await saveBase64File(dto.fileUrl, "marksheets", "ms");
+      if (!finalFileUrl) {
+        throw new Error("A valid marksheet image or PDF upload is required.");
+      }
       const [inserted] = await db
         .insert(marksheetsTable)
         .values({

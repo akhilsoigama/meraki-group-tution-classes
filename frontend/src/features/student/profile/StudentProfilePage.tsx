@@ -277,7 +277,7 @@ export default function StudentProfilePage() {
                   variant="flat"
                   className="font-bold text-xs font-mono bg-blue-500/15 dark:bg-blue-500/20 text-blue-700 dark:text-blue-300 border border-blue-500/30"
                 >
-                  Roll #{profile.rollNo || "N/A"}
+                  Roll {profile.rollNo || "N/A"}
                 </Chip>
                 <Chip
                   size="sm"
@@ -414,7 +414,7 @@ export default function StudentProfilePage() {
                     Institute Roll Number
                   </span>
                   <p className="text-sm font-bold text-meraki-deep-teal dark:text-white font-mono">
-                    Roll #{profile.rollNo || "N/A"}
+                    Roll {profile.rollNo || "N/A"}
                   </p>
                 </div>
 

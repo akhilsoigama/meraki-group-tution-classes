@@ -25,6 +25,7 @@ export interface CommonInputProps {
   id?: string;
   className?: string;
   autoFocus?: boolean;
+  autoComplete?: string;
 }
 
 export default function CommonInput({
@@ -51,10 +52,12 @@ export default function CommonInput({
   id,
   className = "",
   autoFocus = false,
+  autoComplete,
 }: CommonInputProps) {
   const isMandatory = required || isRequired;
   const displayError = error || errorMessage;
-  const inputId = id || (label ? `input-${label.toLowerCase().replace(/\s+/g, "-")}` : undefined);
+  const inputId = id || (name ? `input-${name}` : label ? `input-${label.toLowerCase().replace(/\s+/g, "-")}` : undefined);
+  const resolvedAutoComplete = autoComplete || (type === "search" ? "off" : undefined);
 
   return (
     <div className={`flex flex-col gap-2 ${className}`}>
@@ -72,6 +75,7 @@ export default function CommonInput({
         id={inputId}
         name={name}
         type={type}
+        autoComplete={resolvedAutoComplete}
         aria-label={label || placeholder || "Input"}
         variant="flat"
         size="md"

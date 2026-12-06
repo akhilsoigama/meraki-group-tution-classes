@@ -1,4 +1,5 @@
 import "dotenv/config";
+import bcrypt from "bcrypt";
 import { drizzle } from "drizzle-orm/node-postgres";
 import pkg from "pg";
 const { Pool } = pkg;
@@ -16,9 +17,13 @@ const pool = new Pool({
 export const db = drizzle(pool);
 export { pool };
 
+let initColumnsPromise: Promise<void> | null = null;
+
 // Non-destructive safe auto-migration for newly added columns
 export async function initDbColumns() {
-  try {
+  if (initColumnsPromise) return initColumnsPromise;
+  initColumnsPromise = (async () => {
+    try {
     await pool.query(`
       ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(150);
@@ -32,14 +37,18 @@ export async function initDbColumns() {
       ALTER TABLE students ADD COLUMN IF NOT EXISTS email VARCHAR(150);
       ALTER TABLE students ADD COLUMN IF NOT EXISTS pincode VARCHAR(10);
       ALTER TABLE students ADD COLUMN IF NOT EXISTS photo_url TEXT;
-      ALTER TABLE students ADD COLUMN IF NOT EXISTS previous_marks VARCHAR(20);
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS previous_marks VARCHAR(255);
+      ALTER TABLE students ALTER COLUMN previous_marks TYPE VARCHAR(255);
       ALTER TABLE students ADD COLUMN IF NOT EXISTS date_of_admission DATE;
+      ALTER TABLE students ADD COLUMN IF NOT EXISTS promotion_history JSONB DEFAULT '[]'::jsonb;
       ALTER TABLE attendance ADD COLUMN IF NOT EXISTS slot VARCHAR(50);
       ALTER TABLE attendance ADD COLUMN IF NOT EXISTS topic_covered TEXT;
       ALTER TABLE expenses ADD COLUMN IF NOT EXISTS payment_mode VARCHAR(20);
       ALTER TABLE expenses ADD COLUMN IF NOT EXISTS vendor_name VARCHAR(150);
       ALTER TABLE attendance ADD COLUMN IF NOT EXISTS batch VARCHAR(50);
       ALTER TABLE fees ADD COLUMN IF NOT EXISTS due_date DATE;
+      ALTER TABLE fees ADD COLUMN IF NOT EXISTS last_reminder_sent_date DATE;
+      ALTER TABLE fees ADD COLUMN IF NOT EXISTS reminder_count INTEGER NOT NULL DEFAULT 0;
       UPDATE attendance SET batch = '10th - Batch A' WHERE batch IS NULL;
       CREATE TABLE IF NOT EXISTS marksheets (
         id SERIAL PRIMARY KEY,
@@ -95,8 +104,10 @@ export async function initDbColumns() {
         question TEXT NOT NULL,
         status VARCHAR(20) DEFAULT 'PENDING' NOT NULL,
         reply TEXT,
+        reply_attachment_url TEXT,
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
       );
+      ALTER TABLE student_queries ADD COLUMN IF NOT EXISTS reply_attachment_url TEXT;
       CREATE INDEX IF NOT EXISTS student_queries_status_idx ON student_queries(status);
 
       CREATE TABLE IF NOT EXISTS timetables (
@@ -105,21 +116,69 @@ export async function initDbColumns() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
       );
 
-      -- Ensure permanent Institute Admin user exists in database
-      INSERT INTO users (name, phone, email, password, role)
-      VALUES (
-        'Institute Admin',
-        '9999999999',
-        'admin@merakituitions.com',
-        '$2b$10$u9T2WQBfswf1z1uljaP6BOwl7DVS5TJV9Qa0xMfIJ3Jb4/iIB50Xa',
-        'TEACHER'
-      )
-      ON CONFLICT (phone) DO UPDATE
-      SET role = 'TEACHER';
+      CREATE INDEX IF NOT EXISTS students_status_batch_idx ON students(status, batch);
+      CREATE INDEX IF NOT EXISTS fees_status_due_idx ON fees(status, due_date);
+      CREATE INDEX IF NOT EXISTS worksheets_class_created_idx ON worksheets(class_name, created_at);
+      CREATE INDEX IF NOT EXISTS announcements_type_idx ON announcements(type);
     `);
-  } catch {
-    // Handled safely
-  }
+
+      await ensureAdminFromEnv();
+    } catch (err: any) {
+      console.error("[DB] initDbColumns warning:", err?.message || "Unknown DB init error");
+    }
+  })();
+  return initColumnsPromise;
 }
+
+async function ensureAdminFromEnv() {
+  const phone = (process.env.ADMIN_SEED_PHONE || "").trim();
+  const plainPassword = (process.env.ADMIN_SEED_PASSWORD || "").trim();
+  if (!/^[0-9]{10}$/.test(phone) || plainPassword.length < 6) {
+    return;
+  }
+
+  const name = (process.env.ADMIN_SEED_NAME || "Institute Admin").trim();
+  const email = (process.env.ADMIN_SEED_EMAIL || "").trim() || null;
+
+  const existing = await pool.query(
+    "SELECT id, name, phone, email, password FROM users WHERE role IN ('TEACHER', 'ADMIN') ORDER BY id ASC LIMIT 1"
+  );
+
+  if (existing.rows && existing.rows.length > 0) {
+    const adminRow = existing.rows[0];
+    const passwordMatches = adminRow.password
+      ? await bcrypt.compare(plainPassword, adminRow.password)
+      : false;
+    const isInSync =
+      adminRow.phone === phone &&
+      adminRow.name === name &&
+      (adminRow.email || null) === email &&
+      passwordMatches;
+
+    if (isInSync) return;
+
+    const nextHash = passwordMatches
+      ? adminRow.password
+      : await bcrypt.hash(plainPassword, 10);
+
+    await pool.query(
+      `UPDATE users
+       SET name = $1, phone = $2, email = $3, password = $4
+       WHERE id = $5`,
+      [name, phone, email, nextHash, adminRow.id]
+    );
+    return;
+  }
+
+  const passwordHash = await bcrypt.hash(plainPassword, 10);
+
+  await pool.query(
+    `INSERT INTO users (name, phone, email, password, role)
+     VALUES ($1, $2, $3, $4, 'TEACHER')
+     ON CONFLICT (phone) DO NOTHING`,
+    [name, phone, email, passwordHash]
+  );
+}
+
 initDbColumns();
 
