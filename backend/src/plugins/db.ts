@@ -116,15 +116,32 @@ export async function initDbColumns() {
         updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
       );
 
+      CREATE TABLE IF NOT EXISTS worksheets (
+        id SERIAL PRIMARY KEY,
+        class_name VARCHAR(20) NOT NULL,
+        chapter VARCHAR(150) NOT NULL,
+        title VARCHAR(255) NOT NULL,
+        file_url TEXT,
+        file_size VARCHAR(50),
+        solution_url TEXT,
+        solution_size VARCHAR(50),
+        has_solution BOOLEAN DEFAULT TRUE NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL
+      );
+
       CREATE INDEX IF NOT EXISTS students_status_batch_idx ON students(status, batch);
       CREATE INDEX IF NOT EXISTS fees_status_due_idx ON fees(status, due_date);
       CREATE INDEX IF NOT EXISTS worksheets_class_created_idx ON worksheets(class_name, created_at);
       CREATE INDEX IF NOT EXISTS announcements_type_idx ON announcements(type);
     `);
-
-      await ensureAdminFromEnv();
     } catch (err: any) {
       console.error("[DB] initDbColumns warning:", err?.message || "Unknown DB init error");
+    }
+
+    try {
+      await ensureAdminFromEnv();
+    } catch (err: any) {
+      console.error("[DB] ensureAdminFromEnv warning:", err?.message || "Unknown admin seed error");
     }
   })();
   return initColumnsPromise;
