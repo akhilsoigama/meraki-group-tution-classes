@@ -47,7 +47,7 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
   const emptyContent = (
     <div className="flex flex-col items-center justify-center p-8 md:p-12 text-center bg-meraki-surface dark:bg-zinc-900 rounded-2xl border border-meraki-border dark:border-zinc-800 shadow-2xs">
       <div className="w-14 h-14 rounded-2xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center mb-3">
-        <NewFile size={28} />
+        <NewFile size={28} fill="currentColor" />
       </div>
       <h3 className="font-bold text-base text-meraki-deep-teal dark:text-white font-heading">
         {search ? "No Worksheets Found" : "No Worksheets Uploaded Yet"}
