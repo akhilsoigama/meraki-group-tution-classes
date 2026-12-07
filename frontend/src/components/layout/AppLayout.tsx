@@ -22,37 +22,49 @@ import {
   ModalFooter,
   useDisclosure,
 } from "@heroui/react";
+import { Menu, LogOut } from "lucide-react";
 import {
-  LayoutDashboard,
-  Users,
-  User,
-  CalendarCheck2,
-  Clock,
-  TrendingUp,
-  Award,
-  FileText,
-  BookOpen,
-  FileSpreadsheet,
-  HelpCircle,
-  Bell,
-  Receipt,
-  CreditCard,
-  ChevronRight,
-  ChevronLeft,
-  Menu,
-  Sun,
-  Moon,
-  X,
-  LogOut,
-  ShieldCheck,
-  MoreHorizontal,
-} from "lucide-react";
+  MonitorMobileIcon,
+  TagUser,
+  CalendarBoldIcon,
+  ClockSquareBoldIcon,
+  Activity,
+  Flash,
+  CopyDocumentBulkIcon,
+  AddNoteBulkIcon,
+  EditDocumentBulkIcon,
+  NewFile,
+  InfoFilledIcon,
+  Notification,
+  ShoppingCartBoldIcon,
+  Scale,
+  ChevronRightIcon,
+  ChevronLeftIcon,
+  SunFilledIcon,
+  MoonFilledIcon,
+  CloseIcon,
+  User as SharedUserIcon,
+  ShieldSecurityIcon,
+  EllipsisIcon,
+} from "@heroui/shared-icons";
 import { getSession, clearSession } from "../../lib/auth";
 import { api } from "../../lib/api";
 import { getInitialTheme, applyTheme, Theme } from "../../lib/theme";
 import { toast } from "sonner";
 import MerakiBrandLogo from "../common/MerakiBrandLogo";
 import { NotificationDropdown } from "./NotificationDropdown";
+
+const withCurrentFill = (
+  IconComp: React.ComponentType<any>
+): React.ComponentType<any> => {
+  const WrappedIcon = (props: any) => <IconComp fill="currentColor" {...props} />;
+  return WrappedIcon;
+};
+
+const ActivityFilledIcon = withCurrentFill(Activity);
+const NewFileFilledIcon = withCurrentFill(NewFile);
+const NotificationFilledIcon = withCurrentFill(Notification);
+const ProfileUserIcon = withCurrentFill(SharedUserIcon);
 
 export interface NavItem {
   label: string;
@@ -73,35 +85,35 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     groupTitle: "Overview",
     items: [
-      { label: "Dashboard", mobileLabel: "Home", path: "/admin", icon: LayoutDashboard, exact: true },
+      { label: "Dashboard", mobileLabel: "Home", path: "/admin", icon: MonitorMobileIcon, exact: true },
     ],
   },
   {
     groupTitle: "Academics",
     items: [
-      { label: "Student Directory", mobileLabel: "Students", path: "/admin/students", icon: Users },
-      { label: "Daily Attendance", mobileLabel: "Attend", path: "/admin/attendance", icon: CalendarCheck2 },
-      { label: "Timetable (Slots)", mobileLabel: "Schedule", path: "/admin/timetable", icon: Clock },
-      { label: "Daily Test Marks (C.T)", mobileLabel: "C.T Marks", path: "/admin/marks/daily", icon: TrendingUp },
-      { label: "General Test Marks (G.T)", mobileLabel: "G.T Marks", path: "/admin/marks/grand", icon: TrendingUp },
-      { label: "Marksheets", mobileLabel: "Reports", path: "/admin/marksheets", icon: Award },
+      { label: "Student Directory", mobileLabel: "Students", path: "/admin/students", icon: TagUser },
+      { label: "Daily Attendance", mobileLabel: "Attend", path: "/admin/attendance", icon: CalendarBoldIcon },
+      { label: "Timetable (Slots)", mobileLabel: "Schedule", path: "/admin/timetable", icon: ClockSquareBoldIcon },
+      { label: "Daily Test Marks (C.T)", mobileLabel: "C.T Marks", path: "/admin/marks/daily", icon: ActivityFilledIcon },
+      { label: "General Test Marks (G.T)", mobileLabel: "G.T Marks", path: "/admin/marks/grand", icon: Flash },
+      { label: "Marksheets", mobileLabel: "Reports", path: "/admin/marksheets", icon: CopyDocumentBulkIcon },
     ],
   },
   {
     groupTitle: "Study Resources",
     items: [
-      { label: "Worksheets (Class-Ch)", mobileLabel: "Sheets", path: "/admin/worksheets", icon: FileText },
-      { label: "Revision Material", mobileLabel: "Revision", path: "/admin/revision", icon: BookOpen },
-      { label: "Test Papers", mobileLabel: "Papers", path: "/admin/test-papers", icon: FileSpreadsheet },
+      { label: "Worksheets (Class-Ch)", mobileLabel: "Sheets", path: "/admin/worksheets", icon: AddNoteBulkIcon },
+      { label: "Revision Material", mobileLabel: "Revision", path: "/admin/revision", icon: EditDocumentBulkIcon },
+      { label: "Test Papers", mobileLabel: "Papers", path: "/admin/test-papers", icon: NewFileFilledIcon },
     ],
   },
   {
     groupTitle: "Institute Ops",
     items: [
-      { label: "Student Doubts", mobileLabel: "Doubts", path: "/admin/queries", icon: HelpCircle },
-      { label: "Announcements", mobileLabel: "Notices", path: "/admin/announcements", icon: Bell },
-      { label: "Expenses", mobileLabel: "Expense", path: "/admin/expenses", icon: Receipt },
-      { label: "Fees Collection", mobileLabel: "Fees", path: "/admin/fees", icon: CreditCard },
+      { label: "Student Doubts", mobileLabel: "Doubts", path: "/admin/queries", icon: InfoFilledIcon },
+      { label: "Announcements", mobileLabel: "Notices", path: "/admin/announcements", icon: NotificationFilledIcon },
+      { label: "Expenses", mobileLabel: "Expense", path: "/admin/expenses", icon: ShoppingCartBoldIcon },
+      { label: "Fees Collection", mobileLabel: "Fees", path: "/admin/fees", icon: Scale },
     ],
   },
 ];
@@ -110,47 +122,47 @@ const STUDENT_NAV_GROUPS: NavGroup[] = [
   {
     groupTitle: "Overview",
     items: [
-      { label: "My Dashboard", mobileLabel: "Home", path: "/student", icon: LayoutDashboard, exact: true },
+      { label: "My Dashboard", mobileLabel: "Home", path: "/student", icon: MonitorMobileIcon, exact: true },
     ],
   },
   {
     groupTitle: "My Schedule",
     items: [
-      { label: "My Timetable", mobileLabel: "Schedule", path: "/student/timetable", icon: Clock },
-      { label: "Attendance Calendar", mobileLabel: "Attend", path: "/student/attendance", icon: CalendarCheck2 },
+      { label: "My Timetable", mobileLabel: "Schedule", path: "/student/timetable", icon: ClockSquareBoldIcon },
+      { label: "Attendance Calendar", mobileLabel: "Attend", path: "/student/attendance", icon: CalendarBoldIcon },
     ],
   },
   {
     groupTitle: "Study Material",
     items: [
-      { label: "Worksheets (Class-Ch)", mobileLabel: "Sheets", path: "/student/worksheets", icon: FileText },
-      { label: "Revision Material", mobileLabel: "Revision", path: "/student/revision", icon: BookOpen },
-      { label: "Test Papers", mobileLabel: "Papers", path: "/student/test-papers", icon: FileSpreadsheet },
+      { label: "Worksheets (Class-Ch)", mobileLabel: "Sheets", path: "/student/worksheets", icon: AddNoteBulkIcon },
+      { label: "Revision Material", mobileLabel: "Revision", path: "/student/revision", icon: EditDocumentBulkIcon },
+      { label: "Test Papers", mobileLabel: "Papers", path: "/student/test-papers", icon: NewFileFilledIcon },
     ],
   },
   {
     groupTitle: "Scores & Support",
     items: [
-      { label: "Test Marks & Remarks", mobileLabel: "Marks", path: "/student/marks", icon: TrendingUp },
-      { label: "Ask a Doubt", mobileLabel: "Doubts", path: "/student/queries", icon: HelpCircle },
-      { label: "Announcements", mobileLabel: "Notices", path: "/student/announcements", icon: Bell },
-      { label: "Fee Receipts", mobileLabel: "Fees", path: "/student/fees", icon: CreditCard },
+      { label: "Test Marks & Remarks", mobileLabel: "Marks", path: "/student/marks", icon: ActivityFilledIcon },
+      { label: "Ask a Doubt", mobileLabel: "Doubts", path: "/student/queries", icon: InfoFilledIcon },
+      { label: "Announcements", mobileLabel: "Notices", path: "/student/announcements", icon: NotificationFilledIcon },
+      { label: "Fee Receipts", mobileLabel: "Fees", path: "/student/fees", icon: Scale },
     ],
   },
 ];
 
 const ADMIN_MOBILE_NAV: NavItem[] = [
-  { label: "Dashboard", mobileLabel: "Home", path: "/admin", icon: LayoutDashboard, exact: true },
-  { label: "Student Data", mobileLabel: "Students", path: "/admin/students", icon: Users },
-  { label: "Timetable", mobileLabel: "Schedule", path: "/admin/timetable", icon: Clock },
-  { label: "C.T Marks", mobileLabel: "Marks", path: "/admin/marks/daily", icon: TrendingUp },
+  { label: "Dashboard", mobileLabel: "Home", path: "/admin", icon: MonitorMobileIcon, exact: true },
+  { label: "Student Data", mobileLabel: "Students", path: "/admin/students", icon: TagUser },
+  { label: "Timetable", mobileLabel: "Schedule", path: "/admin/timetable", icon: ClockSquareBoldIcon },
+  { label: "C.T Marks", mobileLabel: "Marks", path: "/admin/marks/daily", icon: ActivityFilledIcon },
 ];
 
 const STUDENT_MOBILE_NAV: NavItem[] = [
-  { label: "Dashboard", mobileLabel: "Home", path: "/student", icon: LayoutDashboard, exact: true },
-  { label: "Timetable", mobileLabel: "Schedule", path: "/student/timetable", icon: Clock },
-  { label: "Worksheets", mobileLabel: "Sheets", path: "/student/worksheets", icon: FileText },
-  { label: "Marks", mobileLabel: "Marks", path: "/student/marks", icon: TrendingUp },
+  { label: "Dashboard", mobileLabel: "Home", path: "/student", icon: MonitorMobileIcon, exact: true },
+  { label: "Timetable", mobileLabel: "Schedule", path: "/student/timetable", icon: ClockSquareBoldIcon },
+  { label: "Worksheets", mobileLabel: "Sheets", path: "/student/worksheets", icon: AddNoteBulkIcon },
+  { label: "Marks", mobileLabel: "Marks", path: "/student/marks", icon: ActivityFilledIcon },
 ];
 
 export default function AppLayout() {
@@ -327,10 +339,10 @@ export default function AppLayout() {
             title={sidebarCollapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {sidebarCollapsed ? (
-              <ChevronRight className="w-4 h-4 mx-auto" />
+              <ChevronRightIcon className="w-4 h-4 mx-auto" />
             ) : (
               <div className="flex items-center gap-2.5">
-                <ChevronLeft className="w-4 h-4 text-meraki-muted" />
+                <ChevronLeftIcon className="w-4 h-4 text-meraki-muted" />
                 <span>Collapse Sidebar</span>
               </div>
             )}
@@ -361,14 +373,14 @@ export default function AppLayout() {
               onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
               aria-label="Open Navigation Drawer"
             >
-              {mobileDrawerOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileDrawerOpen ? <CloseIcon className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </Button>
 
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
               <span className="px-2.5 py-0.5 rounded-full bg-meraki-teal/10 text-meraki-teal dark:bg-teal-950/70 dark:text-teal-400 font-bold text-[11px] font-heading hidden sm:inline-block shrink-0">
                 {isAdmin ? "Meraki Admin" : `Class ${user?.className || "9th"} (${user?.batch || "Batch A"})`}
               </span>
-              <ChevronRight className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-600 hidden sm:inline shrink-0" />
+              <ChevronRightIcon className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-600 hidden sm:inline shrink-0" />
               <p className="font-extrabold text-meraki-deep-teal dark:text-white text-sm sm:text-base tracking-tight truncate font-heading">
                 {currentTitle}
               </p>
@@ -392,9 +404,9 @@ export default function AppLayout() {
                 title={theme === "light" ? "Switch to Dark Mode" : "Switch to Light Mode"}
               >
                 {theme === "light" ? (
-                  <Moon className="w-4.5 h-4.5 text-meraki-deep-teal dark:text-zinc-200" />
+                  <MoonFilledIcon className="w-4.5 h-4.5 text-meraki-deep-teal dark:text-zinc-200" />
                 ) : (
-                  <Sun className="w-4.5 h-4.5 text-amber-400" />
+                  <SunFilledIcon className="w-4.5 h-4.5 text-amber-400" />
                 )}
               </Button>
             </NavbarItem>
@@ -465,7 +477,7 @@ export default function AppLayout() {
 
                   <DropdownItem
                     key="my_profile"
-                    startContent={<User className="w-4 h-4 text-meraki-teal" />}
+                    startContent={<ProfileUserIcon className="w-4 h-4 text-meraki-teal" />}
                     onClick={() => navigate(isAdmin ? "/admin/profile" : "/student/profile")}
                   >
                     My Profile &amp; Settings
@@ -473,7 +485,7 @@ export default function AppLayout() {
 
                   <DropdownItem
                     key="home"
-                    startContent={<LayoutDashboard className="w-4 h-4 text-meraki-teal" />}
+                    startContent={<MonitorMobileIcon className="w-4 h-4 text-meraki-teal" />}
                     onClick={() => navigate(isAdmin ? "/admin" : "/student")}
                   >
                     {isAdmin ? "Meraki Admin Portal" : "Student Dashboard"}
@@ -481,7 +493,7 @@ export default function AppLayout() {
 
                   <DropdownItem
                     key="role_badge"
-                    startContent={<ShieldCheck className="w-4 h-4 text-meraki-muted" />}
+                    startContent={<ShieldSecurityIcon className="w-4 h-4 text-meraki-muted" />}
                     className="cursor-default"
                   >
                     Role: <span className="font-bold text-meraki-teal uppercase text-[11px] ml-1">{user?.role}</span>
@@ -565,7 +577,7 @@ export default function AppLayout() {
                   : "text-meraki-muted group-hover:text-meraki-deep-teal dark:text-zinc-400"
               }`}
             >
-              <MoreHorizontal className="w-5 h-5 shrink-0" />
+              <EllipsisIcon className="w-5 h-5 shrink-0" />
             </div>
             <span
               className={`text-[10px] tracking-tight mt-1 leading-none ${
@@ -599,7 +611,7 @@ export default function AppLayout() {
                   aria-label="Close drawer"
                   className="text-meraki-muted shrink-0 hover:text-meraki-deep-teal dark:hover:text-white"
                 >
-                  <X className="w-4 h-4" />
+                  <CloseIcon className="w-4 h-4" />
                 </Button>
               </div>
 
