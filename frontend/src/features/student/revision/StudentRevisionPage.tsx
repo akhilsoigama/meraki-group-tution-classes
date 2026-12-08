@@ -1,6 +1,10 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Button, Chip } from "@heroui/react";
-import { AddNoteBulkIcon, ForwardIcon, Lock } from "@heroui/shared-icons";
+import {
+  HeroAddNoteIcon as AddNoteBulkIcon,
+  HeroLinkIcon as ForwardIcon,
+  HeroLockIcon as Lock,
+} from "../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { getSession } from "../../../lib/auth";
 import { DataViewContainer, DocumentPreviewModal } from "../../../components/common";

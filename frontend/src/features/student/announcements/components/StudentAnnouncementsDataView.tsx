@@ -1,5 +1,9 @@
 import React, { useState } from "react";
-import { Notification, ChevronDownIcon, ChevronUpIcon } from "@heroui/shared-icons";
+import {
+  HeroBellIcon as Notification,
+  HeroChevronDownIcon as ChevronDownIcon,
+  HeroChevronUpIcon as ChevronUpIcon,
+} from "../../../../components/common/HeroIcons";
 import { CommonCardView } from "../../../../components/common";
 import { formatDateDMY } from "@meraki/shared";
 import { AnnouncementItem } from "../announcements.types";

@@ -23,7 +23,7 @@ export const api = {
 
   // Authentication via tRPC
   auth: {
-    async login(data: { phone: string; password?: string }) {
+    async login(data: { phone: string; password?: string; rememberMe?: boolean }) {
       const res = await trpc.auth.login.mutate(data);
       return {
         success: true,

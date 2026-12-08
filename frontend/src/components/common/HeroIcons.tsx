@@ -1,72 +1,81 @@
 import React from "react";
 import { Spinner } from "@heroui/react";
 import {
-  Activity,
-  AddNoteBulkIcon,
-  AlignBottomBoldIcon,
-  AlignTopBoldIcon,
-  AnchorIcon,
+  AcademicCapIcon,
+  ArrowDownTrayIcon,
   ArrowLeftIcon,
+  ArrowPathIcon,
   ArrowRightIcon,
-  CalendarBoldIcon,
-  Camera,
-  CheckIcon as SharedCheckIcon,
-  CheckLinearIcon,
-  ChevronCircleTopLinearIcon,
+  ArrowRightStartOnRectangleIcon,
+  ArrowTopRightOnSquareIcon,
+  ArrowTrendingUpIcon,
+  ArrowUpTrayIcon,
+  BanknotesIcon,
+  Bars3BottomLeftIcon,
+  BellIcon,
+  BoltIcon,
+  BookOpenIcon,
+  BuildingLibraryIcon,
+  CalendarDaysIcon,
+  CameraIcon,
+  CheckBadgeIcon,
+  CheckCircleIcon,
+  CheckIcon,
   ChevronDownIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   ChevronUpIcon,
-  ClockCircleLinearIcon,
-  CloseFilledIcon,
-  CloseIcon,
-  CopyDocumentBulkIcon,
-  CopyLinearIcon,
-  DangerIcon,
-  DeleteIcon,
-  EditDocumentBulkIcon,
-  EditIcon,
-  EllipsisIcon,
+  ClockIcon,
+  CurrencyRupeeIcon,
+  DocumentChartBarIcon,
+  DocumentDuplicateIcon,
+  DocumentPlusIcon,
+  DocumentTextIcon,
+  EllipsisVerticalIcon,
+  EnvelopeIcon,
+  ExclamationCircleIcon,
+  ExclamationTriangleIcon,
   EyeIcon,
-  EyeSlashFilledIcon,
-  Flash,
-  ForwardIcon,
-  InfoCircleIcon,
-  InfoFilledIcon,
-  LinkIcon,
-  LockFilledIcon,
-  MailFilledIcon,
-  Minus,
-  MonitorMobileIcon,
-  NewFile,
-  Notification,
-  Plus,
-  PlusFilledIcon,
-  Scale,
-  SearchLinearIcon,
-  SendFilledIcon,
-  ShieldSecurityIcon,
-  ShoppingCartBoldIcon,
-  SuccessIcon,
-  TagUser,
-  Unlock,
-  User,
-  WarningIcon,
-} from "@heroui/shared-icons";
+  EyeSlashIcon,
+  InformationCircleIcon,
+  KeyIcon,
+  ListBulletIcon,
+  LockClosedIcon,
+  MagnifyingGlassIcon,
+  MagnifyingGlassMinusIcon,
+  MagnifyingGlassPlusIcon,
+  MapPinIcon,
+  MinusIcon,
+  PaperAirplaneIcon,
+  PaperClipIcon,
+  PencilSquareIcon,
+  PhoneIcon,
+  PhotoIcon,
+  PlusCircleIcon,
+  PlusIcon,
+  PrinterIcon,
+  QuestionMarkCircleIcon,
+  ShieldCheckIcon,
+  SparklesIcon,
+  Squares2X2Icon,
+  TrashIcon,
+  UserIcon,
+  UsersIcon,
+  XCircleIcon,
+  XMarkIcon,
+} from "@heroicons/react/24/outline";
 
 export interface HeroIconProps extends React.SVGProps<SVGSVGElement> {
   size?: number | string;
 }
 
-const wrapHeroIcon = (
-  IconComponent: React.ComponentType<any>,
-  extraProps: Record<string, any> = {}
+const withSizeProp = (
+  IconComponent: React.ComponentType<React.SVGProps<SVGSVGElement>>
 ): React.FC<HeroIconProps> => {
-  const Wrapped: React.FC<HeroIconProps> = ({ size, width, height, ...rest }) => {
+  const Wrapped: React.FC<HeroIconProps> = ({ size, width, height, fill: _fill, ...rest }) => {
     const resolvedSize = size ?? width ?? height;
     return (
       <IconComponent
-        {...extraProps}
         {...(resolvedSize !== undefined ? { width: resolvedSize, height: resolvedSize } : {})}
         {...rest}
       />
@@ -75,129 +84,73 @@ const wrapHeroIcon = (
   return Wrapped;
 };
 
-// Direct HeroUI wrapped icons ensuring proper fill/stroke & size support
-export const HeroMenuIcon: React.FC<HeroIconProps> = ({
-  size,
-  width,
-  height,
-  ...rest
-}) => {
-  const resolvedSize = size ?? width ?? height;
-  return (
-    <svg
-      aria-hidden="true"
-      fill="none"
-      focusable="false"
-      height={resolvedSize ?? "1em"}
-      role="presentation"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={2}
-      viewBox="0 0 24 24"
-      width={resolvedSize ?? "1em"}
-      {...rest}
-    >
-      <path d="M4 6.75h9.5" />
-      <path d="M4 12h16" />
-      <path d="M10.5 17.25H20" />
-    </svg>
-  );
-};
-export const HeroLogOutIcon = wrapHeroIcon(ForwardIcon);
-export const HeroMoreVerticalIcon = wrapHeroIcon(EllipsisIcon);
-export const HeroPlusIcon = wrapHeroIcon(Plus, { fill: "currentColor" });
-export const HeroPlusFilledIcon = wrapHeroIcon(PlusFilledIcon);
-export const HeroMinusIcon = wrapHeroIcon(Minus, { fill: "currentColor" });
-export const HeroCheckIcon = wrapHeroIcon(CheckLinearIcon);
-export const HeroCheckDoubleIcon = wrapHeroIcon(SharedCheckIcon, { filled: true });
-export const HeroCheckCircleIcon = wrapHeroIcon(SuccessIcon, { fill: "currentColor" });
-export const HeroCloseCircleIcon = wrapHeroIcon(CloseFilledIcon);
-export const HeroCloseIcon = wrapHeroIcon(CloseIcon);
-export const HeroArrowRightIcon = wrapHeroIcon(ArrowRightIcon);
-export const HeroArrowLeftIcon = wrapHeroIcon(ArrowLeftIcon);
-export const HeroChevronRightIcon = wrapHeroIcon(ChevronRightIcon);
-export const HeroChevronLeftIcon = wrapHeroIcon(ChevronLeftIcon);
-export const HeroChevronUpIcon = wrapHeroIcon(ChevronUpIcon);
-export const HeroChevronDownIcon = wrapHeroIcon(ChevronDownIcon);
-export const HeroRefreshIcon = wrapHeroIcon(ChevronCircleTopLinearIcon);
+export const HeroMenuIcon = withSizeProp(Bars3BottomLeftIcon);
+export const HeroLogOutIcon = withSizeProp(ArrowRightStartOnRectangleIcon);
+export const HeroMoreVerticalIcon = withSizeProp(EllipsisVerticalIcon);
+export const HeroPlusIcon = withSizeProp(PlusIcon);
+export const HeroPlusFilledIcon = withSizeProp(PlusCircleIcon);
+export const HeroMinusIcon = withSizeProp(MinusIcon);
+export const HeroCheckIcon = withSizeProp(CheckIcon);
+export const HeroCheckDoubleIcon = withSizeProp(CheckBadgeIcon);
+export const HeroCheckCircleIcon = withSizeProp(CheckCircleIcon);
+export const HeroCloseCircleIcon = withSizeProp(XCircleIcon);
+export const HeroCloseIcon = withSizeProp(XMarkIcon);
+export const HeroArrowRightIcon = withSizeProp(ArrowRightIcon);
+export const HeroArrowLeftIcon = withSizeProp(ArrowLeftIcon);
+export const HeroChevronRightIcon = withSizeProp(ChevronRightIcon);
+export const HeroChevronLeftIcon = withSizeProp(ChevronLeftIcon);
+export const HeroChevronUpIcon = withSizeProp(ChevronUpIcon);
+export const HeroChevronDownIcon = withSizeProp(ChevronDownIcon);
+export const HeroRefreshIcon = withSizeProp(ArrowPathIcon);
 
-export const HeroFileTextIcon = wrapHeroIcon(NewFile, { fill: "currentColor" });
-export const HeroFileSpreadsheetIcon = wrapHeroIcon(CopyDocumentBulkIcon);
-export const HeroAddNoteIcon = wrapHeroIcon(AddNoteBulkIcon);
-export const HeroBookIcon = wrapHeroIcon(EditDocumentBulkIcon);
-export const HeroEditIcon = wrapHeroIcon(EditIcon);
-export const HeroDeleteIcon = wrapHeroIcon(DeleteIcon);
-export const HeroEyeIcon = wrapHeroIcon(EyeIcon);
-export const HeroEyeOffIcon = wrapHeroIcon(EyeSlashFilledIcon);
-export const HeroSearchIcon = wrapHeroIcon(SearchLinearIcon);
-export const HeroCopyIcon = wrapHeroIcon(CopyLinearIcon);
-export const HeroLinkIcon = wrapHeroIcon(LinkIcon);
-export const HeroPaperclipIcon = wrapHeroIcon(AnchorIcon);
-export const HeroPrinterIcon = wrapHeroIcon(CopyDocumentBulkIcon);
-export const HeroDownloadIcon = wrapHeroIcon(AlignBottomBoldIcon);
-export const HeroUploadIcon = wrapHeroIcon(AlignTopBoldIcon);
-export const HeroSendIcon = wrapHeroIcon(SendFilledIcon);
-export const HeroCameraIcon = wrapHeroIcon(Camera, { fill: "currentColor" });
-export const HeroImageIcon = wrapHeroIcon(Camera, { fill: "currentColor" });
-export const HeroZoomInIcon = wrapHeroIcon(PlusFilledIcon);
-export const HeroZoomOutIcon = wrapHeroIcon(Minus, { fill: "currentColor" });
+export const HeroFileTextIcon = withSizeProp(DocumentTextIcon);
+export const HeroFileSpreadsheetIcon = withSizeProp(DocumentChartBarIcon);
+export const HeroAddNoteIcon = withSizeProp(DocumentPlusIcon);
+export const HeroBookIcon = withSizeProp(BookOpenIcon);
+export const HeroEditIcon = withSizeProp(PencilSquareIcon);
+export const HeroDeleteIcon = withSizeProp(TrashIcon);
+export const HeroEyeIcon = withSizeProp(EyeIcon);
+export const HeroEyeOffIcon = withSizeProp(EyeSlashIcon);
+export const HeroSearchIcon = withSizeProp(MagnifyingGlassIcon);
+export const HeroCopyIcon = withSizeProp(DocumentDuplicateIcon);
+export const HeroLinkIcon = withSizeProp(ArrowTopRightOnSquareIcon);
+export const HeroPaperclipIcon = withSizeProp(PaperClipIcon);
+export const HeroPrinterIcon = withSizeProp(PrinterIcon);
+export const HeroDownloadIcon = withSizeProp(ArrowDownTrayIcon);
+export const HeroUploadIcon = withSizeProp(ArrowUpTrayIcon);
+export const HeroSendIcon = withSizeProp(PaperAirplaneIcon);
+export const HeroCameraIcon = withSizeProp(CameraIcon);
+export const HeroImageIcon = withSizeProp(PhotoIcon);
+export const HeroZoomInIcon = withSizeProp(MagnifyingGlassPlusIcon);
+export const HeroZoomOutIcon = withSizeProp(MagnifyingGlassMinusIcon);
 
-export const HeroCalendarIcon = wrapHeroIcon(CalendarBoldIcon);
-export const HeroClockIcon = wrapHeroIcon(ClockCircleLinearIcon);
-export const HeroUsersIcon = wrapHeroIcon(TagUser, { fill: "currentColor" });
-export const HeroUserIcon = wrapHeroIcon(User, { fill: "currentColor" });
-export const HeroGraduationIcon = wrapHeroIcon(TagUser, { fill: "currentColor" });
-export const HeroMailIcon = wrapHeroIcon(MailFilledIcon);
-export const HeroPhoneIcon = wrapHeroIcon(MonitorMobileIcon);
-export const HeroLockIcon = wrapHeroIcon(LockFilledIcon);
-export const HeroKeyIcon = wrapHeroIcon(Unlock, { fill: "currentColor" });
-export const HeroShieldIcon = wrapHeroIcon(ShieldSecurityIcon);
-export const HeroInfoIcon = wrapHeroIcon(InfoCircleIcon, { fill: "currentColor" });
-export const HeroInfoFilledIcon = wrapHeroIcon(InfoFilledIcon, { fill: "currentColor" });
-export const HeroHelpCircleIcon = wrapHeroIcon(InfoCircleIcon, { fill: "currentColor" });
-export const HeroAlertCircleIcon = wrapHeroIcon(DangerIcon, { fill: "currentColor" });
-export const HeroWarningIcon = wrapHeroIcon(WarningIcon);
-export const HeroSparklesIcon = wrapHeroIcon(Flash, { fill: "currentColor" });
-export const HeroZapIcon = wrapHeroIcon(Flash, { fill: "currentColor" });
-export const HeroTrendingIcon = wrapHeroIcon(Activity, { fill: "currentColor" });
-export const HeroBellIcon = wrapHeroIcon(Notification, { fill: "currentColor" });
-export const HeroScaleIcon = wrapHeroIcon(Scale, { fill: "currentColor" });
-export const HeroReceiptIcon = wrapHeroIcon(ShoppingCartBoldIcon);
-export const HeroGridIcon = wrapHeroIcon(MonitorMobileIcon);
-export const HeroListIcon: React.FC<HeroIconProps> = ({
-  size,
-  width,
-  height,
-  ...rest
-}) => {
-  const resolvedSize = size ?? width ?? height;
-  return (
-    <svg
-      aria-hidden="true"
-      fill="none"
-      focusable="false"
-      height={resolvedSize ?? "1em"}
-      role="presentation"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={1.85}
-      viewBox="0 0 24 24"
-      width={resolvedSize ?? "1em"}
-      {...rest}
-    >
-      <path d="M8 6h13M8 12h13M8 18h13" />
-      <circle cx="3.5" cy="6" r="1" fill="currentColor" stroke="none" />
-      <circle cx="3.5" cy="12" r="1" fill="currentColor" stroke="none" />
-      <circle cx="3.5" cy="18" r="1" fill="currentColor" stroke="none" />
-    </svg>
-  );
-};
-export const HeroBuildingIcon = wrapHeroIcon(MonitorMobileIcon);
-export const HeroMapPinIcon = wrapHeroIcon(AnchorIcon);
+export const HeroCalendarIcon = withSizeProp(CalendarDaysIcon);
+export const HeroClockIcon = withSizeProp(ClockIcon);
+export const HeroUsersIcon = withSizeProp(UsersIcon);
+export const HeroUserIcon = withSizeProp(UserIcon);
+export const HeroGraduationIcon = withSizeProp(AcademicCapIcon);
+export const HeroMailIcon = withSizeProp(EnvelopeIcon);
+export const HeroPhoneIcon = withSizeProp(PhoneIcon);
+export const HeroLockIcon = withSizeProp(LockClosedIcon);
+export const HeroKeyIcon = withSizeProp(KeyIcon);
+export const HeroShieldIcon = withSizeProp(ShieldCheckIcon);
+export const HeroInfoIcon = withSizeProp(InformationCircleIcon);
+export const HeroInfoFilledIcon = withSizeProp(InformationCircleIcon);
+export const HeroHelpCircleIcon = withSizeProp(QuestionMarkCircleIcon);
+export const HeroAlertCircleIcon = withSizeProp(ExclamationCircleIcon);
+export const HeroWarningIcon = withSizeProp(ExclamationTriangleIcon);
+export const HeroSparklesIcon = withSizeProp(SparklesIcon);
+export const HeroZapIcon = withSizeProp(BoltIcon);
+export const HeroTrendingIcon = withSizeProp(ArrowTrendingUpIcon);
+export const HeroBellIcon = withSizeProp(BellIcon);
+export const HeroScaleIcon = withSizeProp(CurrencyRupeeIcon);
+export const HeroReceiptIcon = withSizeProp(BanknotesIcon);
+export const HeroGridIcon = withSizeProp(Squares2X2Icon);
+export const HeroListIcon = withSizeProp(ListBulletIcon);
+export const HeroBuildingIcon = withSizeProp(BuildingLibraryIcon);
+export const HeroMapPinIcon = withSizeProp(MapPinIcon);
 
-export const HeroLoaderIcon: React.FC<{ className?: string; size?: number | string }> = ({
+export const HeroLoaderIcon: React.FC<HeroIconProps> = ({
   className = "",
 }) => (
   <Spinner

@@ -15,7 +15,7 @@ import {
   HeroArrowLeftIcon as ArrowLeft,
 } from "../../components/common/HeroIcons";
 import { toast } from "sonner";
-import { setSession } from "../../lib/auth";
+import { setSession, getSession } from "../../lib/auth";
 import { api } from "../../lib/api";
 import {
   CommonInput,
@@ -155,12 +155,12 @@ export default function LoginPage() {
   const onSubmit = async (data: LoginFormData) => {
     setIsSubmitting(true);
     try {
-      const result = await api.auth.login(data);
+      const result = await api.auth.login({ ...data, rememberMe });
 
       setSession(result.token, result.user);
       toast.success(`Welcome back, ${result.user.name}`);
 
-      if (result.user.role === "ADMIN") {
+      if (result.user.role === "ADMIN" || result.user.role === "TEACHER") {
         navigate("/admin", { replace: true });
       } else {
         navigate("/student", { replace: true });

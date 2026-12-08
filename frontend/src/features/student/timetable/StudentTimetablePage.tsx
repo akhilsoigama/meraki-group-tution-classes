@@ -1,12 +1,12 @@
 import React, { useState } from "react";
 import { Card, CardBody, Chip, Button, Tabs, Tab, Skeleton } from "@heroui/react";
 import {
-  CalendarBoldIcon,
-  ClockCircleLinearIcon,
-  AnchorIcon,
-  Lock,
-  TagUser,
-} from "@heroui/shared-icons";
+  HeroCalendarIcon as CalendarBoldIcon,
+  HeroClockIcon as ClockCircleLinearIcon,
+  HeroPaperclipIcon as AnchorIcon,
+  HeroLockIcon as Lock,
+  HeroUsersIcon as TagUser,
+} from "../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { getSession } from "../../../lib/auth";
 import { useStudentTimetableQuery as useTimetableQuery } from "./timetable.queries";

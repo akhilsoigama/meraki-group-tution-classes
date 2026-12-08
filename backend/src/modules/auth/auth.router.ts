@@ -66,7 +66,8 @@ export const authRouter = router({
           email: user.email,
         };
 
-        const token = ctx.req.server.jwt.sign(payload, { expiresIn: "24h" });
+        const expiresIn = validated.rememberMe === false ? "24h" : "30d";
+        const token = ctx.req.server.jwt.sign(payload, { expiresIn });
 
         return {
           success: true,
@@ -75,7 +76,7 @@ export const authRouter = router({
             ...payload,
             photoUrl: user.photoUrl,
           },
-          expiresIn: "24h",
+          expiresIn,
         };
       } catch (err: any) {
         if (err instanceof TRPCError) throw err;

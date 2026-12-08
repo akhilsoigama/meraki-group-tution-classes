@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import {
   Popover,
@@ -86,6 +86,44 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAd
   const studentAttendanceQuery = useStudentAttendanceQuery(
     !isAdmin && sessionUser?.id ? Number(sessionUser.id) : undefined
   );
+
+  const refreshNotifications = useCallback(() => {
+    if (isAdmin) {
+      void queriesQuery.refetch();
+      void feesQuery.refetch();
+      void expensesQuery.refetch();
+    } else if (sessionUser?.id) {
+      void studentAnnouncementsQuery.refetch();
+      void studentFeesQuery.refetch();
+      void studentAttendanceQuery.refetch();
+    }
+  }, [
+    isAdmin,
+    sessionUser?.id,
+    queriesQuery,
+    feesQuery,
+    expensesQuery,
+    studentAnnouncementsQuery,
+    studentFeesQuery,
+    studentAttendanceQuery,
+  ]);
+
+  // Refresh notifications when app/PWA comes back to foreground or dropdown opens
+  useEffect(() => {
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        refreshNotifications();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [refreshNotifications]);
+
+  useEffect(() => {
+    if (isOpen) {
+      refreshNotifications();
+    }
+  }, [isOpen, refreshNotifications]);
 
   // Compile Unified Notifications List
   const notifications: UnifiedNotification[] = useMemo(() => {

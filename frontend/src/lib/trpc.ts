@@ -1,5 +1,6 @@
 import { createTRPCProxyClient, httpBatchLink } from "@trpc/client";
 import type { AppRouter } from "../../../backend/src/trpc/appRouter";
+import { clearSession } from "./auth";
 
 const configuredBase = import.meta.env.VITE_API_BASE_URL;
 const isViteProxyOrigin =
@@ -16,6 +17,19 @@ export const trpc = createTRPCProxyClient<AppRouter>({
       url: `${apiBase}/trpc`,
       maxURLLength: 2048,
       maxItems: 3, // Safely caps batch items per request to avoid giant headers and URL overflow
+      async fetch(url, options) {
+        const res = await globalThis.fetch(url, options);
+        if (res.status === 401 && typeof window !== "undefined") {
+          const reqUrl = String(url);
+          if (!reqUrl.includes("auth.login")) {
+            clearSession();
+            if (!window.location.pathname.startsWith("/login")) {
+              window.location.replace("/login");
+            }
+          }
+        }
+        return res;
+      },
       headers() {
         const token = localStorage.getItem("coaching_token") || localStorage.getItem("meraki_token");
         if (token && token.length > 2048) {

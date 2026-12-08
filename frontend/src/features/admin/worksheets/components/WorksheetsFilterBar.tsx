@@ -1,12 +1,12 @@
 import React from "react";
 import { Button } from "@heroui/react";
 import {
-  Plus,
-  SearchIcon,
-  LoadingIcon,
-  AlignLeftBoldIcon,
-  AlignHorizontallyBoldIcon,
-} from "@heroui/shared-icons";
+  HeroPlusIcon as Plus,
+  HeroSearchIcon as SearchIcon,
+  HeroLoaderIcon as LoadingIcon,
+  HeroListIcon as AlignLeftBoldIcon,
+  HeroGridIcon as AlignHorizontallyBoldIcon,
+} from "../../../../components/common/HeroIcons";
 import { CommonInput, CommonSelect } from "../../../../components/common";
 
 interface WorksheetsFilterBarProps {

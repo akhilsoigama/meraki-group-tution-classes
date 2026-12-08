@@ -1,6 +1,11 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Button } from "@heroui/react";
-import { NewFile, ForwardIcon, CalendarBoldIcon, Lock } from "@heroui/shared-icons";
+import {
+  HeroFileTextIcon as NewFile,
+  HeroLinkIcon as ForwardIcon,
+  HeroCalendarIcon as CalendarBoldIcon,
+  HeroLockIcon as Lock,
+} from "../../../components/common/HeroIcons";
 import { DataViewContainer, DocumentPreviewModal } from "../../../components/common";
 import { TableColumn, TestPaperItem, FilterOption, formatDateDMY } from "@meraki/shared";  
 import { getSession } from "../../../lib/auth";

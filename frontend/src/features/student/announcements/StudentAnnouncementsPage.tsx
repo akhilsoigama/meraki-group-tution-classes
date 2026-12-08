@@ -1,5 +1,5 @@
 import React from "react";
-import { Notification } from "@heroui/shared-icons";
+import { HeroBellIcon as Notification } from "../../../components/common/HeroIcons";
 import { useStudentAnnouncementsQuery } from "./announcements.queries";
 import { StudentAnnouncementsDataView } from "./components";
 

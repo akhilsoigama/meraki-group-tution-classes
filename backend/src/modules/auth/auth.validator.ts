@@ -8,6 +8,7 @@ vine.errorReporter = () => new SimpleErrorReporter();
 export const loginSchema = vine.object({
   phone: vine.string().trim().regex(/^[0-9]{10}$/),
   password: vine.string().minLength(4),
+  rememberMe: vine.boolean().optional(),
 });
 
 export const validateLoginCompiler = vine.compile(loginSchema);

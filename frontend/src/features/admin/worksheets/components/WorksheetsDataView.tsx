@@ -9,14 +9,14 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  NewFile,
-  EyeIcon,
-  Plus,
-  AddNoteBulkIcon,
-  EllipsisIcon,
-  EditIcon,
-  DeleteIcon,
-} from "@heroui/shared-icons";
+  HeroFileTextIcon as NewFile,
+  HeroEyeIcon as EyeIcon,
+  HeroPlusIcon as Plus,
+  HeroAddNoteIcon as AddNoteBulkIcon,
+  HeroMoreVerticalIcon as EllipsisIcon,
+  HeroEditIcon as EditIcon,
+  HeroDeleteIcon as DeleteIcon,
+} from "../../../../components/common/HeroIcons";
 import {
   CommonCardView,
   CommonTableView,

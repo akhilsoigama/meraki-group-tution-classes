@@ -2,6 +2,7 @@ import React, { Suspense, lazy } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import RoleGuard from "./components/guards/RoleGuard";
 import PageLoadingFallback from "./components/common/PageLoadingFallback";
+import { getSession } from "./lib/auth";
 
 const AppLayout = lazy(() => import("./components/layout/AppLayout"));
 
@@ -38,13 +39,34 @@ const StudentFeesPage = lazy(() => import("./features/student/fees/StudentFeesPa
 const StudentAttendancePage = lazy(() => import("./features/student/attendance/StudentAttendancePage"));
 const StudentProfilePage = lazy(() => import("./features/student/profile/StudentProfilePage"));
 
+function getHomePath(role?: string) {
+  return role === "ADMIN" || role === "TEACHER" ? "/admin" : "/student";
+}
+
+function RootRedirect() {
+  const { isAuthenticated, user } = getSession();
+  if (isAuthenticated && user) {
+    return <Navigate to={getHomePath(user.role)} replace />;
+  }
+  return <Navigate to="/login" replace />;
+}
+
+function PublicLoginRoute() {
+  const { isAuthenticated, user } = getSession();
+  if (isAuthenticated && user) {
+    return <Navigate to={getHomePath(user.role)} replace />;
+  }
+  return <LoginPage />;
+}
+
 export default function App() {
   return (
     <BrowserRouter>
       <Suspense fallback={<PageLoadingFallback />}>
         <Routes>
-          {/* Public Login Route */}
-          <Route path="/login" element={<LoginPage />} />
+          {/* Smart Root & Public Login Route (keeps signed-in users logged in on app reopen) */}
+          <Route path="/" element={<RootRedirect />} />
+          <Route path="/login" element={<PublicLoginRoute />} />
 
           {/* Protected Admin Routes (ADMIN & TEACHER) */}
           <Route
@@ -96,7 +118,7 @@ export default function App() {
           </Route>
 
           {/* Default fallback */}
-          <Route path="*" element={<Navigate to="/login" replace />} />
+          <Route path="*" element={<RootRedirect />} />
         </Routes>
       </Suspense>
     </BrowserRouter>

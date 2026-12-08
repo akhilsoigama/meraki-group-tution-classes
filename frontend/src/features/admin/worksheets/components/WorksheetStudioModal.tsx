@@ -9,16 +9,16 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  NewFile,
-  ForwardIcon,
-  CopyDocumentBulkIcon,
-  CloseIcon,
-  AddNoteBulkIcon,
-  PlusFilledIcon,
-  Minus,
-  LoadingIcon,
-  AlignVerticallyBoldIcon,
-} from "@heroui/shared-icons";
+  HeroFileTextIcon as NewFile,
+  HeroLinkIcon as ForwardIcon,
+  HeroFileSpreadsheetIcon as CopyDocumentBulkIcon,
+  HeroCloseIcon as CloseIcon,
+  HeroAddNoteIcon as AddNoteBulkIcon,
+  HeroZoomInIcon as PlusFilledIcon,
+  HeroZoomOutIcon as Minus,
+  HeroLoaderIcon as LoadingIcon,
+  HeroListIcon as AlignVerticallyBoldIcon,
+} from "../../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { WorksheetItem } from "@meraki/shared";
 import { resolveDocumentUrl } from "../../../../components/common";
