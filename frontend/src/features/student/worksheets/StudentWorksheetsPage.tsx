@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Button } from "@heroui/react";
-import { Eye } from "lucide-react";
+import { HeroEyeIcon as Eye } from "../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { getSession } from "../../../lib/auth";
 import { useStudentWorksheetsQuery as useWorksheetsQuery } from "./worksheets.queries";

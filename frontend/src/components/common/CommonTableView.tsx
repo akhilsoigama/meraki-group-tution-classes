@@ -14,7 +14,12 @@ import {
   DropdownItem,
   DropdownSection,
 } from "@heroui/react";
-import { MoreVertical, Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  HeroMoreVerticalIcon as MoreVertical,
+  HeroEditIcon as Pencil,
+  HeroPlusIcon as Plus,
+  HeroDeleteIcon as Trash2,
+} from "./HeroIcons";
 
 export interface TableColumnConfig<T> {
   key: string;

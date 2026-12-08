@@ -11,22 +11,22 @@ import {
   Divider,
 } from "@heroui/react";
 import {
-  User,
-  Phone,
-  Mail,
-  School,
-  Calendar,
-  MapPin,
-  CreditCard,
-  KeyRound,
-  Save,
-  CheckCircle2,
-  Clock,
-  Camera,
-  Hash,
-  ShieldCheck,
-  Building,
-} from "lucide-react";
+  HeroUserIcon as User,
+  HeroPhoneIcon as Phone,
+  HeroMailIcon as Mail,
+  HeroBuildingIcon as School,
+  HeroCalendarIcon as Calendar,
+  HeroMapPinIcon as MapPin,
+  HeroScaleIcon as CreditCard,
+  HeroKeyIcon as KeyRound,
+  HeroCheckIcon as Save,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroClockIcon as Clock,
+  HeroCameraIcon as Camera,
+  HeroGridIcon as Hash,
+  HeroShieldIcon as ShieldCheck,
+  HeroBuildingIcon as Building,
+} from "../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { api } from "../../../lib/api";
 import { getSession, setSession } from "../../../lib/auth";

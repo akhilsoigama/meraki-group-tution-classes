@@ -1,6 +1,6 @@
 import React from "react";
 import { Card, CardHeader, CardBody, CardFooter, Divider } from "@heroui/react";
-import { Clock } from "lucide-react";
+import { HeroClockIcon as Clock } from "../../../../components/common/HeroIcons";
 import { formatDateDMY } from "@meraki/shared";
 import { DoubtMetadataChips, DoubtAnswerBox } from "../../../../components/common";
 import { parseDoubtQuestion } from "../../../../utils/doubtParser";

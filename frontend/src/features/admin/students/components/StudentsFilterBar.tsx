@@ -5,7 +5,7 @@ import {
   SearchIcon,
   CloseIcon,
 } from "@heroui/shared-icons";
-import { GraduationCap } from "lucide-react";
+import { HeroGraduationIcon as GraduationCap } from "../../../../components/common/HeroIcons";
 import { CommonInput, CommonSelect } from "../../../../components/common";
 
 export interface StudentsFilterBarProps {

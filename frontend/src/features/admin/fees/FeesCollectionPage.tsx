@@ -12,12 +12,12 @@ import {
   useDisclosure,
 } from "@heroui/react";
 import {
-  CreditCard,
-  FileText,
-  AlertCircle,
-  Check,
-  BellRing,
-} from "lucide-react";
+  HeroScaleIcon as CreditCard,
+  HeroFileTextIcon as FileText,
+  HeroAlertCircleIcon as AlertCircle,
+  HeroCheckIcon as Check,
+  HeroBellIcon as BellRing,
+} from "../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { FeeRecord } from "@meraki/shared";
 import {

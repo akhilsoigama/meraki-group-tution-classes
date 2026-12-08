@@ -156,17 +156,16 @@
   /* FIXED FORM & MODAL LAYOUT WITH INTERNAL SCROLLING        */
   /* ======================================================== */
 
-  /* 1. Prevent ANY modal wrapper from scrolling the outer window */
-  div[data-slot="wrapper"],
-  [data-slot="wrapper"] {
+  /* 1. Prevent modal outer wrapper from scrolling the window */
+  div[data-slot="wrapper"]:has([role="dialog"]) {
     overflow: hidden !important;
     overflow-y: hidden !important;
     overflow-x: hidden !important;
   }
 
-  /* 2. Modal Base: Strictly vertical flex column within 100dvh boundaries */
-  div[data-slot="wrapper"] > [data-slot="base"],
-  div[data-slot="wrapper"] [data-slot="base"] {
+  /* 2. Modal Base: Strictly vertical flex column scoped ONLY to dialog (never inputs/selects) */
+  div[data-slot="wrapper"] > [role="dialog"][data-slot="base"],
+  [role="dialog"][data-slot="base"] {
     display: flex !important;
     flex-direction: column !important;
     max-height: calc(100dvh - 1.5rem) !important;
@@ -176,28 +175,28 @@
   }
 
   @media (max-width: 640px) {
-    div[data-slot="wrapper"] > [data-slot="base"],
-    div[data-slot="wrapper"] [data-slot="base"] {
-      max-height: calc(100dvh - 0.75rem) !important;
-      height: calc(100dvh - 0.75rem) !important;
+    div[data-slot="wrapper"] > [role="dialog"][data-slot="base"],
+    [role="dialog"][data-slot="base"] {
+      max-height: calc(100dvh - 1rem) !important;
+      height: auto !important;
       width: 100% !important;
       margin: auto !important;
     }
   }
 
   /* 3. Modal Header & Footer: Strictly pinned, zero shrinking */
-  div[data-slot="wrapper"] [data-slot="header"],
-  [data-slot="header"] {
+  [role="dialog"] > [data-slot="header"],
+  [role="dialog"] > form > [data-slot="header"] {
     flex-shrink: 0 !important;
   }
 
-  div[data-slot="wrapper"] [data-slot="footer"],
-  [data-slot="footer"] {
+  [role="dialog"] > [data-slot="footer"],
+  [role="dialog"] > form > [data-slot="footer"] {
     flex-shrink: 0 !important;
   }
 
   /* 4. Support modals that have an inner <form> wrapper */
-  div[data-slot="wrapper"] form {
+  [role="dialog"] > form {
     display: flex !important;
     flex-direction: column !important;
     flex: 1 1 0% !important;
@@ -207,9 +206,9 @@
   }
 
   /* 5. Sole internal scrollable container with mobile keyboard clearance */
-  div[data-slot="wrapper"] [data-slot="body"],
-  [data-slot="body"] {
-    flex: 1 1 0% !important;
+  [role="dialog"] > [data-slot="body"],
+  [role="dialog"] > form > [data-slot="body"] {
+    flex: 1 1 auto !important;
     min-height: 0 !important;
     overflow-y: auto !important;
     overscroll-behavior: contain !important;
@@ -218,14 +217,10 @@
     scroll-padding-top: 1rem !important;
   }
 
-  /* 6. Modal Close Button: High Contrast, Visible & Accessible */
-  div[data-slot="base"] > button,
-  div[data-slot="wrapper"] [data-slot*="close" i],
-  div[data-slot="wrapper"] button[aria-label*="close" i],
-  [data-slot="close-button"],
-  [data-slot="closeButton"],
-  button[data-slot="close-button"],
-  button[data-slot="closeButton"] {
+  /* 6. Modal Close Button: Strictly scoped to dialog close button */
+  [role="dialog"][data-slot="base"] > [data-slot="close-button"],
+  [role="dialog"][data-slot="base"] > [data-slot="closeButton"],
+  [role="dialog"][data-slot="base"] > button[aria-label*="close" i] {
     position: absolute !important;
     top: 0.875rem !important;
     right: 0.875rem !important;
@@ -245,52 +240,36 @@
     z-index: 50 !important;
   }
 
-  div[data-slot="base"] > button:hover,
-  div[data-slot="wrapper"] [data-slot*="close" i]:hover,
-  div[data-slot="wrapper"] button[aria-label*="close" i]:hover,
-  [data-slot="close-button"]:hover,
-  [data-slot="closeButton"]:hover,
-  button[data-slot="close-button"]:hover,
-  button[data-slot="closeButton"]:hover {
+  [role="dialog"][data-slot="base"] > [data-slot="close-button"]:hover,
+  [role="dialog"][data-slot="base"] > [data-slot="closeButton"]:hover,
+  [role="dialog"][data-slot="base"] > button[aria-label*="close" i]:hover {
     color: #020617 !important; /* slate-950 */
     background-color: #e2e8f0 !important; /* slate-200 */
     border-color: #94a3b8 !important; /* slate-400 */
     transform: scale(1.05) !important;
   }
 
-  .dark div[data-slot="base"] > button,
-  .dark div[data-slot="wrapper"] [data-slot*="close" i],
-  .dark div[data-slot="wrapper"] button[aria-label*="close" i],
-  .dark [data-slot="close-button"],
-  .dark [data-slot="closeButton"],
-  .dark button[data-slot="close-button"],
-  .dark button[data-slot="closeButton"] {
+  .dark [role="dialog"][data-slot="base"] > [data-slot="close-button"],
+  .dark [role="dialog"][data-slot="base"] > [data-slot="closeButton"],
+  .dark [role="dialog"][data-slot="base"] > button[aria-label*="close" i] {
     color: #ffffff !important;
     background-color: #27272a !important; /* zinc-800 */
     border: 1px solid rgba(82, 82, 91, 0.9) !important; /* zinc-600 */
     box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.3) !important;
   }
 
-  .dark div[data-slot="base"] > button:hover,
-  .dark div[data-slot="wrapper"] [data-slot*="close" i]:hover,
-  .dark div[data-slot="wrapper"] button[aria-label*="close" i]:hover,
-  .dark [data-slot="close-button"]:hover,
-  .dark [data-slot="closeButton"]:hover,
-  .dark button[data-slot="close-button"]:hover,
-  .dark button[data-slot="closeButton"]:hover {
+  .dark [role="dialog"][data-slot="base"] > [data-slot="close-button"]:hover,
+  .dark [role="dialog"][data-slot="base"] > [data-slot="closeButton"]:hover,
+  .dark [role="dialog"][data-slot="base"] > button[aria-label*="close" i]:hover {
     color: #ffffff !important;
     background-color: #3f3f46 !important; /* zinc-700 */
     border-color: #71717a !important; /* zinc-500 */
   }
 
-  /* Make the SVG icon inside the close button crisp, bold & high-contrast */
-  div[data-slot="base"] > button svg,
-  div[data-slot="wrapper"] [data-slot*="close" i] svg,
-  div[data-slot="wrapper"] button[aria-label*="close" i] svg,
-  [data-slot="close-button"] svg,
-  [data-slot="closeButton"] svg,
-  button[data-slot="close-button"] svg,
-  button[data-slot="closeButton"] svg {
+  /* Make the SVG icon inside the modal close button crisp, bold & high-contrast */
+  [role="dialog"][data-slot="base"] > [data-slot="close-button"] svg,
+  [role="dialog"][data-slot="base"] > [data-slot="closeButton"] svg,
+  [role="dialog"][data-slot="base"] > button[aria-label*="close" i] svg {
     width: 1rem !important;
     height: 1rem !important;
     stroke: #0f172a !important; /* high-contrast dark stroke in light mode */
@@ -298,13 +277,9 @@
     opacity: 1 !important;
   }
 
-  .dark div[data-slot="base"] > button svg,
-  .dark div[data-slot="wrapper"] [data-slot*="close" i] svg,
-  .dark div[data-slot="wrapper"] button[aria-label*="close" i] svg,
-  .dark [data-slot="close-button"] svg,
-  .dark [data-slot="closeButton"] svg,
-  .dark button[data-slot="close-button"] svg,
-  .dark button[data-slot="closeButton"] svg {
+  .dark [role="dialog"][data-slot="base"] > [data-slot="close-button"] svg,
+  .dark [role="dialog"][data-slot="base"] > [data-slot="closeButton"] svg,
+  .dark [role="dialog"][data-slot="base"] > button[aria-label*="close" i] svg {
     stroke: #ffffff !important; /* crisp white stroke in dark mode */
   }
 
@@ -432,11 +407,9 @@
 /* UNLAYERED HIGH-CONTRAST MODAL CLOSE BUTTON PILL          */
 /* Unlayered rules have maximum priority in CSS cascade     */
 /* ======================================================== */
-div[data-slot="base"] > button,
-div[data-slot="wrapper"] [data-slot*="close" i],
-div[data-slot="wrapper"] button[aria-label*="close" i],
-[data-slot="closeButton"],
-[data-slot="close-button"] {
+[role="dialog"][data-slot="base"] > [data-slot="close-button"],
+[role="dialog"][data-slot="base"] > [data-slot="closeButton"],
+[role="dialog"][data-slot="base"] > button[aria-label*="close" i] {
   position: absolute !important;
   top: 0.875rem !important;
   right: 0.875rem !important;
@@ -454,11 +427,9 @@ div[data-slot="wrapper"] button[aria-label*="close" i],
   z-index: 50 !important;
 }
 
-div[data-slot="base"] > button svg,
-div[data-slot="wrapper"] [data-slot*="close" i] svg,
-div[data-slot="wrapper"] button[aria-label*="close" i] svg,
-[data-slot="closeButton"] svg,
-[data-slot="close-button"] svg {
+[role="dialog"][data-slot="base"] > [data-slot="close-button"] svg,
+[role="dialog"][data-slot="base"] > [data-slot="closeButton"] svg,
+[role="dialog"][data-slot="base"] > button[aria-label*="close" i] svg {
   width: 1rem !important;
   height: 1rem !important;
   stroke: #0f172a !important;
@@ -466,20 +437,16 @@ div[data-slot="wrapper"] button[aria-label*="close" i] svg,
   opacity: 1 !important;
 }
 
-.dark div[data-slot="base"] > button,
-.dark div[data-slot="wrapper"] [data-slot*="close" i],
-.dark div[data-slot="wrapper"] button[aria-label*="close" i],
-.dark [data-slot="closeButton"],
-.dark [data-slot="close-button"] {
+.dark [role="dialog"][data-slot="base"] > [data-slot="close-button"],
+.dark [role="dialog"][data-slot="base"] > [data-slot="closeButton"],
+.dark [role="dialog"][data-slot="base"] > button[aria-label*="close" i] {
   color: #ffffff !important;
   background-color: #27272a !important;
   border: 1px solid rgba(82, 82, 91, 0.9) !important;
 }
 
-.dark div[data-slot="base"] > button svg,
-.dark div[data-slot="wrapper"] [data-slot*="close" i] svg,
-.dark div[data-slot="wrapper"] button[aria-label*="close" i] svg,
-.dark [data-slot="closeButton"] svg,
-.dark [data-slot="close-button"] svg {
+.dark [role="dialog"][data-slot="base"] > [data-slot="close-button"] svg,
+.dark [role="dialog"][data-slot="base"] > [data-slot="closeButton"] svg,
+.dark [role="dialog"][data-slot="base"] > button[aria-label*="close" i] svg {
   stroke: #ffffff !important;
 }

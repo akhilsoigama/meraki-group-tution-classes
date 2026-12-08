@@ -2,22 +2,22 @@ import { useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Card, CardBody, Chip, Progress, Skeleton, Button } from "@heroui/react";
 import {
-  Users,
-  CalendarCheck2,
-  IndianRupee,
-  MessageSquareWarning,
-  RefreshCw,
-  UserPlus,
-  Clock,
-  ArrowRight,
-  AlertCircle,
-  CheckCircle2,
-  Receipt,
-  Bell,
-  FileSpreadsheet,
-  GraduationCap,
-  Wallet,
-} from "lucide-react";
+  HeroUsersIcon as Users,
+  HeroCalendarIcon as CalendarCheck2,
+  HeroScaleIcon as IndianRupee,
+  HeroHelpCircleIcon as MessageSquareWarning,
+  HeroRefreshIcon as RefreshCw,
+  HeroUsersIcon as UserPlus,
+  HeroClockIcon as Clock,
+  HeroArrowRightIcon as ArrowRight,
+  HeroAlertCircleIcon as AlertCircle,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroReceiptIcon as Receipt,
+  HeroBellIcon as Bell,
+  HeroFileSpreadsheetIcon as FileSpreadsheet,
+  HeroGraduationIcon as GraduationCap,
+  HeroScaleIcon as Wallet,
+} from "../../../components/common/HeroIcons";
 import {
   formatDateDMY,
   FeeRecord,

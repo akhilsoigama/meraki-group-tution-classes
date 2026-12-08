@@ -9,13 +9,13 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  Calendar,
-  Check,
-  XCircle,
-  Info,
-  CheckCircle2,
-  Loader2,
-} from "lucide-react";
+  HeroCalendarIcon as Calendar,
+  HeroCheckIcon as Check,
+  HeroCloseCircleIcon as XCircle,
+  HeroInfoIcon as Info,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroLoaderIcon as Loader2,
+} from "../../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import {
   useAttendanceQuery,
@@ -239,67 +239,74 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
       scrollBehavior="inside"
       classNames={{
         wrapper: "p-2 sm:p-4 md:p-6 overflow-hidden flex items-center justify-center",
-        base: "rounded-2xl border-none bg-white dark:bg-zinc-900 mx-auto my-auto h-[calc(100dvh-1rem)] sm:h-auto max-h-[calc(100dvh-1rem)] sm:max-h-[88dvh] overflow-hidden flex flex-col min-h-0 shadow-2xl",
-        header: "shrink-0 border-b border-slate-100 dark:border-zinc-800 pb-3 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs z-20",
-        body: "flex-1 min-h-0 overflow-y-auto overscroll-contain space-y-3 touch-auto p-3.5 sm:p-5",
-        footer: "shrink-0 border-t border-slate-100 dark:border-zinc-800 pt-3 pb-[calc(env(safe-area-inset-bottom)+0.75rem)] sm:pb-3.5 bg-slate-50/90 dark:bg-zinc-900/90 backdrop-blur-xs z-20",
-        closeButton: "top-3 sm:top-3.5 right-3 sm:right-3.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer z-50 shadow-2xs active:scale-95",
+        base: "rounded-2xl border-none bg-white dark:bg-zinc-900 mx-auto my-auto h-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[88dvh] overflow-hidden flex flex-col min-h-0 shadow-2xl",
+        header: "shrink-0 border-b border-slate-100 dark:border-zinc-800 px-3.5 py-2.5 sm:px-5 sm:py-3.5 bg-white/95 dark:bg-zinc-900/95 backdrop-blur-xs z-20",
+        body: "flex-1 min-h-0 overflow-y-auto overscroll-contain touch-auto p-3 sm:p-5",
+        footer: "shrink-0 border-t border-slate-100 dark:border-zinc-800 px-3.5 py-2.5 sm:px-5 sm:py-3 pb-[calc(env(safe-area-inset-bottom)+0.625rem)] sm:pb-3 bg-slate-50/90 dark:bg-zinc-900/90 backdrop-blur-xs z-20",
+        closeButton: "top-2.5 sm:top-3.5 right-2.5 sm:right-3.5 w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white flex items-center justify-center transition-all cursor-pointer z-50 shadow-2xs active:scale-95",
       }}
     >
       <ModalContent className="flex flex-col flex-1 min-h-0 overflow-hidden">
-        <ModalHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0">
-              <Calendar className="w-5 h-5" />
+        <ModalHeader className="flex flex-row items-center justify-between gap-2 pr-10">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center shrink-0">
+              <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
-            <div>
-              <h2 className="text-sm sm:text-base font-extrabold text-meraki-deep-teal dark:text-white font-heading">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-extrabold text-meraki-deep-teal dark:text-white font-heading truncate">
                 Take Daily Attendance
               </h2>
-              <p className="text-xs text-meraki-muted font-normal font-mono">
+              <p className="text-[11px] sm:text-xs text-meraki-muted font-normal font-mono truncate">
                 {formatDateDMY(selectedDate)} • {students.length} Enrolled Students
               </p>
             </div>
           </div>
         </ModalHeader>
 
-        <ModalBody className="p-3.5 sm:p-5 gap-3">
-          {/* Controls Bar: Class, Batch, Slot, Date (Using Reusable Common Controls) */}
-          <div className="shrink-0 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2.5 p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/40">
-            <CommonSelect
-              label="Standard / Class"
-              value={selectedClass}
-              onValueChange={(val) => setSelectedClass(val)}
-              options={CLASS_OPTIONS.filter((c) => c.value !== "ALL")}
-            />
+        <ModalBody className="p-3 sm:p-5 gap-2.5 sm:gap-3">
+          {/* Controls Bar: Standard + Batch side-by-side on mobile; Slot & Date full-width on mobile, 4-col on desktop */}
+          <div className="shrink-0 grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-slate-50 dark:bg-zinc-800/40">
+            <div className="min-w-0">
+              <CommonSelect
+                label="Standard / Class"
+                value={selectedClass}
+                onValueChange={(val) => setSelectedClass(val)}
+                options={CLASS_OPTIONS.filter((c) => c.value !== "ALL")}
+              />
+            </div>
 
-            <CommonSelect
-              label="Batch Cycle"
-              value={selectedBatch}
-              onValueChange={(val) => setSelectedBatch(val)}
-              options={BATCH_OPTIONS}
-            />
+            <div className="min-w-0">
+              <CommonSelect
+                label="Batch Cycle"
+                value={selectedBatch}
+                onValueChange={(val) => setSelectedBatch(val)}
+                options={BATCH_OPTIONS}
+              />
+            </div>
 
-            <CommonSelect
-              label="Class Daily Slot"
-              value={selectedSlot}
-              onValueChange={(val) => setSelectedSlot(val)}
-              options={[
-                { value: "SLOT_1", label: "Slot 1 (3:30 – 5:30 PM)" },
-                { value: "SLOT_2", label: "Slot 2 (5:30 – 7:30 PM)" },
-              ]}
-            />
+            <div className="col-span-2 md:col-span-1 min-w-0">
+              <CommonSelect
+                label="Class Daily Slot"
+                value={selectedSlot}
+                onValueChange={(val) => setSelectedSlot(val)}
+                options={[
+                  { value: "SLOT_1", label: "Slot 1 (3:30 – 5:30 PM)" },
+                  { value: "SLOT_2", label: "Slot 2 (5:30 – 7:30 PM)" },
+                ]}
+              />
+            </div>
 
-            <CommonDatePicker
-              label="Attendance Date"
-              value={selectedDate}
-              onChange={(val) => setSelectedDate(val)}
-              helperText="Date of class session"
-            />
+            <div className="col-span-2 md:col-span-1 min-w-0">
+              <CommonDatePicker
+                label="Attendance Date"
+                value={selectedDate}
+                onChange={(val) => setSelectedDate(val)}
+              />
+            </div>
           </div>
 
           {/* Today's Topic Covered / Class Diary */}
-          <div className="shrink-0 p-3 rounded-2xl bg-teal-50/50 dark:bg-zinc-800/30">
+          <div className="shrink-0 p-2.5 sm:p-3 rounded-2xl bg-teal-50/50 dark:bg-zinc-800/30">
             <CommonInput
               label="Today's Topic Covered (Class Diary)"
               placeholder="e.g. Chapter 4: Quadratic Equations — Ex 4.2 & Word Problems completed"
@@ -319,8 +326,8 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
           )}
 
           {/* Quick Actions & Search Bar */}
-          <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-0.5">
-            <div className="flex-1 max-w-sm">
+          <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div className="flex-1 sm:max-w-sm">
               <CommonSearchBar
                 size="sm"
                 placeholder="Search student or roll no..."
@@ -370,7 +377,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
                 return (
                   <div
                     key={s.id}
-                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 p-3 rounded-2xl border transition-all ${
+                    className={`flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-2.5 sm:p-3 rounded-2xl border transition-all ${
                       currentStatus === "PRESENT"
                         ? "bg-white dark:bg-zinc-800/40 border-slate-200/80 dark:border-zinc-800"
                         : currentStatus === "ABSENT"
@@ -379,7 +386,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
                     }`}
                   >
                     {/* Student Info (Name & Roll No Only) */}
-                    <div className="flex items-center gap-2.5 min-w-[180px] flex-1">
+                    <div className="flex items-center gap-2 min-w-0 flex-1">
                       <span className="w-5 text-right font-mono text-[10px] text-meraki-muted shrink-0">
                         {idx + 1}.
                       </span>
@@ -404,9 +411,9 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
                       </div>
                     </div>
 
-                    {/* Segmented HeroUI ButtonGroup & Remarks */}
-                    <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
-                      <div className="w-full sm:w-40">
+                    {/* Inline Remark + Segmented P / A / L Controls */}
+                    <div className="flex flex-row items-center gap-2 w-full sm:w-auto">
+                      <div className="flex-1 sm:w-40 min-w-0">
                         <CommonInput
                           placeholder="Remark (optional)..."
                           value={currentRemark}
@@ -415,7 +422,7 @@ export const TakeAttendanceModal: React.FC<TakeAttendanceModalProps> = ({
                       </div>
 
                       {/* Segmented Pill Group for P / A / L */}
-                      <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-zinc-800/90 rounded-xl gap-1 border border-slate-200/80 dark:border-zinc-700/80 shrink-0 self-end sm:self-auto shadow-2xs">
+                      <div className="inline-flex items-center p-1 bg-slate-100 dark:bg-zinc-800/90 rounded-xl gap-1 border border-slate-200/80 dark:border-zinc-700/80 shrink-0 shadow-2xs">
                         <button
                           type="button"
                           onClick={() => handleStatusChange(s.id, "PRESENT")}

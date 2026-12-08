@@ -9,20 +9,20 @@ import {
   Divider,
 } from "@heroui/react";
 import {
-  User,
-  Phone,
-  Mail,
-  ShieldCheck,
-  Building,
-  KeyRound,
-  Save,
-  CheckCircle2,
-  Clock,
-  Sparkles,
-  Camera,
-  Layers,
-  MapPin,
-} from "lucide-react";
+  HeroUserIcon as User,
+  HeroPhoneIcon as Phone,
+  HeroMailIcon as Mail,
+  HeroShieldIcon as ShieldCheck,
+  HeroBuildingIcon as Building,
+  HeroKeyIcon as KeyRound,
+  HeroCheckIcon as Save,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroClockIcon as Clock,
+  HeroSparklesIcon as Sparkles,
+  HeroCameraIcon as Camera,
+  HeroGridIcon as Layers,
+  HeroMapPinIcon as MapPin,
+} from "../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { api } from "../../../lib/api";
 import { getSession, setSession } from "../../../lib/auth";

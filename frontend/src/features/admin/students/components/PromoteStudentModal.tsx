@@ -9,7 +9,13 @@ import {
   Avatar,
   Chip,
 } from "@heroui/react";
-import { GraduationCap, ArrowRight, Award, AlertCircle, CheckCircle2 } from "lucide-react";
+import {
+  HeroGraduationIcon as GraduationCap,
+  HeroArrowRightIcon as ArrowRight,
+  HeroSparklesIcon as Award,
+  HeroAlertCircleIcon as AlertCircle,
+  HeroCheckCircleIcon as CheckCircle2,
+} from "../../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { studentsApi } from "../students.api";
 import { StudentItem } from "../students.types";

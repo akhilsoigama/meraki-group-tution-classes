@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Skeleton, Button } from "@heroui/react";
-import { RotateCcw, HelpCircle } from "lucide-react";
+import {
+  HeroRefreshIcon as RotateCcw,
+  HeroHelpCircleIcon as HelpCircle,
+} from "../../../../components/common/HeroIcons";
 import { CommonPagination, usePagination } from "../../../../components/common";
 import { DoubtSubjectFilter, parseDoubtQuestion } from "../../../../utils/doubtParser";
 import { StudentQueryItem, QueryFilterStatus } from "../queries.types";

@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useCallback } from "react";
 import { Chip } from "@heroui/react";
-import { HelpCircle } from "lucide-react";
+import { HeroHelpCircleIcon as HelpCircle } from "../../../components/common/HeroIcons";
 import { DoubtSubjectFilter, parseDoubtQuestion } from "../../../utils/doubtParser";
 import { useQueriesQuery, useResolveQueryMutation } from "./queries.queries";
 import { AdminQueryFilterStatus } from "./queries.types";

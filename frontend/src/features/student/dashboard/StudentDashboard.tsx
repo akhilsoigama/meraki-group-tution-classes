@@ -2,18 +2,18 @@ import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { Card, CardBody, Avatar, Button, Skeleton } from "@heroui/react";
 import {
-  FileText,
-  TrendingUp,
-  HelpCircle,
-  CreditCard,
-  ArrowRight,
-  Clock,
-  BookOpen,
-  Bell,
-  Calendar,
-  Users,
-  CheckCircle2,
-} from "lucide-react";
+  HeroFileTextIcon as FileText,
+  HeroTrendingIcon as TrendingUp,
+  HeroHelpCircleIcon as HelpCircle,
+  HeroScaleIcon as CreditCard,
+  HeroArrowRightIcon as ArrowRight,
+  HeroClockIcon as Clock,
+  HeroBookIcon as BookOpen,
+  HeroBellIcon as Bell,
+  HeroCalendarIcon as Calendar,
+  HeroUsersIcon as Users,
+  HeroCheckCircleIcon as CheckCircle2,
+} from "../../../components/common/HeroIcons";
 import { getSession } from "../../../lib/auth";
 import { useStudentDashboardQuery } from "./dashboard.queries";
 

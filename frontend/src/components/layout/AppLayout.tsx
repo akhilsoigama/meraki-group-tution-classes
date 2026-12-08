@@ -22,12 +22,13 @@ import {
   ModalFooter,
   useDisclosure,
 } from "@heroui/react";
-import { Menu, LogOut } from "lucide-react";
+import { ForwardIcon } from "@heroui/shared-icons";
+import { HeroMenuIcon } from "../common/HeroIcons";
 import {
   MonitorMobileIcon,
   TagUser,
   CalendarBoldIcon,
-  ClockSquareBoldIcon,
+  ClockCircleLinearIcon,
   Activity,
   Flash,
   CopyDocumentBulkIcon,
@@ -65,6 +66,7 @@ const ActivityFilledIcon = withCurrentFill(Activity);
 const NewFileFilledIcon = withCurrentFill(NewFile);
 const NotificationFilledIcon = withCurrentFill(Notification);
 const ProfileUserIcon = withCurrentFill(SharedUserIcon);
+const InfoBadgeIcon = withCurrentFill(InfoFilledIcon);
 
 export interface NavItem {
   label: string;
@@ -93,7 +95,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
     items: [
       { label: "Student Directory", mobileLabel: "Students", path: "/admin/students", icon: TagUser },
       { label: "Daily Attendance", mobileLabel: "Attend", path: "/admin/attendance", icon: CalendarBoldIcon },
-      { label: "Timetable (Slots)", mobileLabel: "Schedule", path: "/admin/timetable", icon: ClockSquareBoldIcon },
+      { label: "Timetable (Slots)", mobileLabel: "Schedule", path: "/admin/timetable", icon: ClockCircleLinearIcon },
       { label: "Daily Test Marks (C.T)", mobileLabel: "C.T Marks", path: "/admin/marks/daily", icon: ActivityFilledIcon },
       { label: "General Test Marks (G.T)", mobileLabel: "G.T Marks", path: "/admin/marks/grand", icon: Flash },
       { label: "Marksheets", mobileLabel: "Reports", path: "/admin/marksheets", icon: CopyDocumentBulkIcon },
@@ -110,7 +112,7 @@ const ADMIN_NAV_GROUPS: NavGroup[] = [
   {
     groupTitle: "Institute Ops",
     items: [
-      { label: "Student Doubts", mobileLabel: "Doubts", path: "/admin/queries", icon: InfoFilledIcon },
+      { label: "Student Doubts", mobileLabel: "Doubts", path: "/admin/queries", icon: InfoBadgeIcon },
       { label: "Announcements", mobileLabel: "Notices", path: "/admin/announcements", icon: NotificationFilledIcon },
       { label: "Expenses", mobileLabel: "Expense", path: "/admin/expenses", icon: ShoppingCartBoldIcon },
       { label: "Fees Collection", mobileLabel: "Fees", path: "/admin/fees", icon: Scale },
@@ -128,7 +130,7 @@ const STUDENT_NAV_GROUPS: NavGroup[] = [
   {
     groupTitle: "My Schedule",
     items: [
-      { label: "My Timetable", mobileLabel: "Schedule", path: "/student/timetable", icon: ClockSquareBoldIcon },
+      { label: "My Timetable", mobileLabel: "Schedule", path: "/student/timetable", icon: ClockCircleLinearIcon },
       { label: "Attendance Calendar", mobileLabel: "Attend", path: "/student/attendance", icon: CalendarBoldIcon },
     ],
   },
@@ -144,7 +146,7 @@ const STUDENT_NAV_GROUPS: NavGroup[] = [
     groupTitle: "Scores & Support",
     items: [
       { label: "Test Marks & Remarks", mobileLabel: "Marks", path: "/student/marks", icon: ActivityFilledIcon },
-      { label: "Ask a Doubt", mobileLabel: "Doubts", path: "/student/queries", icon: InfoFilledIcon },
+      { label: "Ask a Doubt", mobileLabel: "Doubts", path: "/student/queries", icon: InfoBadgeIcon },
       { label: "Announcements", mobileLabel: "Notices", path: "/student/announcements", icon: NotificationFilledIcon },
       { label: "Fee Receipts", mobileLabel: "Fees", path: "/student/fees", icon: Scale },
     ],
@@ -154,13 +156,13 @@ const STUDENT_NAV_GROUPS: NavGroup[] = [
 const ADMIN_MOBILE_NAV: NavItem[] = [
   { label: "Dashboard", mobileLabel: "Home", path: "/admin", icon: MonitorMobileIcon, exact: true },
   { label: "Student Data", mobileLabel: "Students", path: "/admin/students", icon: TagUser },
-  { label: "Timetable", mobileLabel: "Schedule", path: "/admin/timetable", icon: ClockSquareBoldIcon },
+  { label: "Timetable", mobileLabel: "Schedule", path: "/admin/timetable", icon: ClockCircleLinearIcon },
   { label: "C.T Marks", mobileLabel: "Marks", path: "/admin/marks/daily", icon: ActivityFilledIcon },
 ];
 
 const STUDENT_MOBILE_NAV: NavItem[] = [
   { label: "Dashboard", mobileLabel: "Home", path: "/student", icon: MonitorMobileIcon, exact: true },
-  { label: "Timetable", mobileLabel: "Schedule", path: "/student/timetable", icon: ClockSquareBoldIcon },
+  { label: "Timetable", mobileLabel: "Schedule", path: "/student/timetable", icon: ClockCircleLinearIcon },
   { label: "Worksheets", mobileLabel: "Sheets", path: "/student/worksheets", icon: AddNoteBulkIcon },
   { label: "Marks", mobileLabel: "Marks", path: "/student/marks", icon: ActivityFilledIcon },
 ];
@@ -369,11 +371,11 @@ export default function AppLayout() {
               radius="lg"
               variant="flat"
               size="sm"
-              className="md:hidden bg-slate-100 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-200 shrink-0 w-8.5 h-8.5"
+              className="md:hidden bg-meraki-teal/10 hover:bg-meraki-teal/15 text-meraki-teal dark:bg-teal-950/60 dark:hover:bg-teal-950/80 dark:text-teal-300 border border-meraki-teal/20 dark:border-teal-800/50 shrink-0 w-9 h-9 rounded-xl shadow-2xs transition-all active:scale-95"
               onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
               aria-label="Open Navigation Drawer"
             >
-              {mobileDrawerOpen ? <CloseIcon className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+              {mobileDrawerOpen ? <CloseIcon className="w-4 h-4" /> : <HeroMenuIcon className="w-4.5 h-4.5" />}
             </Button>
 
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
@@ -503,7 +505,7 @@ export default function AppLayout() {
                     key="logout"
                     color="danger"
                     className="text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40"
-                    startContent={<LogOut className="w-4 h-4" />}
+                    startContent={<ForwardIcon className="w-4 h-4" />}
                     onClick={openLogoutModal}
                   >
                     Sign Out
@@ -592,76 +594,134 @@ export default function AppLayout() {
         </nav>
       </div>
 
-      {/* Mobile Slide-Over "More" Drawer (Full Secondary Navigation Sheet) */}
+      {/* Mobile Slide-Over Navigation Drawer */}
       {mobileDrawerOpen && (
-        <div className="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end animate-in fade-in duration-200">
-          <div className="w-[300px] max-w-[85%] bg-meraki-surface dark:bg-zinc-900 h-full p-5 flex flex-col justify-between shadow-2xl border-l border-slate-200/80 dark:border-zinc-800 overflow-y-auto">
-            <div className="space-y-4">
-              {/* Drawer Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-zinc-800">
-                <div className="flex-1 pr-2">
+        <div className="md:hidden fixed inset-0 z-50 bg-slate-950/50 backdrop-blur-sm flex justify-start animate-in fade-in duration-200">
+          <div className="w-[292px] max-w-[84%] bg-meraki-surface dark:bg-zinc-900 h-full flex flex-col shadow-2xl border-r border-slate-200/80 dark:border-zinc-800 rounded-r-3xl overflow-hidden">
+            {/* Pinned Drawer Header + Compact User Card */}
+            <div className="shrink-0 p-4 pb-3 border-b border-slate-100 dark:border-zinc-800/80 bg-gradient-to-b from-slate-50/90 to-white dark:from-zinc-900 dark:to-zinc-900 space-y-3">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex-1 min-w-0 pr-1">
                   <MerakiBrandLogo size="sm" />
                 </div>
                 <Button
                   isIconOnly
                   size="sm"
                   radius="full"
-                  variant="light"
+                  variant="flat"
                   onClick={() => setMobileDrawerOpen(false)}
                   aria-label="Close drawer"
-                  className="text-meraki-muted shrink-0 hover:text-meraki-deep-teal dark:hover:text-white"
+                  className="w-8 h-8 min-w-8 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 hover:text-slate-900 dark:text-zinc-300 dark:hover:text-white shrink-0 cursor-pointer"
                 >
-                  <CloseIcon className="w-4 h-4" />
+                  <CloseIcon className="w-3.5 h-3.5" />
                 </Button>
               </div>
 
-              {/* Grouped Secondary Navigation Links */}
-              <nav className="space-y-4 pr-1">
-                {currentGroups.map((group, gIdx) => (
-                  <div key={gIdx} className="space-y-1">
-                    <p className="text-[10.5px] uppercase font-bold tracking-wider text-meraki-muted dark:text-zinc-500 px-2.5 font-heading">
-                      {group.groupTitle}
-                    </p>
-                    {group.items.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <NavLink
-                          key={item.path}
-                          to={item.path}
-                          end={item.exact}
-                          onClick={() => setMobileDrawerOpen(false)}
-                          className={({ isActive }) =>
-                            `flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-medium transition-colors ${
-                              isActive
-                                ? "bg-meraki-teal/10 text-meraki-teal font-bold dark:bg-teal-950/60 dark:text-teal-300"
-                                : "text-meraki-muted dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800"
-                            }`
-                          }
-                        >
-                          <Icon className="w-4.5 h-4.5 shrink-0" />
-                          <span className="flex-1 truncate text-left">{item.label}</span>
-                          {item.badge && (
-                            <span className="text-[10px] px-2 py-0.5 rounded-full font-bold font-mono bg-meraki-soft-lavender text-meraki-lavender dark:bg-purple-950 dark:text-purple-300">
-                              {item.badge}
-                            </span>
-                          )}
-                        </NavLink>
-                      );
-                    })}
-                  </div>
-                ))}
-              </nav>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileDrawerOpen(false);
+                  navigate(isAdmin ? "/admin/profile" : "/student/profile");
+                }}
+                className="w-full flex items-center gap-2.5 p-2 rounded-2xl bg-slate-100/80 hover:bg-slate-100 dark:bg-zinc-800/70 dark:hover:bg-zinc-800 border border-slate-200/70 dark:border-zinc-700/60 transition-colors cursor-pointer text-left"
+              >
+                <Avatar
+                  size="sm"
+                  src={effectivePhotoUrl}
+                  name={effectiveUserName ? effectiveUserName.charAt(0).toUpperCase() : "M"}
+                  classNames={{
+                    base: "w-8 h-8 text-xs font-bold bg-meraki-teal/15 text-meraki-teal shrink-0",
+                    name: "font-heading font-bold text-xs text-meraki-teal",
+                  }}
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-bold text-meraki-deep-teal dark:text-white truncate font-heading">
+                    {effectiveUserName}
+                  </p>
+                  <p className="text-[10.5px] font-mono text-meraki-muted dark:text-zinc-400 truncate">
+                    {isAdmin ? "Administrator" : `${user?.className || "Class"} • ${user?.batch || "Batch"}`}
+                  </p>
+                </div>
+                <ChevronRightIcon className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 shrink-0" />
+              </button>
             </div>
 
-            {/* Drawer Footer Actions */}
-            <div className="pt-4 border-t border-slate-200/80 dark:border-zinc-800 space-y-2">
+            {/* Scrollable Grouped Navigation Links */}
+            <nav className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-3.5 py-3 space-y-4">
+              {currentGroups.map((group, gIdx) => (
+                <div key={gIdx} className="space-y-1">
+                  <p className="text-[10px] uppercase font-extrabold tracking-widest text-slate-400 dark:text-zinc-500 px-2.5 pb-0.5 font-heading">
+                    {group.groupTitle}
+                  </p>
+                  {group.items.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <NavLink
+                        key={item.path}
+                        to={item.path}
+                        end={item.exact}
+                        onClick={() => setMobileDrawerOpen(false)}
+                        className={({ isActive }) =>
+                          `flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-xs transition-all ${
+                            isActive
+                              ? "bg-meraki-teal/10 text-meraki-teal font-bold dark:bg-teal-950/60 dark:text-teal-300 border border-meraki-teal/20 dark:border-teal-800/40 shadow-2xs"
+                              : "text-slate-600 dark:text-zinc-300 font-medium hover:bg-slate-100/80 dark:hover:bg-zinc-800/70"
+                          }`
+                        }
+                      >
+                        {({ isActive }) => (
+                          <>
+                            <span
+                              className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                                isActive
+                                  ? "bg-meraki-teal text-white shadow-2xs"
+                                  : "bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400"
+                              }`}
+                            >
+                              <Icon className="w-4 h-4 shrink-0" />
+                            </span>
+                            <span className="flex-1 truncate text-left font-heading">
+                              {item.label}
+                            </span>
+                            {item.badge && (
+                              <span className="text-[10px] px-2 py-0.5 rounded-full font-bold font-mono bg-meraki-soft-lavender text-meraki-lavender dark:bg-purple-950 dark:text-purple-300">
+                                {item.badge}
+                              </span>
+                            )}
+                          </>
+                        )}
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              ))}
+            </nav>
+
+            {/* Pinned Drawer Footer Actions */}
+            <div className="shrink-0 p-3.5 pb-[calc(env(safe-area-inset-bottom)+0.875rem)] border-t border-slate-100 dark:border-zinc-800 bg-slate-50/90 dark:bg-zinc-900/95 flex items-center gap-2">
+              <Button
+                isIconOnly
+                size="sm"
+                variant="flat"
+                onPress={toggleTheme}
+                aria-label="Toggle Theme"
+                className="w-10 h-10 rounded-xl bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-zinc-700/80 text-meraki-deep-teal dark:text-amber-400 shrink-0 shadow-2xs cursor-pointer"
+                title={theme === "light" ? "Dark Mode" : "Light Mode"}
+              >
+                {theme === "light" ? (
+                  <MoonFilledIcon className="w-4 h-4" />
+                ) : (
+                  <SunFilledIcon className="w-4 h-4" />
+                )}
+              </Button>
+
               <Button
                 fullWidth
-                variant="light"
+                variant="flat"
                 color="danger"
                 size="sm"
-                className="justify-start text-xs font-bold text-red-600 dark:text-red-400 h-10 px-3 rounded-xl font-heading"
-                startContent={<LogOut className="w-4 h-4" />}
+                className="flex-1 justify-center text-xs font-bold text-rose-600 dark:text-rose-400 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-950/60 h-10 px-3 rounded-xl font-heading border border-rose-200/60 dark:border-rose-900/50 cursor-pointer"
+                startContent={<ForwardIcon className="w-4 h-4" />}
                 onClick={() => {
                   setMobileDrawerOpen(false);
                   openLogoutModal();
@@ -695,7 +755,7 @@ export default function AppLayout() {
             <>
               <ModalHeader className="flex items-center gap-2.5">
                 <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 flex items-center justify-center shrink-0">
-                  <LogOut className="w-4 h-4" />
+                  <ForwardIcon className="w-4 h-4" />
                 </div>
                 <div>
                   <h3 className="text-base font-bold text-meraki-deep-teal dark:text-white font-heading">
@@ -735,7 +795,7 @@ export default function AppLayout() {
                     handleLogout();
                   }}
                   className="sm:w-auto h-10 rounded-xl font-bold bg-rose-600 hover:bg-rose-700 text-white text-xs font-heading border-none shadow-xs cursor-pointer"
-                  startContent={<LogOut className="w-3.5 h-3.5" />}
+                  startContent={<ForwardIcon className="w-3.5 h-3.5" />}
                 >
                   Sign Out
                 </Button>

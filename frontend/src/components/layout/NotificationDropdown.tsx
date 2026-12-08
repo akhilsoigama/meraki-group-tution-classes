@@ -9,21 +9,21 @@ import {
   Divider,
 } from "@heroui/react";
 import {
-  Bell,
-  CheckCheck,
-  CreditCard,
-  Receipt,
-  HelpCircle,
-  Calendar,
-  Sparkles,
-  AlertCircle,
-  Info,
-  ChevronRight,
-  Check,
-  CheckCircle2,
-  XCircle,
-  Clock,
-} from "lucide-react";
+  HeroBellIcon as Bell,
+  HeroCheckDoubleIcon as CheckCheck,
+  HeroScaleIcon as CreditCard,
+  HeroReceiptIcon as Receipt,
+  HeroHelpCircleIcon as HelpCircle,
+  HeroCalendarIcon as Calendar,
+  HeroSparklesIcon as Sparkles,
+  HeroAlertCircleIcon as AlertCircle,
+  HeroInfoIcon as Info,
+  HeroChevronRightIcon as ChevronRight,
+  HeroCheckIcon as Check,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroCloseCircleIcon as XCircle,
+  HeroClockIcon as Clock,
+} from "../common/HeroIcons";
 import { useQueriesQuery } from "../../features/admin/queries/queries.queries";
 import { useFeesQuery } from "../../features/admin/fees/fees.queries";
 import { useExpensesQuery } from "../../features/admin/expenses/expenses.queries";

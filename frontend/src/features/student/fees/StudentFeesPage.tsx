@@ -13,18 +13,18 @@ import {
   Skeleton,
 } from "@heroui/react";
 import {
-  CreditCard,
-  FileText,
-  CheckCircle2,
-  ShieldCheck,
-  Printer,
-  AlertTriangle,
-  Clock,
-  QrCode,
-  Copy,
-  Check,
-  ExternalLink,
-} from "lucide-react";
+  HeroScaleIcon as CreditCard,
+  HeroFileTextIcon as FileText,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroShieldIcon as ShieldCheck,
+  HeroPrinterIcon as Printer,
+  HeroWarningIcon as AlertTriangle,
+  HeroClockIcon as Clock,
+  HeroGridIcon as QrCode,
+  HeroCopyIcon as Copy,
+  HeroCheckIcon as Check,
+  HeroLinkIcon as ExternalLink,
+} from "../../../components/common/HeroIcons";
 import { QRCodeSVG } from "qrcode.react";
 import { toast } from "sonner";
 import { getSession } from "../../../lib/auth";

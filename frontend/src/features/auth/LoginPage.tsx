@@ -5,15 +5,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { Checkbox } from "@heroui/react";
 import {
-  Smartphone,
-  Lock,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  KeyRound,
-  Mail,
-  ArrowLeft,
-} from "lucide-react";
+  HeroPhoneIcon as Smartphone,
+  HeroLockIcon as Lock,
+  HeroEyeIcon as Eye,
+  HeroEyeOffIcon as EyeOff,
+  HeroArrowRightIcon as ArrowRight,
+  HeroKeyIcon as KeyRound,
+  HeroMailIcon as Mail,
+  HeroArrowLeftIcon as ArrowLeft,
+} from "../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { setSession } from "../../lib/auth";
 import { api } from "../../lib/api";

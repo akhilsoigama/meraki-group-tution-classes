@@ -1,6 +1,9 @@
 import React from "react";
 import { Card, CardBody, Skeleton, Button } from "@heroui/react";
-import { RotateCcw, HelpCircle } from "lucide-react";
+import {
+  HeroRefreshIcon as RotateCcw,
+  HeroHelpCircleIcon as HelpCircle,
+} from "../../../../components/common/HeroIcons";
 import { CommonPagination, usePagination } from "../../../../components/common";
 import { AdminQueryItem } from "../queries.types";
 import { AdminQueryCard } from "./AdminQueryCard";

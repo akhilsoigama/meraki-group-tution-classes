@@ -14,15 +14,15 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  FileText,
-  Upload,
-  Eye,
-  Download,
-  Trash2,
-  Camera,
-  ChevronRight,
-  Check,
-} from "lucide-react";
+  HeroFileTextIcon as FileText,
+  HeroUploadIcon as Upload,
+  HeroEyeIcon as Eye,
+  HeroDownloadIcon as Download,
+  HeroDeleteIcon as Trash2,
+  HeroCameraIcon as Camera,
+  HeroChevronRightIcon as ChevronRight,
+  HeroCheckIcon as Check,
+} from "../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { SEOHead } from "../../../components/common/SEOHead";
 import {

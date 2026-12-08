@@ -1,7 +1,12 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useDisclosure, Chip, Button } from "@heroui/react";
-import { Calendar, Plus, CheckCircle2, Clock } from "lucide-react";
+import {
+  HeroCalendarIcon as Calendar,
+  HeroPlusIcon as Plus,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroClockIcon as Clock,
+} from "../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import {
   attendanceQueryKeys,
@@ -337,7 +342,7 @@ export default function AttendanceManagerPage() {
   const holidayReason = currentStdOverview?.holidayReason;
 
   return (
-    <div className="space-y-4 pb-24 animate-page-enter">
+    <div className="space-y-3 sm:space-y-4 pb-4 animate-page-enter">
       <SEOHead
         title="Attendance Manager & Sessions"
         description="Daily standard-wise student attendance register with visual session cards and analytics."
@@ -511,7 +516,7 @@ export default function AttendanceManagerPage() {
         />
       ) : (
         /* Level 2: Detailed Roster for Selected Session */
-        <div className="space-y-4 pt-1">
+        <div className="space-y-3 sm:space-y-4 pt-0.5">
           {/* Breadcrumb Navigation Header */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-3.5 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-2xs">
             {/* Tier 1: Back to Sessions + Session Details */}

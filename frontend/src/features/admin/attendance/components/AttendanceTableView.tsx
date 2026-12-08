@@ -1,6 +1,6 @@
 import React, { useMemo } from "react";
 import { Button, Chip } from "@heroui/react";
-import { GraduationCap } from "lucide-react";
+import { HeroGraduationIcon as GraduationCap } from "../../../../components/common/HeroIcons";
 import {
   CommonTableView,
   TableColumnConfig,

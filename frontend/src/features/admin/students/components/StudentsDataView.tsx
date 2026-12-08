@@ -10,15 +10,15 @@ import {
   Skeleton,
 } from "@heroui/react";
 import {
-  Phone,
-  School,
-  Calendar,
-  Award,
-  MapPin,
-  UserCheck,
-  MessageCircle,
-  GraduationCap,
-} from "lucide-react";
+  HeroPhoneIcon as Phone,
+  HeroBuildingIcon as School,
+  HeroCalendarIcon as Calendar,
+  HeroSparklesIcon as Award,
+  HeroMapPinIcon as MapPin,
+  HeroCheckCircleIcon as UserCheck,
+  HeroHelpCircleIcon as MessageCircle,
+  HeroGraduationIcon as GraduationCap,
+} from "../../../../components/common/HeroIcons";
 import { EllipsisIcon, EditIcon, DeleteIcon, Plus, User } from "@heroui/shared-icons";
 import { StudentItem, formatDateDMY } from "../students.types";
 
@@ -384,139 +384,9 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
   // ==========================================================
   return (
     <div className="space-y-3">
-      {/* 2A. Mobile Dense List View (strictly for < 768px screens to avoid awkward column compression) */}
-      <div className="space-y-3 block md:hidden">
-        {students.map((student) => {
-          const isInactive = student.status === "INACTIVE";
-          const attendancePct = student.attendancePct ?? 100;
-          const isAttendanceGood = attendancePct >= 75;
-
-          return (
-            <div
-              key={`mob-tbl-${student.id}`}
-              className="p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 shadow-2xs space-y-3"
-            >
-              <div className="flex items-center justify-between gap-2.5">
-                <div className="flex items-center gap-3 min-w-0">
-                  <Avatar
-                    src={student.photoUrl || undefined}
-                    name={student.name ? student.name.charAt(0).toUpperCase() : "S"}
-                    size="sm"
-                    className="w-10 h-10 rounded-xl bg-meraki-teal/15 text-meraki-teal dark:bg-meraki-teal/20 font-bold font-heading text-xs shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <span className="font-bold text-sm text-zinc-900 dark:text-white block font-heading truncate">
-                      {student.name}
-                    </span>
-                    <span className="font-mono text-xs text-zinc-500 dark:text-zinc-400 block mt-0.5">
-                      Roll {student.rollNo} • Class {student.className} ({student.batch})
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-heading font-bold select-none ${
-                      isInactive
-                        ? "bg-amber-100 text-amber-900 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80"
-                        : "bg-emerald-100 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80"
-                    }`}
-                  >
-                    <span className={`w-1.5 h-1.5 rounded-full ${isInactive ? "bg-amber-500" : "bg-emerald-500"}`} />
-                    <span>{isInactive ? "Inactive" : "Active"}</span>
-                  </span>
-
-                  <Dropdown placement="bottom-end">
-                    <DropdownTrigger>
-                      <Button
-                        isIconOnly
-                        size="sm"
-                        variant="light"
-                        className="w-7 h-7 min-w-7 text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 rounded-lg cursor-pointer"
-                      >
-                        <EllipsisIcon width={16} height={16} />
-                      </Button>
-                    </DropdownTrigger>
-                    <DropdownMenu aria-label="Row Actions">
-                      <DropdownItem
-                        key="edit"
-                        startContent={<EditIcon width={14} height={14} className="text-zinc-500" />}
-                        onPress={() => onEdit(student)}
-                      >
-                        Edit Profile
-                      </DropdownItem>
-                      <DropdownItem
-                        key="toggle"
-                        className={onToggleStatus ? "" : "hidden"}
-                        startContent={
-                          <UserCheck
-                            size={14}
-                            className={isInactive ? "text-emerald-500" : "text-amber-500"}
-                          />
-                        }
-                        onPress={() => onToggleStatus && onToggleStatus(student)}
-                      >
-                        {isInactive ? "Mark as Active" : "Mark as Inactive"}
-                      </DropdownItem>
-                      <DropdownItem
-                        key="delete"
-                        color="danger"
-                        className="text-danger"
-                        startContent={<DeleteIcon width={14} height={14} />}
-                        onPress={() => onDelete(student)}
-                      >
-                        Remove Student
-                      </DropdownItem>
-                    </DropdownMenu>
-                  </Dropdown>
-                </div>
-              </div>
-
-              {/* Dense Details Row */}
-              <div className="grid grid-cols-2 gap-2 pt-2.5 border-t border-slate-100 dark:border-zinc-800 text-xs font-mono">
-                <div className="truncate">
-                  <span className="text-zinc-500 dark:text-zinc-400 block text-[11px] font-sans">Fee Plan:</span>
-                  <span className="font-bold text-zinc-800 dark:text-zinc-200 text-xs">
-                    {student.paymentPlan === "2_MONTHS" ? "₹3,600 / 2 Mo" : "₹1,800 / Mo"}
-                  </span>
-                </div>
-                <div className="truncate">
-                  <span className="text-zinc-500 dark:text-zinc-400 block text-[11px] font-sans">Attendance:</span>
-                  <span className={`font-bold text-xs ${isAttendanceGood ? "text-emerald-700 dark:text-emerald-400" : "text-rose-700 dark:text-rose-400"}`}>
-                    {attendancePct}% ({isAttendanceGood ? "Good" : "Alert"})
-                  </span>
-                </div>
-              </div>
-
-              {/* Mobile Contact Quick Actions */}
-              <div className="flex items-center gap-2 pt-1 text-xs font-mono">
-                <a
-                  href={`tel:${student.phone}`}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-bold border border-slate-200/80 dark:border-zinc-700"
-                >
-                  <Phone size={12} className="text-meraki-teal" />
-                  <span className="truncate">{student.phone}</span>
-                </a>
-                {student.parentPhone && (
-                  <a
-                    href={`https://wa.me/91${student.parentPhone.replace(/\D/g, "")}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 text-xs font-bold border border-emerald-200 dark:border-emerald-800/60"
-                  >
-                    <MessageCircle size={13} className="text-emerald-600" />
-                    <span className="truncate">WhatsApp</span>
-                  </a>
-                )}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* 2B. Desktop Professional Data Table with Confined Horizontal Scroll Container */}
-      <div className="hidden md:block rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
-        <div className="overflow-x-auto">
+      {/* Responsive Data Table with Confined Horizontal Scroll Container (Mobile + Desktop) */}
+      <div className="rounded-2xl border border-slate-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-2xs overflow-hidden">
+        <div className="overflow-x-auto touch-pan-x">
           <table className="w-full min-w-[1060px] text-left text-xs">
             {/* Header */}
             <thead className="bg-slate-50/90 dark:bg-zinc-800/60 border-b border-slate-200/80 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 uppercase font-heading font-bold text-xs tracking-wider select-none">

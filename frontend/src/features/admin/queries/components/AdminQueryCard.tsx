@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import { Card, CardHeader, CardBody, Divider, Button, Avatar, Chip } from "@heroui/react";
-import { Paperclip, X, Send } from "lucide-react";
+import {
+  HeroPaperclipIcon as Paperclip,
+  HeroCloseIcon as X,
+  HeroSendIcon as Send,
+} from "../../../../components/common/HeroIcons";
 import { formatDateDMY } from "@meraki/shared";
 import {
   CommonTextarea,

@@ -1,6 +1,9 @@
 import React from "react";
 import { Skeleton, Button, Chip } from "@heroui/react";
-import { MessageCircle, GraduationCap } from "lucide-react";
+import {
+  HeroHelpCircleIcon as MessageCircle,
+  HeroGraduationIcon as GraduationCap,
+} from "../../../../components/common/HeroIcons";
 import { StudentAttendanceItem, AttendanceStatus } from "../attendance.types";
 
 export interface AttendanceCardViewProps {
@@ -53,7 +56,7 @@ export const AttendanceCardView: React.FC<AttendanceCardViewProps> = ({
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 select-none">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-4 select-none">
       {students.map((student) => {
         const cur = attendanceMap[student.id]?.status || "PRESENT";
         const remark = attendanceMap[student.id]?.remark || "";
@@ -61,7 +64,7 @@ export const AttendanceCardView: React.FC<AttendanceCardViewProps> = ({
         return (
           <div
             key={student.id}
-            className={`flex flex-col justify-between p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-zinc-900 border transition-all duration-150 shadow-2xs ${
+            className={`flex flex-col justify-between p-3 sm:p-4 rounded-2xl bg-white dark:bg-zinc-900 border transition-all duration-150 shadow-2xs ${
               cur === "PRESENT"
                 ? "border-emerald-200/90 dark:border-emerald-900/50 hover:border-emerald-300"
                 : cur === "ABSENT"
@@ -69,7 +72,7 @@ export const AttendanceCardView: React.FC<AttendanceCardViewProps> = ({
                 : "border-amber-200/90 dark:border-amber-900/50 hover:border-amber-300 bg-amber-50/20 dark:bg-amber-950/10"
             }`}
           >
-            <div className="space-y-3">
+            <div className="space-y-2.5 sm:space-y-3">
               {/* Identity Header (Name & Roll No Only) */}
               <div className="flex items-start justify-between gap-2.5">
                 <div className="min-w-0 flex-1">

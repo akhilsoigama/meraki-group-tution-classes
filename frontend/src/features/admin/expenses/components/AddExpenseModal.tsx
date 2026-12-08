@@ -1,5 +1,8 @@
 import React, { useState, useEffect } from "react";
-import { Receipt, Check } from "lucide-react";
+import {
+  HeroReceiptIcon as Receipt,
+  HeroCheckIcon as Check,
+} from "../../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import {
   CommonModal,

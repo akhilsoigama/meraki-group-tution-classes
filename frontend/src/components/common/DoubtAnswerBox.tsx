@@ -1,6 +1,12 @@
 import React, { useState } from "react";
 import { Button } from "@heroui/react";
-import { FileText, Image as ImageIcon, Eye, Sparkles, CheckCircle2 } from "lucide-react";
+import {
+  HeroFileTextIcon as FileText,
+  HeroImageIcon as ImageIcon,
+  HeroEyeIcon as Eye,
+  HeroSparklesIcon as Sparkles,
+  HeroCheckCircleIcon as CheckCircle2,
+} from "./HeroIcons";
 import { formatDateDMY } from "@meraki/shared";
 import DocumentPreviewModal from "./DocumentPreviewModal";
 

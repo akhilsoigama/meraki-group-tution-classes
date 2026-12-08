@@ -1,6 +1,10 @@
 import React, { useState, useMemo } from "react";
 import { Button, Chip } from "@heroui/react";
-import { ChevronUp, HelpCircle, Plus } from "lucide-react";
+import {
+  HeroChevronUpIcon as ChevronUp,
+  HeroHelpCircleIcon as HelpCircle,
+  HeroPlusIcon as Plus,
+} from "../../../components/common/HeroIcons";
 import { getSession } from "../../../lib/auth";
 import { useStudentQueriesQuery, useSubmitStudentQueryMutation } from "./queries.queries";
 import { SubmitQueryDTO } from "./queries.types";

@@ -10,17 +10,17 @@ import {
   Chip,
 } from "@heroui/react";
 import {
-  FileText,
-  Download,
-  ExternalLink,
-  Printer,
-  ZoomIn,
-  ZoomOut,
-  RotateCw,
-  RotateCcw,
-  X,
-  FileQuestion,
-} from "lucide-react";
+  HeroFileTextIcon as FileText,
+  HeroDownloadIcon as Download,
+  HeroLinkIcon as ExternalLink,
+  HeroPrinterIcon as Printer,
+  HeroZoomInIcon as ZoomIn,
+  HeroZoomOutIcon as ZoomOut,
+  HeroRefreshIcon as RotateCw,
+  HeroRefreshIcon as RotateCcw,
+  HeroCloseIcon as X,
+  HeroHelpCircleIcon as FileQuestion,
+} from "./HeroIcons";
 import { toast } from "sonner";
 
 export interface DocumentPreviewModalProps {

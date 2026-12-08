@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@heroicons/react": "^2.2.0",
     "@heroui/react": "^2.4.8",
     "@heroui/shared-icons": "2.1.10",
     "@hookform/resolvers": "^3.9.0",

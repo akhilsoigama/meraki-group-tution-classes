@@ -1,12 +1,12 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Avatar, Button, Checkbox, Chip } from "@heroui/react";
 import {
-  GraduationCap,
-  ArrowRight,
-  Users,
-  CheckCircle2,
-  AlertTriangle,
-} from "lucide-react";
+  HeroGraduationIcon as GraduationCap,
+  HeroArrowRightIcon as ArrowRight,
+  HeroUsersIcon as Users,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroWarningIcon as AlertTriangle,
+} from "../../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { studentsApi } from "../students.api";
 import { StudentItem } from "../students.types";

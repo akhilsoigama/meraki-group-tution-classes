@@ -55,3 +55,4 @@ export { DoubtFilterBar } from "./DoubtFilterBar";
 export { DoubtAnswerBox } from "./DoubtAnswerBox";
 export { CommonPagination, usePagination } from "./CommonPagination";
 export type { DoubtStatusTab } from "./DoubtFilterBar";
+export * from "./HeroIcons";

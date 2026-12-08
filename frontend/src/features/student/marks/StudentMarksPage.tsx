@@ -1,6 +1,11 @@
 import React, { useMemo, useState, useCallback } from "react";
 import { Card, CardBody, Button, Skeleton } from "@heroui/react";
-import { TrendingUp, Printer, Calendar, FileText } from "lucide-react";
+import {
+  HeroTrendingIcon as TrendingUp,
+  HeroPrinterIcon as Printer,
+  HeroCalendarIcon as Calendar,
+  HeroFileTextIcon as FileText,
+} from "../../../components/common/HeroIcons";
 import { formatDateDMY } from "@meraki/shared";
 import { getSession } from "../../../lib/auth";
 import { useStudentMarksQuery } from "./marks.queries";

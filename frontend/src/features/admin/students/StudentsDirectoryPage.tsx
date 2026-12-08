@@ -1,7 +1,10 @@
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pagination } from "@heroui/react";
-import { LayoutGrid, List } from "lucide-react";
+import {
+  HeroGridIcon as LayoutGrid,
+  HeroListIcon as List,
+} from "../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { studentsApi } from "./students.api";
 import { studentQueryKeys, useStudentsQuery } from "./students.queries";

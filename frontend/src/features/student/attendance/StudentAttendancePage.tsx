@@ -1,6 +1,12 @@
 import React, { useState, useMemo } from "react";
 import { Card, CardBody, Skeleton, Tabs, Tab, Chip } from "@heroui/react";
-import { Calendar, CheckCircle2, Clock, XCircle, GraduationCap } from "lucide-react";
+import {
+  HeroCalendarIcon as Calendar,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroClockIcon as Clock,
+  HeroCloseCircleIcon as XCircle,
+  HeroGraduationIcon as GraduationCap,
+} from "../../../components/common/HeroIcons";
 import { getSession } from "../../../lib/auth";
 import { useStudentAttendanceQuery } from "./attendance.queries";
 import { CommonTableView, CommonPagination, usePagination } from "../../../components/common";

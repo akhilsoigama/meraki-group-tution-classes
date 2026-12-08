@@ -1,6 +1,9 @@
 import React, { useState, useMemo } from "react";
 import { Skeleton } from "@heroui/react";
-import { Calendar, ChevronRight } from "lucide-react";
+import {
+  HeroCalendarIcon as Calendar,
+  HeroChevronRightIcon as ChevronRight,
+} from "../../../../components/common/HeroIcons";
 import { AttendanceSessionSummaryItem, formatDateDMY } from "../attendance.types";
 import {
   PrimaryActionButton,

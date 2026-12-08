@@ -1,6 +1,10 @@
 import React, { useState } from "react";
 import { Card, CardHeader, CardBody, Divider, Button, Tabs, Tab, Chip } from "@heroui/react";
-import { Plus, Send, Zap } from "lucide-react";
+import {
+  HeroPlusIcon as Plus,
+  HeroSendIcon as Send,
+  HeroZapIcon as Zap,
+} from "../../../../components/common/HeroIcons";
 import { toast } from "sonner";
 import { CommonInput, CommonSelect, CommonTextarea } from "../../../../components/common";
 import { createQuerySchema } from "../queries.schema";

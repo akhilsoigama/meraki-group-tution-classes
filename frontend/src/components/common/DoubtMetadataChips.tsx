@@ -1,6 +1,12 @@
 import React from "react";
 import { Chip } from "@heroui/react";
-import { BookOpen, FileText, Zap, CheckCircle2, Clock } from "lucide-react";
+import {
+  HeroBookIcon as BookOpen,
+  HeroFileTextIcon as FileText,
+  HeroZapIcon as Zap,
+  HeroCheckCircleIcon as CheckCircle2,
+  HeroClockIcon as Clock,
+} from "./HeroIcons";
 
 interface DoubtMetadataChipsProps {
   subject: string;

@@ -12,12 +12,12 @@ import {
   TableCell,
 } from "@heroui/react";
 import {
-  Search,
-  X,
-  LayoutGrid,
-  Table2,
-  FileText,
-} from "lucide-react";
+  HeroSearchIcon as Search,
+  HeroCloseIcon as X,
+  HeroGridIcon as LayoutGrid,
+  HeroListIcon as Table2,
+  HeroFileTextIcon as FileText,
+} from "./HeroIcons";
 import { TableColumn, ViewMode, FilterOption } from "@meraki/shared";
 import { CommonPagination, usePagination } from "./CommonPagination";
 
