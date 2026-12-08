@@ -114,12 +114,9 @@ await app.register(compress, {
 // Health checks (/health) and static assets are exempted to allow raw benchmark and monitoring
 app.addHook("onRequest", tokenBucketRateLimit);
 
-// Layer 4: Cryptographic JWT Authentication
+// Layer 4: Cryptographic JWT Authentication (tokens expire only on explicit logout)
 await app.register(jwt, {
   secret: process.env.JWT_SECRET as string,
-  sign: {
-    expiresIn: "24h",
-  },
 });
 
 // Layer 5: Multipart & Static Assets

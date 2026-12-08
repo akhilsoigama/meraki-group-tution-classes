@@ -160,7 +160,7 @@ export default function LoginPage() {
       setSession(result.token, result.user);
       toast.success(`Welcome back, ${result.user.name}`);
 
-      if (result.user.role === "ADMIN" || result.user.role === "TEACHER") {
+      if (result.user.role === "ADMIN" || result.user.role === "STUDENT") {
         navigate("/admin", { replace: true });
       } else {
         navigate("/student", { replace: true });

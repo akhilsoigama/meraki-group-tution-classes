@@ -66,8 +66,8 @@ export const authRouter = router({
           email: user.email,
         };
 
-        const expiresIn = validated.rememberMe === false ? "24h" : "30d";
-        const token = ctx.req.server.jwt.sign(payload, { expiresIn });
+        // Tokens remain valid until explicit logout (no automatic time-based expiration)
+        const token = ctx.req.server.jwt.sign(payload);
 
         return {
           success: true,
@@ -76,7 +76,7 @@ export const authRouter = router({
             ...payload,
             photoUrl: user.photoUrl,
           },
-          expiresIn,
+          expiresIn: null,
         };
       } catch (err: any) {
         if (err instanceof TRPCError) throw err;
@@ -130,12 +130,12 @@ export const authRouter = router({
       return await authService.changePassword(ctx.user.id, oldPassword, newPassword, ctx.user.role);
     }),
 
-  // Mutation: Invalidate session / blacklist token
+  // Mutation: Invalidate session / blacklist token until explicit revocation
   logout: protectedProcedure.mutation(async ({ ctx }) => {
     const authHeader = ctx.req.headers.authorization;
     if (authHeader && authHeader.startsWith("Bearer ")) {
       const token = authHeader.substring(7);
-      await cacheManager.blacklistToken(token, 86400);
+      await cacheManager.blacklistToken(token, 315360000);
     }
     return { success: true, message: "Logged out successfully" };
   }),
