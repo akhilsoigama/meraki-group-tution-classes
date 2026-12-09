@@ -7,6 +7,7 @@ import {
   validateResetPasswordOtpCompiler,
 } from "./auth.validator.js";
 import { cacheManager } from "../../core/redis.js";
+import { AUTH_COOKIE_NAME, extractAuthToken, getAuthCookieOptions } from "../../core/security.js";
 import { AuthJWTPayload } from "../../types/index.js";
 
 function extractAuthErrorMessage(err: any, fallback: string): string {
@@ -54,11 +55,14 @@ export const authRouter = router({
             ? user.photoUrl
             : undefined;
 
+        const sid = user.role === "STUDENT" ? await authService.createActiveSession(user.id) : undefined;
+
         const payload: AuthJWTPayload = {
           id: user.id,
           name: user.name,
           phone: user.phone,
           role: user.role,
+          ...(sid ? { sid } : {}),
           className: user.className,
           batch: user.batch,
           rollNo: user.rollNo,
@@ -68,12 +72,20 @@ export const authRouter = router({
 
         // Tokens remain valid until explicit logout (no automatic time-based expiration)
         const token = ctx.req.server.jwt.sign(payload);
+        const rememberMe = validated.rememberMe ?? true;
+        const thirtyDaysSeconds = 60 * 60 * 24 * 30;
 
+        ctx.res.setCookie(
+          AUTH_COOKIE_NAME,
+          token,
+          getAuthCookieOptions(ctx.req, rememberMe ? thirtyDaysSeconds : undefined)
+        );
+
+        const { sid: _hiddenSid, ...publicUser } = payload;
         return {
           success: true,
-          token,
           user: {
-            ...payload,
+            ...publicUser,
             photoUrl: user.photoUrl,
           },
           expiresIn: null,
@@ -130,13 +142,16 @@ export const authRouter = router({
       return await authService.changePassword(ctx.user.id, oldPassword, newPassword, ctx.user.role);
     }),
 
-  // Mutation: Invalidate session / blacklist token until explicit revocation
+  // Mutation: Invalidate session / blacklist token and clear HttpOnly cookie
   logout: protectedProcedure.mutation(async ({ ctx }) => {
-    const authHeader = ctx.req.headers.authorization;
-    if (authHeader && authHeader.startsWith("Bearer ")) {
-      const token = authHeader.substring(7);
+    if (ctx.user.role === "STUDENT") {
+      await authService.clearActiveSession(ctx.user.id);
+    }
+    const token = extractAuthToken(ctx.req);
+    if (token) {
       await cacheManager.blacklistToken(token, 315360000);
     }
+    ctx.res.clearCookie(AUTH_COOKIE_NAME, getAuthCookieOptions(ctx.req));
     return { success: true, message: "Logged out successfully" };
   }),
 

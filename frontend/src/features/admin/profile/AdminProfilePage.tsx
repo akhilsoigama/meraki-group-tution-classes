@@ -31,7 +31,7 @@ import { CommonInput } from "../../../components/common";
 import { CommonFileDropzone } from "../../../components/common";
 
 export default function AdminProfilePage() {
-  const { user, token } = getSession();
+  const { user } = getSession();
   const [activeTab, setActiveTab] = useState<string>("personal");
   const [, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -88,8 +88,8 @@ export default function AdminProfilePage() {
         setEmail(resolvedEmail);
         setPhotoUrl(resolvedPhoto);
 
-        if (user && token) {
-          setSession(token, {
+        if (user) {
+          setSession({
             ...user,
             name: resolvedName,
             phone: resolvedPhone,
@@ -127,8 +127,8 @@ export default function AdminProfilePage() {
 
       if (res.success && res.profile) {
         toast.success("Profile updated successfully!");
-        if (user && token) {
-          setSession(token, {
+        if (user) {
+          setSession({
             ...user,
             name: res.profile.name,
             phone: res.profile.phone,

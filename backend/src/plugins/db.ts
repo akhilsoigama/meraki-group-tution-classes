@@ -27,6 +27,7 @@ export async function initDbColumns() {
     await pool.query(`
       ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS email VARCHAR(150);
+      ALTER TABLE users ADD COLUMN IF NOT EXISTS active_session_id VARCHAR(64);
       ALTER TABLE students DROP CONSTRAINT IF EXISTS students_roll_no_unique;
       ALTER TABLE students DROP CONSTRAINT IF EXISTS students_roll_no_key;
       ALTER TABLE students ADD COLUMN IF NOT EXISTS dob DATE;

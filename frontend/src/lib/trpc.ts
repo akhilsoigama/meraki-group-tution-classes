@@ -18,7 +18,10 @@ export const trpc = createTRPCProxyClient<AppRouter>({
       maxURLLength: 2048,
       maxItems: 3, // Safely caps batch items per request to avoid giant headers and URL overflow
       async fetch(url, options) {
-        const res = await globalThis.fetch(url, options);
+        const res = await globalThis.fetch(url, {
+          ...options,
+          credentials: "include",
+        });
         if (res.status === 401 && typeof window !== "undefined") {
           const reqUrl = String(url);
           if (!reqUrl.includes("auth.login")) {
@@ -29,20 +32,6 @@ export const trpc = createTRPCProxyClient<AppRouter>({
           }
         }
         return res;
-      },
-      headers() {
-        const token = localStorage.getItem("coaching_token") || localStorage.getItem("meraki_token");
-        if (token && token.length > 2048) {
-          console.warn("[tRPC] Purging bloated token (>2KB) to prevent 431 header overflow.");
-          localStorage.removeItem("coaching_token");
-          localStorage.removeItem("meraki_token");
-          return {};
-        }
-        return token
-          ? {
-            Authorization: `Bearer ${token}`,
-          }
-          : {};
       },
     }),
   ],

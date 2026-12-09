@@ -1,9 +1,6 @@
-import { useState, type FormEvent } from "react";
+import { useState, type FormEvent, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
-import { useForm, Controller } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import * as z from "zod";
-import { Checkbox } from "@heroui/react";
+import type { User } from "@meraki/shared";
 import {
   HeroPhoneIcon as Smartphone,
   HeroLockIcon as Lock,
@@ -15,28 +12,79 @@ import {
   HeroArrowLeftIcon as ArrowLeft,
 } from "../../components/common/HeroIcons";
 import { toast } from "sonner";
-import { setSession, getSession } from "../../lib/auth";
-import { api } from "../../lib/api";
-import {
-  CommonInput,
-  CommonButton,
-  MerakiBrandLogo,
-} from "../../components/common";
+import { setSession } from "../../lib/auth";
+import { trpc } from "../../lib/trpc";
+import MerakiBrandLogo from "../../components/common/MerakiBrandLogo";
 
-const loginSchema = z.object({
-  phone: z
-    .string()
-    .min(10, "Please enter your 10-digit registered mobile number")
-    .max(15, "Mobile number is too long"),
-  password: z.string().min(4, "Password must be at least 4 characters"),
-});
-
-type LoginFormData = z.infer<typeof loginSchema>;
 type AuthViewMode = "LOGIN" | "FORGOT_REQUEST" | "FORGOT_VERIFY";
+
+interface LoginFieldProps {
+  id: string;
+  label: string;
+  placeholder: string;
+  type?: string;
+  autoComplete?: string;
+  value: string;
+  onChange: (value: string) => void;
+  startContent?: ReactNode;
+  endContent?: ReactNode;
+  error?: string;
+  maxLength?: number;
+}
+
+function LoginField({
+  id,
+  label,
+  placeholder,
+  type = "text",
+  autoComplete,
+  value,
+  onChange,
+  startContent,
+  endContent,
+  error,
+  maxLength,
+}: LoginFieldProps) {
+  return (
+    <div className="flex flex-col gap-2">
+      <label
+        htmlFor={id}
+        className="text-xs font-bold text-meraki-deep-teal dark:text-zinc-200 font-heading"
+      >
+        {label}
+      </label>
+      <div
+        className={`flex items-center gap-3 rounded-xl h-11 px-4 border transition-colors shadow-2xs ${
+          error
+            ? "bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800"
+            : "bg-slate-100 hover:bg-slate-200/80 focus-within:bg-white dark:bg-zinc-800/90 dark:hover:bg-zinc-700/80 border-slate-200/80 dark:border-zinc-700/80 focus-within:border-meraki-teal"
+        }`}
+      >
+        {startContent}
+        <input
+          id={id}
+          type={type}
+          autoComplete={autoComplete}
+          placeholder={placeholder}
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          maxLength={maxLength}
+          className="flex-1 min-w-0 bg-transparent text-sm font-medium text-meraki-text dark:text-zinc-100 placeholder:text-meraki-muted/60 dark:placeholder:text-zinc-500 focus:outline-none"
+        />
+        {endContent}
+      </div>
+      {error && <p className="text-[11px] font-medium text-rose-500">{error}</p>}
+    </div>
+  );
+}
 
 export default function LoginPage() {
   const navigate = useNavigate();
   const [authMode, setAuthMode] = useState<AuthViewMode>("LOGIN");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [phoneError, setPhoneError] = useState<string | undefined>();
+  const [passwordError, setPasswordError] = useState<string | undefined>();
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
@@ -50,23 +98,9 @@ export default function LoginPage() {
   const [contactAdminMessage, setContactAdminMessage] = useState<string | null>(null);
   const [isForgotSubmitting, setIsForgotSubmitting] = useState(false);
 
-  const {
-    control,
-    handleSubmit,
-    getValues,
-    setValue,
-    formState: { errors },
-  } = useForm<LoginFormData>({
-    resolver: zodResolver(loginSchema),
-    defaultValues: {
-      phone: "",
-      password: "",
-    },
-  });
-
   const openForgotFlow = () => {
     setAuthMode("FORGOT_REQUEST");
-    setForgotPhone(getValues("phone")?.trim() || "");
+    setForgotPhone(phone.trim());
     setForgotOtp("");
     setForgotNewPassword("");
     setForgotConfirmPassword("");
@@ -94,14 +128,14 @@ export default function LoginPage() {
     setIsForgotSubmitting(true);
     setContactAdminMessage(null);
     try {
-      const res = await api.auth.requestPasswordReset(cleanedPhone);
-      if (res.data.delivery === "CONTACT_ADMIN") {
-        setContactAdminMessage(res.data.message);
-        toast.info(res.data.message);
+      const res = await trpc.auth.requestPasswordReset.mutate({ phone: cleanedPhone });
+      if (res.delivery === "CONTACT_ADMIN") {
+        setContactAdminMessage(res.message);
+        toast.info(res.message);
       } else {
-        setMaskedEmail(res.data.maskedEmail ?? null);
+        setMaskedEmail(res.maskedEmail ?? null);
         setAuthMode("FORGOT_VERIFY");
-        toast.success(res.data.message);
+        toast.success(res.message);
       }
     } catch (err: unknown) {
       const msg =
@@ -134,14 +168,14 @@ export default function LoginPage() {
 
     setIsForgotSubmitting(true);
     try {
-      await api.auth.resetPasswordWithOtp({
+      await trpc.auth.resetPasswordWithOtp.mutate({
         phone: cleanedPhone,
         otp: cleanedOtp,
         newPassword: forgotNewPassword,
       });
       toast.success("Password reset successfully! Please sign in with your new password.");
-      setValue("phone", cleanedPhone);
-      setValue("password", "");
+      setPhone(cleanedPhone);
+      setPassword("");
       returnToLogin();
     } catch (err: unknown) {
       const msg =
@@ -152,15 +186,43 @@ export default function LoginPage() {
     }
   };
 
-  const onSubmit = async (data: LoginFormData) => {
+  const handleLoginSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const trimmedPhone = phone.trim();
+    let hasError = false;
+
+    if (trimmedPhone.length < 10) {
+      setPhoneError("Please enter your 10-digit registered mobile number");
+      hasError = true;
+    } else if (trimmedPhone.length > 15) {
+      setPhoneError("Mobile number is too long");
+      hasError = true;
+    } else {
+      setPhoneError(undefined);
+    }
+
+    if (password.length < 4) {
+      setPasswordError("Password must be at least 4 characters");
+      hasError = true;
+    } else {
+      setPasswordError(undefined);
+    }
+
+    if (hasError) return;
+
     setIsSubmitting(true);
     try {
-      const result = await api.auth.login({ ...data, rememberMe });
+      const result = await trpc.auth.login.mutate({
+        phone: trimmedPhone,
+        password,
+        rememberMe,
+      });
+      const loggedInUser = result.user as User;
 
-      setSession(result.token, result.user);
-      toast.success(`Welcome back, ${result.user.name}`);
+      setSession(loggedInUser);
+      toast.success(`Welcome back, ${loggedInUser.name}`);
 
-      if (result.user.role === "ADMIN" || result.user.role === "STUDENT") {
+      if (loggedInUser.role === "ADMIN" || loggedInUser.role === "TEACHER") {
         navigate("/admin", { replace: true });
       } else {
         navigate("/student", { replace: true });
@@ -187,16 +249,14 @@ export default function LoginPage() {
             backgroundSize: "28px 28px",
           }}
         />
-        <div className="absolute -top-36 -left-36 w-96 h-96 rounded-full bg-meraki-teal/15 dark:bg-teal-500/15 blur-[120px]" />
-        <div className="absolute -bottom-36 -right-36 w-96 h-96 rounded-full bg-purple-500/10 dark:bg-purple-900/15 blur-[120px]" />
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] rounded-full bg-teal-400/8 dark:bg-teal-500/10 blur-[140px]" />
+        <div className="hidden sm:block absolute -top-36 -left-36 w-96 h-96 rounded-full bg-meraki-teal/15 dark:bg-teal-500/15 blur-[120px]" />
+        <div className="hidden sm:block absolute -bottom-36 -right-36 w-96 h-96 rounded-full bg-purple-500/10 dark:bg-purple-900/15 blur-[120px]" />
+        <div className="hidden sm:block absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] h-[550px] rounded-full bg-teal-400/8 dark:bg-teal-500/10 blur-[140px]" />
       </div>
 
       {/* 3. Centered Mobile-First Glassmorphism Card */}
-      <div
-        className="w-full max-w-[410px] mx-auto relative z-10 animate-page-enter my-auto"
-      >
-        <div className="rounded-3xl bg-white/85 dark:bg-zinc-900/85 backdrop-blur-2xl border border-white/70 dark:border-zinc-800 shadow-xl dark:shadow-2xl dark:shadow-teal-950/20 p-4 sm:p-6 space-y-3 sm:space-y-3.5">
+      <div className="w-full max-w-[410px] mx-auto relative z-10 my-auto">
+        <div className="rounded-3xl bg-white/95 sm:bg-white/85 dark:bg-zinc-900/95 sm:dark:bg-zinc-900/85 backdrop-blur-md sm:backdrop-blur-2xl border border-white/70 dark:border-zinc-800 shadow-xl dark:shadow-2xl dark:shadow-teal-950/20 p-4 sm:p-6 space-y-3 sm:space-y-3.5">
           {authMode === "LOGIN" ? (
             <>
               {/* Brand Logo & Header */}
@@ -215,67 +275,64 @@ export default function LoginPage() {
               </div>
 
               {/* Login Form */}
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-3.5 pt-1">
-                <Controller
-                  name="phone"
-                  control={control}
-                  render={({ field }) => (
-                    <CommonInput
-                      label="Registered Mobile Number"
-                      placeholder="Enter 10-digit mobile number"
-                      type="tel"
-                      autoComplete="tel"
-                      value={field.value}
-                      onChange={field.onChange}
-                      startContent={<Smartphone className="w-4 h-4 text-meraki-muted shrink-0" />}
-                      error={errors.phone?.message}
-                      maxLength={10}
-                    />
-                  )}
+              <form onSubmit={handleLoginSubmit} className="space-y-3.5 pt-1">
+                <LoginField
+                  id="login-phone"
+                  label="Registered Mobile Number"
+                  placeholder="Enter 10-digit mobile number"
+                  type="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(val) => {
+                    setPhone(val);
+                    if (phoneError) setPhoneError(undefined);
+                  }}
+                  startContent={<Smartphone className="w-4 h-4 text-meraki-muted shrink-0" />}
+                  error={phoneError}
+                  maxLength={10}
                 />
 
-                <Controller
-                  name="password"
-                  control={control}
-                  render={({ field }) => (
-                    <CommonInput
-                      label="Password"
-                      placeholder="Enter your account password"
-                      type={showPassword ? "text" : "password"}
-                      autoComplete="current-password"
-                      value={field.value}
-                      onChange={field.onChange}
-                      startContent={<Lock className="w-4 h-4 text-meraki-muted shrink-0" />}
-                      endContent={
-                        <button
-                          type="button"
-                          onClick={() => setShowPassword(!showPassword)}
-                          aria-label={showPassword ? "Hide password" : "Show password"}
-                          className="focus:outline-none text-meraki-muted hover:text-meraki-deep-teal dark:hover:text-white transition-colors cursor-pointer p-1"
-                        >
-                          {showPassword ? (
-                            <EyeOff className="w-4 h-4" />
-                          ) : (
-                            <Eye className="w-4 h-4" />
-                          )}
-                        </button>
-                      }
-                      error={errors.password?.message}
-                    />
-                  )}
+                <LoginField
+                  id="login-password"
+                  label="Password"
+                  placeholder="Enter your account password"
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={(val) => {
+                    setPassword(val);
+                    if (passwordError) setPasswordError(undefined);
+                  }}
+                  startContent={<Lock className="w-4 h-4 text-meraki-muted shrink-0" />}
+                  endContent={
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                      className="focus:outline-none text-meraki-muted hover:text-meraki-deep-teal dark:hover:text-white transition-colors cursor-pointer p-1"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  }
+                  error={passwordError}
                 />
 
                 <div className="flex items-center justify-between pt-0.5">
-                  <Checkbox
-                    size="sm"
-                    isSelected={rememberMe}
-                    onValueChange={setRememberMe}
-                    classNames={{
-                      label: "text-xs font-medium text-meraki-muted dark:text-zinc-400 select-none",
-                    }}
-                  >
-                    Remember me
-                  </Checkbox>
+                  <label className="inline-flex items-center gap-2 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={rememberMe}
+                      onChange={(e) => setRememberMe(e.target.checked)}
+                      className="w-4 h-4 rounded border-slate-300 text-meraki-teal focus:ring-meraki-teal accent-meraki-teal cursor-pointer"
+                    />
+                    <span className="text-xs font-medium text-meraki-muted dark:text-zinc-400">
+                      Remember me
+                    </span>
+                  </label>
 
                   <button
                     type="button"
@@ -286,17 +343,14 @@ export default function LoginPage() {
                   </button>
                 </div>
 
-                <CommonButton
+                <button
                   type="submit"
-                  variant="primary"
-                  fullWidth
-                  size="lg"
-                  isLoading={isSubmitting}
-                  endContent={!isSubmitting && <ArrowRight className="w-4 h-4" />}
-                  className="h-11 rounded-xl text-sm font-heading font-extrabold shadow-sm active:scale-[0.98] mt-1"
+                  disabled={isSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-meraki-teal hover:bg-meraki-teal-hover disabled:opacity-70 text-white h-11 rounded-xl text-sm font-heading font-extrabold shadow-sm active:scale-[0.98] transition-all mt-1 cursor-pointer"
                 >
-                  Sign In to Meraki
-                </CommonButton>
+                  <span>{isSubmitting ? "Signing in..." : "Sign In to Meraki"}</span>
+                  {!isSubmitting && <ArrowRight className="w-4 h-4" />}
+                </button>
               </form>
             </>
           ) : authMode === "FORGOT_REQUEST" ? (
@@ -331,13 +385,14 @@ export default function LoginPage() {
               </div>
 
               <form onSubmit={handleRequestReset} className="space-y-3">
-                <CommonInput
+                <LoginField
+                  id="forgot-phone"
                   label="Registered Mobile Number"
                   placeholder="Enter 10-digit mobile number"
                   type="tel"
                   autoComplete="tel"
                   value={forgotPhone}
-                  onValueChange={setForgotPhone}
+                  onChange={setForgotPhone}
                   startContent={<Smartphone className="w-4 h-4 text-meraki-muted shrink-0" />}
                   maxLength={10}
                 />
@@ -348,17 +403,14 @@ export default function LoginPage() {
                   </div>
                 )}
 
-                <CommonButton
+                <button
                   type="submit"
-                  variant="primary"
-                  fullWidth
-                  size="lg"
-                  isLoading={isForgotSubmitting}
-                  endContent={!isForgotSubmitting && <Mail className="w-4 h-4" />}
-                  className="h-10 sm:h-11 rounded-xl text-sm font-heading font-extrabold shadow-sm active:scale-[0.98]"
+                  disabled={isForgotSubmitting}
+                  className="w-full inline-flex items-center justify-center gap-2 bg-meraki-teal hover:bg-meraki-teal-hover disabled:opacity-70 text-white h-10 sm:h-11 rounded-xl text-sm font-heading font-extrabold shadow-sm active:scale-[0.98] transition-all cursor-pointer"
                 >
-                  Send OTP
-                </CommonButton>
+                  <span>{isForgotSubmitting ? "Sending..." : "Send OTP"}</span>
+                  {!isForgotSubmitting && <Mail className="w-4 h-4" />}
+                </button>
               </form>
             </>
           ) : (
@@ -399,23 +451,25 @@ export default function LoginPage() {
               </div>
 
               <form onSubmit={handleConfirmReset} className="space-y-2.5 sm:space-y-3">
-                <CommonInput
+                <LoginField
+                  id="forgot-otp"
                   label="6-Digit OTP"
                   placeholder="Enter 6-digit OTP"
                   type="tel"
                   autoComplete="one-time-code"
                   value={forgotOtp}
-                  onValueChange={setForgotOtp}
+                  onChange={setForgotOtp}
                   maxLength={6}
                 />
 
-                <CommonInput
+                <LoginField
+                  id="forgot-new-password"
                   label="New Password"
                   placeholder="Minimum 6 characters"
                   type={showForgotPassword ? "text" : "password"}
                   autoComplete="new-password"
                   value={forgotNewPassword}
-                  onValueChange={setForgotNewPassword}
+                  onChange={setForgotNewPassword}
                   startContent={<Lock className="w-4 h-4 text-meraki-muted shrink-0" />}
                   endContent={
                     <button
@@ -433,35 +487,32 @@ export default function LoginPage() {
                   }
                 />
 
-                <CommonInput
+                <LoginField
+                  id="forgot-confirm-password"
                   label="Confirm New Password"
                   placeholder="Re-enter new password"
                   type={showForgotPassword ? "text" : "password"}
                   autoComplete="new-password"
                   value={forgotConfirmPassword}
-                  onValueChange={setForgotConfirmPassword}
+                  onChange={setForgotConfirmPassword}
                   startContent={<Lock className="w-4 h-4 text-meraki-muted shrink-0" />}
                 />
 
                 <div className="flex flex-col-reverse sm:flex-row gap-2 pt-0.5">
-                  <CommonButton
+                  <button
                     type="button"
-                    variant="light"
                     onClick={returnToLogin}
-                    className="w-full sm:w-auto h-10 sm:h-11 rounded-xl"
+                    className="w-full sm:w-auto px-4 h-10 sm:h-11 rounded-xl text-xs font-heading font-semibold text-meraki-muted hover:text-meraki-deep-teal hover:bg-slate-100 dark:hover:bg-zinc-800 dark:hover:text-white transition-colors cursor-pointer"
                   >
                     Cancel
-                  </CommonButton>
-                  <CommonButton
+                  </button>
+                  <button
                     type="submit"
-                    variant="primary"
-                    fullWidth
-                    size="lg"
-                    isLoading={isForgotSubmitting}
-                    className="h-10 sm:h-11 rounded-xl text-sm font-heading font-extrabold shadow-sm active:scale-[0.98]"
+                    disabled={isForgotSubmitting}
+                    className="w-full inline-flex items-center justify-center bg-meraki-teal hover:bg-meraki-teal-hover disabled:opacity-70 text-white h-10 sm:h-11 rounded-xl text-sm font-heading font-extrabold shadow-sm active:scale-[0.98] transition-all cursor-pointer"
                   >
-                    Reset Password
-                  </CommonButton>
+                    {isForgotSubmitting ? "Resetting..." : "Reset Password"}
+                  </button>
                 </div>
               </form>
             </>

@@ -19,11 +19,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      rel="preload"
-      as="style"
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap"
-    />
-    <link
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Gujarati:wght@400;500;600;700&display=swap"
       rel="stylesheet"
       media="print"
@@ -35,9 +30,38 @@
         rel="stylesheet"
       />
     </noscript>
+    <style>
+      .m-shell{min-height:100dvh;background:#f8fafc;color:#172b35;font-family:system-ui,-apple-system,sans-serif;padding:16px;box-sizing:border-box}
+      .dark .m-shell{background:#09090b;color:#f4f4f5}
+      .m-shell-top{height:52px;border-radius:14px;background:#fff;border:1px solid #e2e8f0;display:flex;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:16px}
+      .dark .m-shell-top{background:#18181b;border-color:#27272a}
+      .m-shell-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+      .m-shell-dot{width:10px;height:10px;border-radius:999px;background:#006d77}
+      .m-shell-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;max-width:1200px;margin:0 auto}
+      .m-shell-card{height:124px;border-radius:16px;background:#fff;border:1px solid #e2e8f0;padding:16px;box-sizing:border-box}
+      .dark .m-shell-card{background:#18181b;border-color:#27272a}
+      .m-shell-line{height:12px;border-radius:6px;background:#e2e8f0;margin-bottom:10px}
+      .dark .m-shell-line{background:#27272a}
+      .m-shell-line.w-sm{width:38%}
+      .m-shell-line.w-lg{width:68%;height:22px}
+    </style>
+    <script>
+      (function(){try{var t=localStorage.getItem('heroui_theme_mode');var d=t==='dark'||((!t||t==='system')&&window.matchMedia('(prefers-color-scheme:dark)').matches);if(d)document.documentElement.classList.add('dark');}catch(e){}})();
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div class="m-shell" aria-busy="true" aria-label="Loading Meraki Portal">
+        <div class="m-shell-top">
+          <div class="m-shell-brand"><span class="m-shell-dot"></span><span>Meraki Portal</span></div>
+        </div>
+        <div class="m-shell-grid">
+          <div class="m-shell-card"><div class="m-shell-line w-sm"></div><div class="m-shell-line w-lg"></div></div>
+          <div class="m-shell-card"><div class="m-shell-line w-sm"></div><div class="m-shell-line w-lg"></div></div>
+          <div class="m-shell-card"><div class="m-shell-line w-sm"></div><div class="m-shell-line w-lg"></div></div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

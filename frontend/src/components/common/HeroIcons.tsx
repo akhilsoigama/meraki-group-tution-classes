@@ -1,5 +1,4 @@
 import React from "react";
-import { Spinner } from "@heroui/react";
 import {
   AcademicCapIcon,
   ArrowDownTrayIcon,
@@ -153,9 +152,25 @@ export const HeroMapPinIcon = withSizeProp(MapPinIcon);
 export const HeroLoaderIcon: React.FC<HeroIconProps> = ({
   className = "",
 }) => (
-  <Spinner
-    size="sm"
-    color="primary"
-    className={className.replace(/\banimate-spin\b/g, "").trim()}
-  />
+  <svg
+    role="status"
+    aria-label="Loading"
+    viewBox="0 0 24 24"
+    fill="none"
+    className={`w-4 h-4 animate-spin text-meraki-teal ${className.replace(/\banimate-spin\b/g, "").trim()}`}
+  >
+    <circle
+      className="opacity-25"
+      cx="12"
+      cy="12"
+      r="10"
+      stroke="currentColor"
+      strokeWidth="3"
+    />
+    <path
+      className="opacity-85"
+      fill="currentColor"
+      d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"
+    />
+  </svg>
 );

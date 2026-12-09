@@ -1,26 +1,22 @@
-import { getSession, clearSession } from "./auth";
+import { clearSession } from "./auth";
 
 export const API_BASE = (import.meta as any).env?.VITE_API_URL || "";
 
 /**
- * Standard HTTP Request Wrapper with Automatic JWT Header & 401 Interception
+ * Standard HTTP Request Wrapper with HttpOnly Cookie Credentials & 401 Interception
  */
 export async function apiFetch<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
-  const { token } = getSession();
   const headers = new Headers(options.headers || {});
 
   if (!headers.has("Content-Type") && options.body && !(options.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
 
-  if (token) {
-    headers.set("Authorization", `Bearer ${token}`);
-  }
-
   const url = `${API_BASE}${endpoint.startsWith("/") ? endpoint : `/${endpoint}`}`;
 
   const response = await fetch(url, {
     ...options,
+    credentials: "include",
     headers,
   });
 

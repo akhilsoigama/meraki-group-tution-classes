@@ -1,13 +1,17 @@
+import type { PromotionHistoryEntry } from "@meraki/shared";
 import { trpc } from "../../../lib/trpc";
 
 export interface StudentAttendancePayload {
-  student: {
+  student?: {
     id: number;
     name: string;
     rollNo?: string;
     standard?: string;
     batch?: string;
   };
+  currentBatch?: string;
+  currentStandard?: string;
+  promotionHistory?: PromotionHistoryEntry[];
   totalClasses: number;
   present: number;
   absent: number;
@@ -16,6 +20,9 @@ export interface StudentAttendancePayload {
   logs: Array<{
     id?: number;
     date: string;
+    batch?: string | null;
+    slot?: string | null;
+    topicCovered?: string | null;
     status: "PRESENT" | "ABSENT" | "LATE" | string;
     remark?: string | null;
   }>;

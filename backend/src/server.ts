@@ -2,6 +2,7 @@ import Fastify, { FastifyError, FastifyRequest, FastifyReply } from "fastify";
 import cors from "@fastify/cors";
 import compress from "@fastify/compress";
 import jwt from "@fastify/jwt";
+import cookie from "@fastify/cookie";
 import helmet from "@fastify/helmet";
 import rateLimit from "@fastify/rate-limit";
 import multipart from "@fastify/multipart";
@@ -14,7 +15,7 @@ import "dotenv/config";
 // Core Services
 import { cacheManager, redisClient } from "./core/redis.js";
 import { appLogger } from "./core/logger.js";
-import { tokenBucketRateLimit } from "./core/security.js";
+import { AUTH_COOKIE_NAME, tokenBucketRateLimit } from "./core/security.js";
 import { initDbColumns } from "./plugins/db.js";
 import { feesService } from "./modules/fees/fees.service.js";
 
@@ -84,6 +85,9 @@ await app.register(cors, {
   ],
 });
 
+// Register cookie parser/serializer early so onRequest/onSend hooks run before compression & tRPC bridge
+await app.register(cookie);
+
 // Layer 2.4: Bridge Web Standard Fetch `Response` (used by tRPC v11) with Fastify & @fastify/compress
 app.addHook("onSend", async (_request, reply, payload) => {
   if (
@@ -117,6 +121,10 @@ app.addHook("onRequest", tokenBucketRateLimit);
 // Layer 4: Cryptographic JWT Authentication (tokens expire only on explicit logout)
 await app.register(jwt, {
   secret: process.env.JWT_SECRET as string,
+  cookie: {
+    cookieName: AUTH_COOKIE_NAME,
+    signed: false,
+  },
 });
 
 // Layer 5: Multipart & Static Assets

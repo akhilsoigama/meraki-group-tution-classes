@@ -27,7 +27,6 @@ export const api = {
       const res = await trpc.auth.login.mutate(data);
       return {
         success: true,
-        token: res.token,
         user: res.user as { id: number; name: string; phone: string; role: "ADMIN" | "STUDENT" },
       };
     },

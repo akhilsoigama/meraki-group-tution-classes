@@ -13,7 +13,10 @@ export const protectedProcedure = t.procedure.use(async ({ ctx, next }) => {
   if (!ctx.user) {
     throw new TRPCError({
       code: "UNAUTHORIZED",
-      message: "Authentication required to access this procedure",
+      message:
+        ctx.authFailureReason === "SESSION_REPLACED"
+          ? "Session ended because this student account was signed in on another device."
+          : "Authentication required to access this procedure",
     });
   }
   return next({

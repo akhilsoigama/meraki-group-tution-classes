@@ -25,6 +25,7 @@ export interface AuthJWTPayload {
   name: string;
   phone: string;
   role: Role;
+  sid?: string;
   className?: "9th" | "10th" | "11th" | "12th";
   batch?: "Batch A" | "Batch B" | "Both (Batch A & B)" | string;
   rollNo?: string;

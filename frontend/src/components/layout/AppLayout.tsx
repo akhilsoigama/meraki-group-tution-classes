@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, Suspense } from "reac
 import { Outlet, useNavigate, useLocation, NavLink } from "react-router-dom";
 import PageLoadingFallback from "../common/PageLoadingFallback";
 import {
+  HeroUIProvider,
   Navbar,
   NavbarBrand,
   NavbarContent,
@@ -228,7 +229,8 @@ export default function AppLayout() {
   }, [flatCurrentNav, location.pathname]);
 
   return (
-    <div className="min-h-screen bg-meraki-bg dark:bg-zinc-950 text-meraki-text dark:text-zinc-100 flex antialiased">
+    <HeroUIProvider>
+      <div className="min-h-screen bg-meraki-bg dark:bg-zinc-950 text-meraki-text dark:text-zinc-100 flex antialiased">
       {/* ======================================================== */}
       {/* 1. DESKTOP SIDEBAR (Meraki Teal & Lavender ERP Styling)  */}
       {/* ======================================================== */}
@@ -363,7 +365,7 @@ export default function AppLayout() {
         <Navbar
           isBordered={false}
           maxWidth="full"
-          className="sticky top-0 z-30 bg-meraki-surface/95 dark:bg-zinc-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-zinc-800 h-14 sm:h-16 shadow-2xs"
+          className="sticky top-0 z-30 bg-meraki-surface dark:bg-zinc-900 md:bg-meraki-surface/95 md:dark:bg-zinc-900/95 md:backdrop-blur-md border-b border-slate-200/80 dark:border-zinc-800 h-14 sm:h-16 shadow-2xs"
         >
           <NavbarBrand className="gap-2 sm:gap-3 min-w-0 flex-1">
             <Button
@@ -517,7 +519,7 @@ export default function AppLayout() {
         </Navbar>
 
         {/* Dynamic Route Content (Safe Area Padding pb-28 on mobile for bottom dock) */}
-        <main className="flex-1 p-3.5 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-7xl w-full mx-auto overflow-x-hidden animate-page-enter">
+        <main className="flex-1 p-3.5 sm:p-6 md:p-8 pb-28 md:pb-8 max-w-7xl w-full mx-auto overflow-x-hidden">
           <Suspense fallback={<PageLoadingFallback />}>
             <Outlet />
           </Suspense>
@@ -529,7 +531,7 @@ export default function AppLayout() {
       {/* ======================================================== */}
 
       {/* Fixed Bottom Navigation Bar (4 Primary Items + More Drawer Trigger) */}
-      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-meraki-surface/95 dark:bg-zinc-900/95 backdrop-blur-md border-t border-slate-200/80 dark:border-zinc-800 pb-[calc(env(safe-area-inset-bottom)+8px)] pt-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] dark:shadow-none">
+      <div className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-meraki-surface dark:bg-zinc-900 border-t border-slate-200/80 dark:border-zinc-800 pb-[calc(env(safe-area-inset-bottom)+8px)] pt-2 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] dark:shadow-none">
         <nav className="flex items-center justify-around px-2 max-w-md mx-auto">
           {mobilePrimaryNav.map((item) => {
             const Icon = item.icon;
@@ -738,6 +740,7 @@ export default function AppLayout() {
       {/* ======================================================== */}
       {/* 4. HERO UI LOGOUT CONFIRMATION MODAL                     */}
       {/* ======================================================== */}
+      {isLogoutOpen && (
       <Modal
         isOpen={isLogoutOpen}
         onOpenChange={onLogoutOpenChange}
@@ -804,6 +807,8 @@ export default function AppLayout() {
           )}
         </ModalContent>
       </Modal>
-    </div>
+      )}
+      </div>
+    </HeroUIProvider>
   );
 }

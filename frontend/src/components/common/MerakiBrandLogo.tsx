@@ -21,10 +21,14 @@ export default function MerakiBrandLogo({
     ? "w-16 h-16"
     : "w-12 h-12 sm:w-[50px] sm:h-[50px]";
 
+  const logoPx = collapsed ? 44 : size === "sm" ? 40 : size === "lg" ? 64 : 50;
+
   const Emblem = ({ className: extraClass = "" }: { className?: string }) => (
     <img
       src="/meraki-emblem-transparent.png"
       alt="Meraki Emblem"
+      width={logoPx}
+      height={logoPx}
       loading="eager"
       className={`${emblemDim} object-contain shrink-0 transition-transform ${extraClass}`}
     />

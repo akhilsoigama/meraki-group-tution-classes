@@ -88,12 +88,13 @@ export default defineConfig({
               return "vendor-motion";
             }
             if (
-              normalized.includes("@heroui") ||
-              normalized.includes("@react-aria") ||
-              normalized.includes("@react-stately") ||
-              normalized.includes("@react-types")
+              normalized.includes("@heroui/system") ||
+              normalized.includes("@heroui/theme") ||
+              normalized.includes("@heroui/shared-utils") ||
+              normalized.includes("@heroui/react-rsc-utils") ||
+              normalized.includes("@heroui/aria-utils")
             ) {
-              return "vendor-heroui";
+              return "vendor-heroui-core";
             }
             if (
               /\/node_modules\/(react|react-dom|react-router-dom|react-router|scheduler)\//.test(
@@ -102,10 +103,7 @@ export default defineConfig({
             ) {
               return "vendor-react";
             }
-            if (
-              normalized.includes("@tanstack/react-query") ||
-              normalized.includes("axios")
-            ) {
+            if (normalized.includes("@tanstack/react-query")) {
               return "vendor-query";
             }
             if (normalized.includes("lucide-react")) {

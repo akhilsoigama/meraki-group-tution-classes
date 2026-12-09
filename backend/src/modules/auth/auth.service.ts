@@ -17,6 +17,55 @@ function maskEmail(email: string): string {
 }
 
 export class AuthService {
+  private sessionCacheKey(userId: number): string {
+    return `active_session:${userId}`;
+  }
+
+  /**
+   * Generates a new single-device session ID and overwrites any previous active session.
+   */
+  async createActiveSession(userId: number): Promise<string> {
+    const sessionId = crypto.randomUUID();
+    await db
+      .update(usersTable)
+      .set({ activeSessionId: sessionId })
+      .where(eq(usersTable.id, userId));
+    await cacheManager.set(this.sessionCacheKey(userId), { sid: sessionId }, 60 * 60 * 24 * 30);
+    return sessionId;
+  }
+
+  /**
+   * Reads the user's current active session ID from cache, falling back to PostgreSQL.
+   */
+  async getActiveSessionId(userId: number): Promise<string | null> {
+    const cacheKey = this.sessionCacheKey(userId);
+    const cached = await cacheManager.get<{ sid: string | null }>(cacheKey);
+    if (cached !== null) {
+      return cached.sid;
+    }
+
+    const [row] = await db
+      .select({ activeSessionId: usersTable.activeSessionId })
+      .from(usersTable)
+      .where(eq(usersTable.id, userId))
+      .limit(1);
+
+    const sid = row?.activeSessionId ?? null;
+    await cacheManager.set(cacheKey, { sid }, 60 * 60 * 24 * 30);
+    return sid;
+  }
+
+  /**
+   * Invalidates the active session in PostgreSQL and cache.
+   */
+  async clearActiveSession(userId: number): Promise<void> {
+    await db
+      .update(usersTable)
+      .set({ activeSessionId: null })
+      .where(eq(usersTable.id, userId));
+    await cacheManager.set(this.sessionCacheKey(userId), { sid: null }, 60 * 60 * 24 * 30);
+  }
+
   private async resolveEffectiveUserId(userId: number, callerRole?: string): Promise<number | null> {
     const [direct] = await db
       .select({ id: usersTable.id })
@@ -271,7 +320,11 @@ export class AuthService {
     if (!match) throw new Error("Current password does not match");
 
     const hashedPassword = await bcrypt.hash(newPass, 10);
-    await db.update(usersTable).set({ password: hashedPassword }).where(eq(usersTable.id, effectiveUserId));
+    await db
+      .update(usersTable)
+      .set({ password: hashedPassword, activeSessionId: null })
+      .where(eq(usersTable.id, effectiveUserId));
+    await cacheManager.set(this.sessionCacheKey(effectiveUserId), { sid: null }, 60 * 60 * 24 * 30);
     return { success: true };
   }
 
@@ -397,8 +450,9 @@ export class AuthService {
     try {
       await db
         .update(usersTable)
-        .set({ password: hashedPassword })
+        .set({ password: hashedPassword, activeSessionId: null })
         .where(eq(usersTable.id, stored.userId));
+      await cacheManager.set(this.sessionCacheKey(stored.userId), { sid: null }, 60 * 60 * 24 * 30);
     } catch (err) {
       appLogger.error("[AuthService] PostgreSQL update failed during password reset", err);
       throw new Error("Unable to connect to the database server. Please try again shortly.");

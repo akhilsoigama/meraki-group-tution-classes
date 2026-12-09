@@ -23,6 +23,7 @@ export const usersTable = pgTable("users", {
   photoUrl: text("photo_url"),
   password: text("password").notNull(),
   role: varchar("role", { length: 10 }).notNull(), // 'TEACHER' | 'STUDENT'
+  activeSessionId: varchar("active_session_id", { length: 64 }),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

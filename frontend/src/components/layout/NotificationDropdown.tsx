@@ -60,6 +60,7 @@ const STORAGE_KEY = "meraki_read_notifications_v2";
 export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAdmin = false }) => {
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
+  const [notificationsReady, setNotificationsReady] = useState(false);
   const [readIds, setReadIds] = useState<string[]>(() => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
@@ -69,22 +70,34 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAd
     }
   });
 
+  // Defer notification background queries until idle so initial page render stays responsive on mobile
+  useEffect(() => {
+    if (isOpen) {
+      setNotificationsReady(true);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setNotificationsReady(true);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [isOpen]);
+
   // 1. Admin Queries: Doubts, Fees collections, Salary/Expenses (Only executed if user is Admin)
-  const queriesQuery = useQueriesQuery({ enabled: Boolean(isAdmin) });
+  const queriesQuery = useQueriesQuery({ enabled: Boolean(isAdmin) && notificationsReady });
   const feesQuery = useFeesQuery(undefined, {
-    enabled: Boolean(isAdmin),
-    refetchInterval: isAdmin ? 30000 : false,
+    enabled: Boolean(isAdmin) && notificationsReady,
+    refetchInterval: isAdmin && notificationsReady ? 30000 : false,
   });
-  const expensesQuery = useExpensesQuery(undefined, { enabled: Boolean(isAdmin) });
+  const expensesQuery = useExpensesQuery(undefined, { enabled: Boolean(isAdmin) && notificationsReady });
 
   // 2. Student Queries: Announcements, Daily Fee Due Reminders & Same-Day Attendance Alerts
   const { user: sessionUser } = getSession();
-  const studentAnnouncementsQuery = useStudentAnnouncementsQuery({ enabled: !isAdmin });
+  const studentAnnouncementsQuery = useStudentAnnouncementsQuery({ enabled: !isAdmin && notificationsReady });
   const studentFeesQuery = useStudentFeesQuery(
-    !isAdmin && sessionUser?.id ? Number(sessionUser.id) : undefined
+    !isAdmin && notificationsReady && sessionUser?.id ? Number(sessionUser.id) : undefined
   );
   const studentAttendanceQuery = useStudentAttendanceQuery(
-    !isAdmin && sessionUser?.id ? Number(sessionUser.id) : undefined
+    !isAdmin && notificationsReady && sessionUser?.id ? Number(sessionUser.id) : undefined
   );
 
   const refreshNotifications = useCallback(() => {

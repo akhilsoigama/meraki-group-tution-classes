@@ -1,46 +1,27 @@
 import { User } from "@meraki/shared";
 
-const TOKEN_KEY = "coaching_token";
 const USER_KEY = "coaching_user";
+const LEGACY_TOKEN_KEYS = ["coaching_token", "meraki_token"];
 
-function isJwtExpired(token: string): boolean {
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return false;
-    const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
-    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
-    const payload = JSON.parse(atob(padded)) as { exp?: number };
-    return typeof payload.exp === "number" && payload.exp * 1000 <= Date.now();
-  } catch {
-    return false;
+function purgeLegacyTokenStorage(): void {
+  if (typeof window === "undefined") return;
+  for (const key of LEGACY_TOKEN_KEYS) {
+    if (localStorage.getItem(key) !== null) {
+      localStorage.removeItem(key);
+    }
   }
 }
 
-export function setSession(token: string, user: User): void {
-  localStorage.setItem(TOKEN_KEY, token);
+export function setSession(user: User): void {
+  purgeLegacyTokenStorage();
   localStorage.setItem(USER_KEY, JSON.stringify(user));
 }
 
 export function getSession(): {
-  token: string | null;
   user: User | null;
   isAuthenticated: boolean;
 } {
-  let token = localStorage.getItem(TOKEN_KEY);
-
-  // Guard: Auto-purge legacy bloated tokens (>2KB) to prevent HTTP 431 Request Header Fields Too Large
-  if (token && token.length > 2048) {
-    console.warn("[Auth] Purging oversized legacy token (>2KB) from localStorage to prevent HTTP 431 header error.");
-    localStorage.removeItem(TOKEN_KEY);
-    token = null;
-  }
-
-  // Guard: Clear expired JWT immediately so expired tokens don't silently block notifications & APIs
-  if (token && isJwtExpired(token)) {
-    localStorage.removeItem(TOKEN_KEY);
-    localStorage.removeItem(USER_KEY);
-    token = null;
-  }
+  purgeLegacyTokenStorage();
 
   const userStr = localStorage.getItem(USER_KEY);
   let user: User | null = null;
@@ -65,14 +46,13 @@ export function getSession(): {
   }
 
   return {
-    token,
     user,
-    isAuthenticated: Boolean(token && user),
+    isAuthenticated: Boolean(user),
   };
 }
 
 export function clearSession(): void {
-  localStorage.removeItem(TOKEN_KEY);
+  purgeLegacyTokenStorage();
   localStorage.removeItem(USER_KEY);
 }
 

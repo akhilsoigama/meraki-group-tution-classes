@@ -1,13 +1,14 @@
-import React, { Suspense, lazy } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import RoleGuard from "./components/guards/RoleGuard";
 import PageLoadingFallback from "./components/common/PageLoadingFallback";
-import { getSession } from "./lib/auth";
+import { getSession, setSession } from "./lib/auth";
+import { trpc } from "./lib/trpc";
+import type { User } from "@meraki/shared";
+
+import LoginPage from "./features/auth/LoginPage";
 
 const AppLayout = lazy(() => import("./components/layout/AppLayout"));
-
-// Public Login Route
-const LoginPage = lazy(() => import("./features/auth/LoginPage"));
 
 // Admin Feature Pages (Lazy Loaded for Fast Initial Bundle)
 const AdminDashboard = lazy(() => import("./features/admin/dashboard/AdminDashboard"));
@@ -60,6 +61,33 @@ function PublicLoginRoute() {
 }
 
 export default function App() {
+  useEffect(() => {
+    const { isAuthenticated, user } = getSession();
+    if (!isAuthenticated) return;
+
+    // Preload active dashboard in parallel with AppLayout to eliminate lazy waterfall
+    if (user?.role === "ADMIN" || user?.role === "TEACHER") {
+      void import("./features/admin/dashboard/AdminDashboard");
+    } else if (user?.role === "STUDENT") {
+      void import("./features/student/dashboard/StudentDashboard");
+    }
+
+    const timer = window.setTimeout(() => {
+      void trpc.auth.me
+        .query()
+        .then((res) => {
+          if (res?.user) {
+            setSession(res.user as User);
+          }
+        })
+        .catch(() => {
+          // 401 is handled centrally by tRPC fetch wrapper (clearSession + redirect)
+        });
+    }, 800);
+
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <BrowserRouter>
       <Suspense fallback={<PageLoadingFallback />}>

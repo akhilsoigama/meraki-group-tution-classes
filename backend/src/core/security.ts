@@ -1,42 +1,120 @@
-import { FastifyRequest, FastifyReply } from "fastify";
+import { FastifyInstance, FastifyRequest, FastifyReply } from "fastify";
 import { cacheManager } from "./redis.js";
+import { authService } from "../modules/auth/auth.service.js";
 import { AuthJWTPayload, Role } from "../types/index.js";
+
+export const AUTH_COOKIE_NAME = "coaching_token";
+
+export function getAuthCookieOptions(request: FastifyRequest, maxAgeSeconds?: number) {
+  const forwardedProto = String(request.headers["x-forwarded-proto"] || "")
+    .split(",")[0]
+    .trim()
+    .toLowerCase();
+  const isHttps = request.protocol === "https" || forwardedProto === "https";
+
+  let isCrossOrigin = false;
+  const originHeader = request.headers.origin;
+  const hostHeader = String(request.headers["x-forwarded-host"] || request.headers.host || "").trim();
+  if (originHeader && hostHeader) {
+    try {
+      isCrossOrigin = new URL(originHeader).host !== hostHeader;
+    } catch {
+      isCrossOrigin = false;
+    }
+  }
+
+  const sameSite: "lax" | "none" = isHttps && isCrossOrigin ? "none" : "lax";
+
+  return {
+    httpOnly: true,
+    secure: isHttps,
+    sameSite,
+    path: "/",
+    ...(typeof maxAgeSeconds === "number" ? { maxAge: maxAgeSeconds } : {}),
+  };
+}
+
+/**
+ * Extracts JWT from HttpOnly cookie first, falling back to Bearer Authorization header.
+ */
+export function extractAuthToken(request: FastifyRequest): string | null {
+  const cookies = (request as FastifyRequest & { cookies?: Record<string, string | undefined> }).cookies;
+  const cookieToken = cookies?.[AUTH_COOKIE_NAME];
+  if (cookieToken && cookieToken.trim().length > 0) {
+    return cookieToken.trim();
+  }
+
+  const authHeader = request.headers.authorization;
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const bearerToken = authHeader.substring(7).trim();
+    if (bearerToken.length > 0) {
+      return bearerToken;
+    }
+  }
+
+  return null;
+}
+
+export type AuthFailureReason = "MISSING" | "BLACKLISTED" | "INVALID" | "SESSION_REPLACED";
+
+/**
+ * Verifies JWT signature, token blacklist, and single-device session ID for STUDENT accounts.
+ */
+export async function verifySessionToken(
+  jwtVerifier: FastifyInstance["jwt"],
+  token: string | null
+): Promise<{ user: AuthJWTPayload | null; reason?: AuthFailureReason }> {
+  if (!token) {
+    return { user: null, reason: "MISSING" };
+  }
+
+  const isBlacklisted = await cacheManager.isTokenBlacklisted(token);
+  if (isBlacklisted) {
+    return { user: null, reason: "BLACKLISTED" };
+  }
+
+  let payload: AuthJWTPayload;
+  try {
+    payload = jwtVerifier.verify<AuthJWTPayload>(token);
+  } catch {
+    return { user: null, reason: "INVALID" };
+  }
+
+  if (payload.role === "STUDENT") {
+    if (!payload.sid) {
+      return { user: null, reason: "SESSION_REPLACED" };
+    }
+    const activeSid = await authService.getActiveSessionId(payload.id);
+    if (!activeSid || activeSid !== payload.sid) {
+      return { user: null, reason: "SESSION_REPLACED" };
+    }
+  }
+
+  return { user: payload };
+}
 
 /**
  * Production Authentication Pre-Handler Hook
- * 1. Checks Bearer format
- * 2. Verifies Token is not Revoked / Blacklisted in Redis
- * 3. Cryptographically verifies JWT signature
+ * 1. Extracts token from HttpOnly cookie or Bearer header
+ * 2. Verifies Token is not Revoked / Blacklisted
+ * 3. Verifies JWT signature and single-device STUDENT session
  */
 export async function authenticate(request: FastifyRequest, reply: FastifyReply) {
-  const authHeader = request.headers.authorization;
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  const token = extractAuthToken(request);
+  const { user, reason } = await verifySessionToken(request.server.jwt, token);
+  if (!user) {
+    const message =
+      reason === "SESSION_REPLACED"
+        ? "Session ended because this student account was signed in on another device."
+        : reason === "BLACKLISTED"
+          ? "Session has been invalidated. Please sign in again."
+          : "Unauthorized: Invalid or expired token";
     return reply.status(401).send({
       success: false,
-      error: "Unauthorized: Missing or malformed authentication token",
+      error: message,
     });
   }
-
-  const token = authHeader.substring(7);
-
-  // Redis Token Blacklist Check (<0.5ms)
-  const isBlacklisted = await cacheManager.isTokenBlacklisted(token);
-  if (isBlacklisted) {
-    return reply.status(401).send({
-      success: false,
-      error: "Session has been invalidated. Please sign in again.",
-    });
-  }
-
-  try {
-    const payload = await request.jwtVerify<AuthJWTPayload>();
-    request.user = payload;
-  } catch (err) {
-    return reply.status(401).send({
-      success: false,
-      error: "Unauthorized: Invalid or expired token",
-    });
-  }
+  request.user = user;
 }
 
 /**
@@ -93,11 +171,11 @@ export async function tokenBucketRateLimit(request: FastifyRequest, reply: Fasti
   }
 
   const ip = request.ip || "127.0.0.1";
-  const authHeader = request.headers.authorization;
+  const token = extractAuthToken(request);
   // Isolate authenticated users on shared coaching Wi-Fi using short token signature slice
   const userBucket =
-    authHeader && authHeader.startsWith("Bearer ") && authHeader.length > 24
-      ? `user:${authHeader.slice(-16)}`
+    token && token.length > 24
+      ? `user:${token.slice(-16)}`
       : `ip:${ip}`;
   const result = await cacheManager.consumeTokenBucket(`global:${userBucket}`, 120, 30);
 

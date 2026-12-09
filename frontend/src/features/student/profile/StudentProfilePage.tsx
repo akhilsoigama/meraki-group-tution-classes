@@ -35,7 +35,7 @@ import { CommonInput } from "../../../components/common";
 import { CommonFileDropzone } from "../../../components/common";
 
 export default function StudentProfilePage() {
-  const { user, token } = getSession();
+  const { user } = getSession();
   const [activeTab, setActiveTab] = useState<string>("academic");
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
@@ -79,8 +79,8 @@ export default function StudentProfilePage() {
         }));
 
         // Update local session
-        if (user && token) {
-          setSession(token, {
+        if (user) {
+          setSession({
             ...user,
             name: res.profile.name || user.name,
             phone: res.profile.phone || user.phone,
@@ -115,8 +115,8 @@ export default function StudentProfilePage() {
 
       if (res.success && res.profile) {
         toast.success("Profile details updated successfully!");
-        if (user && token) {
-          setSession(token, {
+        if (user) {
+          setSession({
             ...user,
             name: res.profile.name,
             phone: res.profile.phone,
