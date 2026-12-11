@@ -46,6 +46,8 @@ services:
   # 3. Fastify TypeScript Backend API Server
   # ============================================================
   backend:
+    profiles:
+      - docker-backend
     build:
       context: .
       dockerfile: backend/Dockerfile
