@@ -46,6 +46,7 @@ const app = Fastify({
   logger: {
     level: process.env.NODE_ENV === "production" ? "info" : "debug",
   },
+  disableRequestLogging: true,
   trustProxy: true,
 });
 
@@ -124,6 +125,29 @@ app.addHook("onRequest", tokenBucketRateLimit);
 
 // Prometheus HTTP & Worker Metrics (/metrics protected via METRICS_SECRET)
 registerMetricsPlugin(app);
+
+// Compact 1-line API access log (skips /health, /metrics, and /uploads/ to prevent disk bloat)
+app.addHook("onResponse", async (request, reply) => {
+  const pathOnly = request.url.split("?")[0];
+  if (
+    request.method === "OPTIONS" ||
+    pathOnly === "/health" ||
+    pathOnly === "/metrics" ||
+    pathOnly.startsWith("/uploads/")
+  ) {
+    return;
+  }
+  request.log.info(
+    {
+      ip: request.ip,
+      method: request.method,
+      url: request.url,
+      statusCode: reply.statusCode,
+      ms: Math.round(reply.elapsedTime),
+    },
+    "api"
+  );
+});
 
 // Layer 4: Cryptographic JWT Authentication (tokens expire only on explicit logout)
 await app.register(jwt, {
