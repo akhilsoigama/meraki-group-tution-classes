@@ -28,8 +28,11 @@ import { createContext } from "./trpc/context.js";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// Ensure uploads directory exists
-const uploadsDir = path.join(__dirname, "../../uploads");
+// Ensure uploads directory exists (resolve repo-level uploads/ for both src and dist/backend/src)
+const isCompiledNested = __dirname.endsWith(path.join("dist", "backend", "src"));
+const uploadsDir = isCompiledNested
+  ? path.join(__dirname, "../../../../uploads")
+  : path.join(__dirname, "../../uploads");
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
 }
