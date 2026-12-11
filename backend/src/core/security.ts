@@ -165,8 +165,13 @@ export async function tokenBucketRateLimit(request: FastifyRequest, reply: Fasti
     return;
   }
 
-  // Exempt CORS preflight (OPTIONS), health check, and static uploads
-  if (request.method === "OPTIONS" || request.url === "/health" || request.url.startsWith("/uploads/")) {
+  // Exempt CORS preflight (OPTIONS), health check, Prometheus metrics, and static uploads
+  if (
+    request.method === "OPTIONS" ||
+    request.url === "/health" ||
+    request.url === "/metrics" ||
+    request.url.startsWith("/uploads/")
+  ) {
     return;
   }
 

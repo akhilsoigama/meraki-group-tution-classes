@@ -65,8 +65,9 @@ function parseYmdUtcMs(ymdStr: string): number {
 }
 
 /**
- * Domain Helper: Calculates remaining days until fee due date and checks 3-day reminder alert threshold.
- * Returns isReminderDue = true when status is PENDING and daysRemaining <= 3 (includes overdue).
+ * Domain Helper: Calculates remaining days until fee due date and checks in-app reminder window.
+ * Returns isReminderDue = true when status is PENDING and daysRemaining is between -2 and 3
+ * (starts 3 days before due date and continues up to 2 days after due date).
  */
 export function calculateDueDays(
   dueDateStr?: string | null,
@@ -84,7 +85,7 @@ export function calculateDueDays(
   }
 
   const daysRemaining = Math.round((dueUtcMs - todayUtcMs) / (1000 * 60 * 60 * 24));
-  const isReminderDue = daysRemaining <= 3;
+  const isReminderDue = daysRemaining <= 3 && daysRemaining >= -2;
 
   return { daysRemaining, isReminderDue };
 }

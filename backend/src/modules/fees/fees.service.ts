@@ -3,7 +3,6 @@ import { db } from "../../plugins/db.js";
 import { feesTable, studentsTable, usersTable } from "../../db/schemas/index.js";
 import { cacheManager } from "../../core/redis.js";
 import { appLogger } from "../../core/logger.js";
-import { brevoService } from "../../core/brevo.js";
 import {
   FeeListItemModel,
   calculateDueDays,
@@ -245,8 +244,8 @@ export class FeesService {
     for (const st of activeStudents) {
       const dueDay = Math.min(Math.max(Number(st.feeDueDay) || 5, 1), daysInMonth);
       const dueDateYmd = `${yearStr}-${monthStr}-${String(dueDay).padStart(2, "0")}`;
-      const { isReminderDue } = calculateDueDays(dueDateYmd, "PENDING");
-      if (!isReminderDue) continue;
+      const { daysRemaining } = calculateDueDays(dueDateYmd, "PENDING");
+      if (daysRemaining === null || daysRemaining > 3) continue;
 
       const hasCurrentMonthFee = existingFees.some((f) => {
         if (f.studentId !== st.id) return false;
@@ -281,9 +280,9 @@ export class FeesService {
   }
 
   /**
-   * Automatic Daily 3-Day Fee Due Reminder Processor.
-   * Sends max 1 reminder per day per unpaid PENDING installment once daysRemaining <= 3,
-   * and stops automatically when status becomes PAID.
+   * Automatic Daily In-App Fee Due Reminder Processor.
+   * Tracks 1 reminder per day per unpaid PENDING installment within [-2, 3] days of due date
+   * (3 days before due date through 2 days after due date), without sending emails.
    */
   async processDailyFeeReminders(): Promise<{
     processedAt: string;
@@ -312,12 +311,6 @@ export class FeesService {
         .select({
           id: feesTable.id,
           studentId: feesTable.studentId,
-          studentName: usersTable.name,
-          rollNo: studentsTable.rollNo,
-          batch: studentsTable.batch,
-          studentEmail: studentsTable.email,
-          userEmail: usersTable.email,
-          month: feesTable.month,
           amountDue: feesTable.amountDue,
           amountPaid: feesTable.amountPaid,
           status: feesTable.status,
@@ -327,12 +320,9 @@ export class FeesService {
         })
         .from(feesTable)
         .innerJoin(studentsTable, eq(feesTable.studentId, studentsTable.id))
-        .innerJoin(usersTable, eq(studentsTable.userId, usersTable.id))
         .where(and(eq(feesTable.status, "PENDING"), eq(studentsTable.status, "ACTIVE")));
 
       let remindersProcessed = 0;
-      let emailsSent = 0;
-      const hasBrevoKey = Boolean(process.env.BREVO_API_KEY);
 
       for (const row of pendingRows) {
         if (!row.dueDate) continue;
@@ -351,34 +341,15 @@ export class FeesService {
         );
         if (remainingAmount <= 0) continue;
 
-        const recipientEmail = row.studentEmail || row.userEmail || "";
-        let sentOk = false;
-
-        if (recipientEmail && hasBrevoKey) {
-          sentOk = await brevoService.sendFeeDueReminderEmail({
-            studentName: row.studentName,
-            email: recipientEmail,
-            rollNo: row.rollNo,
-            month: row.month,
-            amountDue: remainingAmount,
-            dueDate: String(row.dueDate).split("T")[0],
-            daysRemaining,
-            batch: row.batch,
-          });
-          if (sentOk) emailsSent += 1;
-        }
-
-        // Only mark today's reminder date if email sent cleanly OR no external email dispatch needed/configured
-        if (sentOk || !recipientEmail || !hasBrevoKey) {
-          await db
-            .update(feesTable)
-            .set({
-              lastReminderSentDate: todayIST,
-              reminderCount: (Number(row.reminderCount) || 0) + 1,
-            })
-            .where(eq(feesTable.id, row.id));
-          remindersProcessed += 1;
-        }
+        // Fee reminders are delivered via student in-app notifications only (no external email)
+        await db
+          .update(feesTable)
+          .set({
+            lastReminderSentDate: todayIST,
+            reminderCount: (Number(row.reminderCount) || 0) + 1,
+          })
+          .where(eq(feesTable.id, row.id));
+        remindersProcessed += 1;
       }
 
       if (autoCreatedInstallments > 0 || remindersProcessed > 0) {
@@ -387,7 +358,7 @@ export class FeesService {
 
       if (autoCreatedInstallments > 0 || remindersProcessed > 0) {
         appLogger.info(
-          `[FeesReminder] IST=${todayIST} | autoCreated=${autoCreatedInstallments} | reminders=${remindersProcessed} | emails=${emailsSent}`
+          `[FeesReminder] IST=${todayIST} | autoCreated=${autoCreatedInstallments} | inAppReminders=${remindersProcessed}`
         );
       }
 
@@ -396,7 +367,7 @@ export class FeesService {
         autoCreatedInstallments,
         checkedPending: pendingRows.length,
         remindersProcessed,
-        emailsSent,
+        emailsSent: 0,
       };
     } catch (err) {
       appLogger.error("[FeesReminder] processDailyFeeReminders error", err);

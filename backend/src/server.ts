@@ -16,7 +16,8 @@ import "dotenv/config";
 import { cacheManager, redisClient } from "./core/redis.js";
 import { appLogger } from "./core/logger.js";
 import { AUTH_COOKIE_NAME, tokenBucketRateLimit } from "./core/security.js";
-import { initDbColumns } from "./plugins/db.js";
+import { registerMetricsPlugin, startWorkerMetricsServer } from "./core/metrics.js";
+import { initDbColumns, pool } from "./plugins/db.js";
 import { feesService } from "./modules/fees/fees.service.js";
 
 // tRPC End-to-End Type-Safe Infrastructure
@@ -118,6 +119,9 @@ await app.register(compress, {
 // Health checks (/health) and static assets are exempted to allow raw benchmark and monitoring
 app.addHook("onRequest", tokenBucketRateLimit);
 
+// Prometheus HTTP & Worker Metrics (/metrics protected via METRICS_SECRET)
+registerMetricsPlugin(app);
+
 // Layer 4: Cryptographic JWT Authentication (tokens expire only on explicit logout)
 await app.register(jwt, {
   secret: process.env.JWT_SECRET as string,
@@ -193,23 +197,64 @@ app.setErrorHandler((error: FastifyError, request: FastifyRequest, reply: Fastif
 try {
   await initDbColumns();
   const PORT = Number(process.env.PORT) || 4000;
+  const workerMetricsServer = startWorkerMetricsServer();
   await app.listen({ port: PORT, host: "0.0.0.0" });
   console.log(`✓ Coaching Production-Secure API running on http://localhost:${PORT}`);
 
-  // Automatic Daily 3-Day Fee Due Reminder Scheduler (startup catch-up + hourly idempotent check)
-  const initialTimer = setTimeout(() => {
-    void feesService.processDailyFeeReminders();
-  }, 10_000);
-  const dailyFeeTimer = setInterval(() => {
-    void feesService.processDailyFeeReminders();
-  }, 60 * 60 * 1000);
+  // Run scheduled fee reminders only on primary worker (or standalone mode) to avoid duplicate cluster runs
+  const isPrimaryWorker =
+    process.env.NODE_APP_INSTANCE === undefined || process.env.NODE_APP_INSTANCE === "0";
+  const initialTimer = isPrimaryWorker
+    ? setTimeout(() => {
+        void feesService.processDailyFeeReminders();
+      }, 10_000)
+    : null;
+  const dailyFeeTimer = isPrimaryWorker
+    ? setInterval(() => {
+        void feesService.processDailyFeeReminders();
+      }, 60 * 60 * 1000)
+    : null;
 
-  const stopTimers = () => {
-    clearTimeout(initialTimer);
-    clearInterval(dailyFeeTimer);
+  let isShuttingDown = false;
+  const gracefulShutdown = async (signal: string) => {
+    if (isShuttingDown) return;
+    isShuttingDown = true;
+    console.log(`[Shutdown] Received ${signal}. Closing HTTP server and database connections...`);
+
+    if (initialTimer) clearTimeout(initialTimer);
+    if (dailyFeeTimer) clearInterval(dailyFeeTimer);
+
+    const forceTimer = setTimeout(() => {
+      console.error("[Shutdown] Timed out waiting for cleanup; forcing exit.");
+      process.exit(1);
+    }, 4500);
+    forceTimer.unref();
+
+    try {
+      await new Promise<void>((resolve) => {
+        if (!workerMetricsServer) return resolve();
+        workerMetricsServer.close(() => resolve());
+      });
+      await app.close();
+      await pool.end();
+      if (redisClient) {
+        await (redisClient as { quit?: () => Promise<unknown> }).quit?.();
+      }
+      clearTimeout(forceTimer);
+      console.log("[Shutdown] Clean exit complete.");
+      process.exit(0);
+    } catch (shutdownErr) {
+      console.error("[Shutdown] Error during cleanup:", shutdownErr);
+      process.exit(1);
+    }
   };
-  process.once("SIGINT", stopTimers);
-  process.once("SIGTERM", stopTimers);
+
+  process.once("SIGINT", () => {
+    void gracefulShutdown("SIGINT");
+  });
+  process.once("SIGTERM", () => {
+    void gracefulShutdown("SIGTERM");
+  });
 } catch (err) {
   app.log.error(err);
   process.exit(1);

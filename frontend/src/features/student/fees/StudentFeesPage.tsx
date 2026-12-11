@@ -126,7 +126,12 @@ export default function StudentFeesPage() {
   );
 
   const dueReminders = useMemo(
-    () => pendingList.filter((r) => r.isReminderDue),
+    () =>
+      pendingList.filter((r) =>
+        typeof r.daysRemaining === "number"
+          ? r.daysRemaining <= 3 && r.daysRemaining >= -2
+          : r.isReminderDue
+      ),
     [pendingList]
   );
 
@@ -382,7 +387,7 @@ export default function StudentFeesPage() {
                     );
                   })}
                   <p className="text-[11px] opacity-85 pt-0.5">
-                    Daily reminders continue automatically until fee payment is completed.
+                    Daily reminders appear from 3 days before due date up to 2 days after due date until paid.
                   </p>
                 </div>
               </div>

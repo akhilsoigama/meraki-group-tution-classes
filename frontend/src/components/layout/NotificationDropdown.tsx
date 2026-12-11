@@ -268,11 +268,17 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAd
           });
         });
 
-      // Daily refreshing fee due reminders (appears fresh each calendar day until PAID)
+      // Daily refreshing fee due reminders (3 days before due date up to 2 days after due date)
       const studentFees = (studentFeesQuery.data as StudentFeeReceipt[]) || [];
 
       studentFees
-        .filter((f) => f.status === "PENDING" && f.isReminderDue)
+        .filter((f) => {
+          if (f.status !== "PENDING") return false;
+          if (typeof f.daysRemaining === "number") {
+            return f.daysRemaining <= 3 && f.daysRemaining >= -2;
+          }
+          return Boolean(f.isReminderDue);
+        })
         .forEach((f) => {
           const remaining = Math.max(Number(f.amountDue || f.amount || 0) - Number(f.amountPaid || 0), 0);
           const d = typeof f.daysRemaining === "number" ? f.daysRemaining : 0;
@@ -288,7 +294,10 @@ export const NotificationDropdown: React.FC<NotificationDropdownProps> = ({ isAd
             category: "FEE",
             title: `Fee Due Reminder: ₹${remaining.toLocaleString("en-IN")}`,
             subtitle: `${f.month} • ${urgency}`,
-            message: `Please pay before due date to stop daily reminders.`,
+            message:
+              d < 0
+                ? "Due date has passed. Please clear your pending fee soon."
+                : "Please pay before due date to stop daily reminders.",
             dateStr: new Date().toISOString(),
             route: "/student/fees",
             badge: d <= 0 ? "Urgent Due" : "3-Day Reminder",
