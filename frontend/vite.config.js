@@ -20,6 +20,19 @@ const apiProxy = {
   "/uploads": createBackendProxyEntry(),
 };
 
+const nonBlockingCssPlugin = () => ({
+  name: "non-blocking-css",
+  transformIndexHtml: {
+    order: "post",
+    handler(html) {
+      return html.replace(
+        /<link\s+rel="stylesheet"\s+([^>]*href="\/assets\/[^"]+\.css"[^>]*)>/gi,
+        '<link rel="preload" as="style" $1 onload="this.onload=null;this.rel=\'stylesheet\'"><noscript><link rel="stylesheet" $1></noscript>'
+      );
+    },
+  },
+});
+
 export default defineConfig({
   resolve: {
     alias: {
@@ -38,6 +51,7 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    nonBlockingCssPlugin(),
     VitePWA({
       registerType: "autoUpdate",
       injectRegister: "script-defer",

@@ -58,9 +58,9 @@ export const RevisionDataView: React.FC<RevisionDataViewProps> = ({
       <div className="w-14 h-14 rounded-2xl bg-meraki-soft-lavender text-meraki-lavender flex items-center justify-center mb-3">
         <AddNoteBulkIcon width={28} height={28} fill="currentColor" />
       </div>
-      <h3 className="font-bold text-base text-meraki-deep-teal dark:text-white font-heading">
+      <h2 className="font-bold text-base text-meraki-deep-teal dark:text-white font-heading">
         {search ? "No Revision Materials Found" : "No Revision Materials Uploaded Yet"}
-      </h3>
+      </h2>
       <p className="text-xs text-meraki-muted dark:text-zinc-400 max-w-sm mt-1 mb-4 leading-relaxed">
         {search
           ? "No revision sheets match your current filter or search criteria."

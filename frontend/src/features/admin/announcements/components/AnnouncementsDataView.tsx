@@ -66,7 +66,7 @@ export const AnnouncementsDataView: React.FC<AnnouncementsDataViewProps> = ({
       <p className="text-sm font-bold text-meraki-text dark:text-zinc-300 font-heading">
         No announcements published
       </p>
-      <p className="text-xs text-meraki-muted dark:text-zinc-500 mt-1">
+      <p className="text-xs text-slate-600 dark:text-zinc-400 mt-1">
         Broadcast a new notice to notify students about exams, holidays, or events.
       </p>
     </div>

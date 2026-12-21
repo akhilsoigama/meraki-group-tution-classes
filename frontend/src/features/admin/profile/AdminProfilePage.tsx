@@ -310,8 +310,9 @@ export default function AdminProfilePage() {
         aria-label="Admin Profile Options"
         variant="solid"
         classNames={{
-          tabList: "gap-1.5 p-1.5 bg-slate-100 dark:bg-zinc-800/80 rounded-2xl border border-slate-200/60 dark:border-zinc-700/60",
-          tab: "h-9 px-4 text-xs font-heading font-bold rounded-xl data-[selected=true]:bg-white dark:data-[selected=true]:bg-zinc-900 data-[selected=true]:shadow-xs text-zinc-600 dark:text-zinc-400 data-[selected=true]:text-meraki-teal transition-all",
+          base: "w-full max-w-full overflow-hidden",
+          tabList: "w-fit max-w-full overflow-x-auto scrollbar-none flex-nowrap justify-start gap-1 p-1 bg-slate-100 dark:bg-zinc-800/80 rounded-2xl border border-slate-200/60 dark:border-zinc-700/60",
+          tab: "!w-fit flex-none shrink-0 whitespace-nowrap h-8 px-2.5 sm:h-9 sm:px-3.5 text-xs font-heading font-bold rounded-xl data-[selected=true]:bg-white dark:data-[selected=true]:bg-zinc-900 data-[selected=true]:shadow-xs text-zinc-600 dark:text-zinc-400 data-[selected=true]:text-meraki-teal transition-all",
         }}
       >
         {/* TAB 1: Personal Details */}

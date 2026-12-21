@@ -53,9 +53,9 @@ export const StudentsDataView: React.FC<StudentsDataViewProps> = ({
       <div className="w-12 h-12 rounded-2xl bg-meraki-teal/10 dark:bg-teal-950/60 text-meraki-teal dark:text-teal-400 flex items-center justify-center mb-3 shadow-2xs">
         <User fill="currentColor" width={24} height={24} />
       </div>
-      <h3 className="font-heading font-black text-base sm:text-lg text-meraki-deep-teal dark:text-white">
+      <h2 className="font-heading font-black text-base sm:text-lg text-meraki-deep-teal dark:text-white">
         No Students Found
-      </h3>
+      </h2>
       <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 mt-1 mb-4 leading-relaxed max-w-sm">
         {search || selectedBatch !== "all"
           ? "No student records match your active search and filter combination. Try clearing filters."

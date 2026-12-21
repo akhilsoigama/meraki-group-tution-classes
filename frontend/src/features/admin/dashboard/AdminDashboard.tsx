@@ -18,23 +18,8 @@ import {
   HeroGraduationIcon as GraduationCap,
   HeroScaleIcon as Wallet,
 } from "../../../components/common/HeroIcons";
-import {
-  formatDateDMY,
-  FeeRecord,
-  StandardOverviewItem,
-  StudentItem,
-} from "@meraki/shared";
-import { useStudentsQuery } from "../students/students.queries";
-import { useTimetableQuery } from "../timetable/timetable.queries";
-import { useStandardsOverviewQuery } from "../attendance/attendance.queries";
-import { useFeesQuery } from "../fees/fees.queries";
-import { useExpensesQuery } from "../expenses/expenses.queries";
-import { ExpenseItem } from "../expenses/expenses.api";
-import { useQueriesQuery } from "../queries/queries.queries";
-import { useAnnouncementsQuery } from "../announcements/announcements.queries";
-import { useTestsQuery } from "../marks/marks.queries";
-import { AdminQueryItem } from "../queries/queries.types";
-import { AnnouncementItem } from "../announcements/announcements.types";
+import { formatDateDMY } from "@meraki/shared";
+import { useAdminDashboardSummaryQuery } from "./dashboard.queries";
 
 const CLASSES_ORDER = ["9th", "10th", "11th", "12th"] as const;
 
@@ -54,66 +39,23 @@ export default function AdminDashboard() {
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const {
-    data: students = [],
-    isLoading: isLoadingStudents,
-    refetch: refetchStudents,
-  } = useStudentsQuery();
+    data: summary,
+    isLoading,
+    refetch,
+  } = useAdminDashboardSummaryQuery();
 
-  const {
-    data: standardsOverview = [],
-    isLoading: isLoadingAttendance,
-    refetch: refetchAttendance,
-  } = useStandardsOverviewQuery();
-
-  const {
-    data: fees = [],
-    isLoading: isLoadingFees,
-    refetch: refetchFees,
-  } = useFeesQuery();
-
-  const {
-    data: expenses = [],
-    isLoading: isLoadingExpenses,
-    refetch: refetchExpenses,
-  } = useExpensesQuery();
-
-  const {
-    data: doubts = [],
-    isLoading: isLoadingDoubts,
-    refetch: refetchDoubts,
-  } = useQueriesQuery();
-
-  const {
-    data: announcements = [],
-    isLoading: isLoadingAnnouncements,
-    refetch: refetchAnnouncements,
-  } = useAnnouncementsQuery();
-
-  const {
-    data: tests = [],
-    isLoading: isLoadingTests,
-    refetch: refetchTests,
-  } = useTestsQuery();
-
-  const {
-    data: timetableData,
-    isLoading: isLoadingTimetable,
-    refetch: refetchTimetable,
-  } = useTimetableQuery();
+  const isLoadingAttendance = isLoading;
+  const isLoadingFees = isLoading;
+  const isLoadingExpenses = isLoading;
+  const isLoadingDoubts = isLoading;
+  const isLoadingAnnouncements = isLoading;
+  const isLoadingTests = isLoading;
+  const isLoadingTimetable = isLoading;
 
   const handleRefreshAll = async () => {
     setIsRefreshing(true);
     try {
-      await Promise.allSettled([
-        refetchStudents(),
-        refetchAttendance(),
-        refetchFees(),
-        refetchExpenses(),
-        refetchDoubts(),
-        refetchAnnouncements(),
-        refetchTests(),
-        refetchTimetable(),
-      ]);
+      await refetch();
     } finally {
       setIsRefreshing(false);
     }
@@ -129,148 +71,58 @@ export default function AdminDashboard() {
     weekday: "long",
   }).format(now)})`;
 
-  // Student analytics (Class & Batch distribution)
-  const studentStats = useMemo(() => {
-    const list = students as StudentItem[];
-    const active = list.filter((s) => s.status !== "INACTIVE");
-    let batchA = 0;
-    let batchB = 0;
-    const classCounts: Record<string, number> = {
-      "9th": 0,
-      "10th": 0,
-      "11th": 0,
-      "12th": 0,
-    };
+  const studentStats = summary?.studentStats ?? {
+    total: 0,
+    activeCount: 0,
+    inactiveCount: 0,
+    batchA: 0,
+    batchB: 0,
+    classCounts: { "9th": 0, "10th": 0, "11th": 0, "12th": 0 },
+  };
 
-    for (const s of active) {
-      const batchStr = String(s.batch || "");
-      const matchedClass = CLASSES_ORDER.find(
-        (c) => s.className === c || batchStr.toLowerCase().includes(c.toLowerCase())
-      );
-      if (matchedClass) {
-        classCounts[matchedClass] += 1;
-      }
-      if (batchStr.toLowerCase().includes("batch b")) {
-        batchB += 1;
-      } else {
-        batchA += 1;
-      }
-    }
+  const attendanceStats = summary?.attendanceStats ?? {
+    items: [],
+    activeCount: 0,
+    markedCount: 0,
+    unmarkedStandards: [],
+    isHoliday: false,
+    holidayReason: "Holiday",
+    totalPresent: 0,
+    totalAbsent: 0,
+  };
 
-    return {
-      total: list.length,
-      activeCount: active.length,
-      inactiveCount: list.length - active.length,
-      batchA,
-      batchB,
-      classCounts,
-    };
-  }, [students]);
+  const financeStats = summary?.financeStats ?? {
+    collected: 0,
+    pendingDues: 0,
+    paidCount: 0,
+    pendingCount: 0,
+    verificationCount: 0,
+    reminderDueCount: 0,
+    totalPendingRecords: 0,
+    totalExpenses: 0,
+    expenseEntries: 0,
+    netBalance: 0,
+    recentExpenses: [],
+  };
 
-  // Attendance analytics
-  const attendanceStats = useMemo(() => {
-    const items = (standardsOverview as StandardOverviewItem[]) || [];
-    const activeStandards = items.filter((i) => i.enrolledCount > 0);
-    const markedStandards = activeStandards.filter((i) => i.todayMarked);
-    const unmarkedStandards = activeStandards.filter((i) => !i.todayMarked && !i.isHoliday);
-    const isHoliday = items.length > 0 && items.every((i) => i.isHoliday);
-    const holidayReason = items.find((i) => i.holidayReason)?.holidayReason || "Holiday";
-    const totalPresent = items.reduce((sum, i) => sum + (i.todayPresent || 0), 0);
-    const totalAbsent = items.reduce((sum, i) => sum + (i.todayAbsent || 0), 0);
+  const doubtStats = summary?.doubtStats ?? {
+    total: 0,
+    pendingCount: 0,
+    resolvedCount: 0,
+    pendingQueue: [],
+  };
 
-    return {
-      items,
-      activeCount: activeStandards.length,
-      markedCount: markedStandards.length,
-      unmarkedStandards,
-      isHoliday,
-      holidayReason,
-      totalPresent,
-      totalAbsent,
-    };
-  }, [standardsOverview]);
-
-  // Fees & Expenses analytics
-  const financeStats = useMemo(() => {
-    const feeList = (fees as FeeRecord[]) || [];
-    const expenseList = (expenses as ExpenseItem[]) || [];
-
-    let collected = 0;
-    let pendingDues = 0;
-    let paidCount = 0;
-    let pendingCount = 0;
-    let verificationCount = 0;
-    let reminderDueCount = 0;
-
-    for (const f of feeList) {
-      const due = parseAmount(f.amountDue);
-      const paid = parseAmount(f.amountPaid);
-
-      if (f.status === "PAID") {
-        collected += paid > 0 ? paid : due;
-        paidCount += 1;
-      } else {
-        collected += paid;
-        const remaining = Math.max(due - paid, 0);
-        pendingDues += remaining;
-        if (f.status === "VERIFICATION") {
-          verificationCount += 1;
-        } else {
-          pendingCount += 1;
-        }
-        if (f.isReminderDue) {
-          reminderDueCount += 1;
-        }
-      }
-    }
-
-    const totalExpenses = expenseList.reduce((sum, e) => sum + parseAmount(e.amount), 0);
-    const netBalance = collected - totalExpenses;
-
-    return {
-      collected,
-      pendingDues,
-      paidCount,
-      pendingCount,
-      verificationCount,
-      reminderDueCount,
-      totalPendingRecords: pendingCount + verificationCount,
-      totalExpenses,
-      expenseEntries: expenseList.length,
-      netBalance,
-      recentExpenses: expenseList.slice(0, 3),
-    };
-  }, [fees, expenses]);
-
-  // Doubts analytics
-  const doubtStats = useMemo(() => {
-    const list = (doubts as AdminQueryItem[]) || [];
-    const pending = list.filter((q) => String(q.status).toUpperCase() !== "RESOLVED");
-    const resolved = list.length - pending.length;
-    return {
-      total: list.length,
-      pendingCount: pending.length,
-      resolvedCount: resolved,
-      pendingQueue: pending.slice(0, 4),
-    };
-  }, [doubts]);
-
-  // Timetable live slots (no dummy fallback)
   const todaySlots = useMemo(() => {
+    const timetableData = summary?.timetableData;
     if (isSunday || !timetableData || typeof timetableData !== "object") return [];
-    const raw = cycleKey === "TTS" ? (timetableData as any).TTS : (timetableData as any).MWF;
+    const raw = cycleKey === "TTS" ? timetableData.TTS : timetableData.MWF;
     return Array.isArray(raw) ? raw : [];
-  }, [timetableData, cycleKey, isSunday]);
+  }, [summary?.timetableData, cycleKey, isSunday]);
 
-  const recentAnnouncements = useMemo(
-    () => ((announcements as AnnouncementItem[]) || []).slice(0, 3),
-    [announcements]
-  );
-
-  const recentTests = useMemo(
-    () => ((tests as any[]) || []).slice(0, 4),
-    [tests]
-  );
+  const recentAnnouncements = summary?.recentAnnouncements ?? [];
+  const announcementsTotal = summary?.announcementsTotal ?? 0;
+  const recentTests = summary?.recentTests ?? [];
+  const testsTotal = summary?.testsTotal ?? 0;
 
   const actionAlerts = useMemo(() => {
     const alerts: Array<{
@@ -317,8 +169,7 @@ export default function AdminDashboard() {
     return alerts;
   }, [doubtStats.pendingCount, financeStats.verificationCount, financeStats.reminderDueCount, attendanceStats]);
 
-  const isKpiLoading =
-    isLoadingStudents || isLoadingAttendance || isLoadingFees || isLoadingDoubts;
+  const isKpiLoading = isLoading;
 
   const kpiCards = [
     {
@@ -387,13 +238,6 @@ export default function AdminDashboard() {
             >
               {todayDateFormatted}
             </Chip>
-            <Chip
-              size="sm"
-              variant="flat"
-              className="bg-slate-100 text-meraki-muted dark:bg-zinc-800 dark:text-zinc-300 text-[11px] font-semibold"
-            >
-              {cycleKey === "SUNDAY" ? "Sunday Off" : `${cycleKey} Cycle`}
-            </Chip>
           </div>
           <p className="text-xs md:text-sm text-meraki-muted dark:text-zinc-400 mt-1">
             Live overview of attendance, fees, expenses, timetable &amp; student doubts
@@ -437,53 +281,53 @@ export default function AdminDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {isKpiLoading
           ? Array.from({ length: 4 }).map((_, idx) => (
-              <Card
-                key={`kpi-skel-${idx}`}
-                shadow="sm"
-                className="bg-meraki-surface dark:bg-zinc-900 border-none rounded-2xl"
-              >
-                <CardBody className="p-4 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <Skeleton className="h-3.5 w-24 rounded-md" />
-                    <Skeleton className="w-8 h-8 rounded-xl" />
-                  </div>
-                  <Skeleton className="h-7 w-24 rounded-md" />
-                  <Skeleton className="h-3 w-36 rounded-md" />
-                </CardBody>
-              </Card>
-            ))
+            <Card
+              key={`kpi-skel-${idx}`}
+              shadow="sm"
+              className="bg-meraki-surface dark:bg-zinc-900 border-none rounded-2xl min-h-[124px]"
+            >
+              <CardBody className="p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <Skeleton className="h-3.5 w-24 rounded-md" />
+                  <Skeleton className="w-8 h-8 rounded-xl" />
+                </div>
+                <Skeleton className="h-7 w-24 rounded-md" />
+                <Skeleton className="h-3 w-36 rounded-md" />
+              </CardBody>
+            </Card>
+          ))
           : kpiCards.map((kpi) => {
-              const Icon = kpi.icon;
-              return (
-                <Link key={kpi.label} to={kpi.link} className="block group">
-                  <Card
-                    shadow="sm"
-                    className="bg-meraki-surface dark:bg-zinc-900 border-none rounded-2xl hover:shadow-md transition-all duration-200"
-                  >
-                    <CardBody className="p-4 flex flex-col justify-between gap-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="text-xs font-semibold text-meraki-muted dark:text-zinc-400 group-hover:text-meraki-deep-teal dark:group-hover:text-white transition-colors">
-                          {kpi.label}
-                        </span>
-                        <div
-                          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${kpi.accentClass}`}
-                        >
-                          <Icon className="w-4 h-4" />
-                        </div>
+            const Icon = kpi.icon;
+            return (
+              <Link key={kpi.label} to={kpi.link} className="block group">
+                <Card
+                  shadow="sm"
+                  className="bg-meraki-surface dark:bg-zinc-900 border-none rounded-2xl min-h-[124px] hover:shadow-md transition-all duration-200"
+                >
+                  <CardBody className="p-4 flex flex-col justify-between gap-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-xs font-semibold text-meraki-muted dark:text-zinc-400 group-hover:text-meraki-deep-teal dark:group-hover:text-white transition-colors">
+                        {kpi.label}
+                      </span>
+                      <div
+                        className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-transform group-hover:scale-105 ${kpi.accentClass}`}
+                      >
+                        <Icon className="w-4 h-4" />
                       </div>
-                      <div>
-                        <p className="text-xl sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-mono tabular-nums">
-                          {kpi.value}
-                        </p>
-                        <p className="text-[11px] text-meraki-muted dark:text-zinc-400 mt-1 truncate">
-                          {kpi.sub}
-                        </p>
-                      </div>
-                    </CardBody>
-                  </Card>
-                </Link>
-              );
-            })}
+                    </div>
+                    <div>
+                      <p className="text-xl sm:text-2xl font-extrabold text-meraki-deep-teal dark:text-white tracking-tight font-mono tabular-nums">
+                        {kpi.value}
+                      </p>
+                      <p className="text-[11px] text-meraki-muted dark:text-zinc-400 mt-1 truncate">
+                        {kpi.sub}
+                      </p>
+                    </div>
+                  </CardBody>
+                </Card>
+              </Link>
+            );
+          })}
       </div>
 
       {/* 3. Conditional Action Alerts Strip */}
@@ -825,7 +669,7 @@ export default function AdminDashboard() {
                 <>
                   <div className="grid grid-cols-2 gap-3">
                     <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30">
-                      <p className="text-[11px] text-meraki-muted dark:text-zinc-400">
+                      <p className="text-[11px] text-slate-700 dark:text-zinc-300">
                         Fees Collected ({financeStats.paidCount})
                       </p>
                       <p className="text-base font-extrabold font-mono text-emerald-700 dark:text-emerald-300 mt-0.5">
@@ -833,7 +677,7 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-amber-50/70 dark:bg-amber-950/30">
-                      <p className="text-[11px] text-meraki-muted dark:text-zinc-400">
+                      <p className="text-[11px] text-slate-700 dark:text-zinc-300">
                         Pending Dues ({financeStats.totalPendingRecords})
                       </p>
                       <p className="text-base font-extrabold font-mono text-amber-700 dark:text-amber-300 mt-0.5">
@@ -841,7 +685,7 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-800/60">
-                      <p className="text-[11px] text-meraki-muted dark:text-zinc-400">
+                      <p className="text-[11px] text-slate-700 dark:text-zinc-300">
                         Total Expenses ({financeStats.expenseEntries})
                       </p>
                       <p className="text-base font-extrabold font-mono text-meraki-deep-teal dark:text-white mt-0.5">
@@ -849,15 +693,14 @@ export default function AdminDashboard() {
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/40">
-                      <p className="text-[11px] text-meraki-muted dark:text-zinc-400">
+                      <p className="text-[11px] text-slate-700 dark:text-zinc-300">
                         Net Balance
                       </p>
                       <p
-                        className={`text-base font-extrabold font-mono mt-0.5 ${
-                          financeStats.netBalance >= 0
-                            ? "text-meraki-teal dark:text-teal-300"
-                            : "text-rose-600 dark:text-rose-400"
-                        }`}
+                        className={`text-base font-extrabold font-mono mt-0.5 ${financeStats.netBalance >= 0
+                          ? "text-meraki-teal dark:text-teal-300"
+                          : "text-rose-600 dark:text-rose-400"
+                          }`}
                       >
                         {financeStats.netBalance >= 0 ? "+" : "-"}
                         {formatINR(Math.abs(financeStats.netBalance))}
@@ -963,7 +806,7 @@ export default function AdminDashboard() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-bold text-meraki-deep-teal dark:text-white font-heading">
                     <Bell className="w-4 h-4 text-meraki-teal" />
-                    <span>Recent Notices ({announcements.length})</span>
+                    <span>Recent Notices ({announcementsTotal})</span>
                   </div>
                   <Link
                     to="/admin/announcements"
@@ -1011,7 +854,7 @@ export default function AdminDashboard() {
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2 text-xs font-bold text-meraki-deep-teal dark:text-white font-heading">
                     <FileSpreadsheet className="w-4 h-4 text-meraki-lavender" />
-                    <span>Recent Tests ({tests.length})</span>
+                    <span>Recent Tests ({testsTotal})</span>
                   </div>
                   <div className="flex items-center gap-2.5">
                     <Link

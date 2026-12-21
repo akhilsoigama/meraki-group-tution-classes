@@ -1,6 +1,6 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { Suspense, lazy, useState, useEffect, useMemo, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useDisclosure, Chip, Button } from "@heroui/react";
+import { Skeleton, useDisclosure, Chip, Button } from "@heroui/react";
 import {
   HeroCalendarIcon as Calendar,
   HeroPlusIcon as Plus,
@@ -28,17 +28,37 @@ import {
   formatDateDMY,
 } from "./attendance.types";
 import { studentQueryKeys, useStudentsQuery } from "../students/students.queries";
-import { PromoteStudentModal } from "../students/components/PromoteStudentModal";
 import { StudentItem } from "../students/students.types";
 import {
   AttendanceStandardTabs,
   AttendanceSessionsCatalog,
-  TakeAttendanceModal,
   AttendanceKpiSummary,
   AttendanceFilterBar,
-  AttendanceTableView,
-  AttendanceCardView,
 } from "./components";
+
+const AttendanceTableView = lazy(() =>
+  import("./components/AttendanceTableView").then((m) => ({
+    default: m.AttendanceTableView,
+  }))
+);
+
+const AttendanceCardView = lazy(() =>
+  import("./components/AttendanceCardView").then((m) => ({
+    default: m.AttendanceCardView,
+  }))
+);
+
+const TakeAttendanceModal = lazy(() =>
+  import("./components/TakeAttendanceModal").then((m) => ({
+    default: m.TakeAttendanceModal,
+  }))
+);
+
+const PromoteStudentModal = lazy(() =>
+  import("../students/components/PromoteStudentModal").then((m) => ({
+    default: m.PromoteStudentModal,
+  }))
+);
 
 export default function AttendanceManagerPage() {
   const [selectedStandard, setSelectedStandard] = useState<string>("10th");
@@ -419,7 +439,7 @@ export default function AttendanceManagerPage() {
 
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <h3
+                <h2
                   className={`text-xs sm:text-sm font-extrabold font-heading ${
                     isTodayMarked
                       ? "text-emerald-900 dark:text-emerald-300"
@@ -429,7 +449,7 @@ export default function AttendanceManagerPage() {
                   }`}
                 >
                   Class {selectedStandard} — {isTodayMarked ? "Attendance Marked" : isHoliday ? "Holiday / Scheduled Off" : "Attendance Pending"}
-                </h3>
+                </h2>
                 <span
                   className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 ${
                     isTodayMarked
@@ -488,7 +508,7 @@ export default function AttendanceManagerPage() {
                 size="sm"
                 onPress={() => handleQuickTake(selectedStandard)}
                 startContent={<Plus className="w-3.5 h-3.5" />}
-                className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-heading font-bold text-xs h-8 px-3.5 rounded-xl shadow-xs cursor-pointer border-none"
+                className="w-full sm:w-auto bg-amber-700 hover:bg-amber-800 text-white font-heading font-bold text-xs h-8 px-3.5 rounded-xl shadow-xs cursor-pointer border-none"
               >
                 Take Attendance Now
               </Button>
@@ -577,53 +597,61 @@ export default function AttendanceManagerPage() {
             studentCount={filteredStudents.length}
           />
 
-          {/* Main Roster View (Table or Card) */}
-          {viewMode === "table" ? (
-            <AttendanceTableView
-              students={filteredStudents}
-              attendanceMap={attendanceMap}
-              isLoading={isRosterLoading}
-              onStatusChange={handleStatusChange}
-              onRemarkChange={handleRemarkChange}
-              onPromoteStudent={handleOpenPromote}
-            />
-          ) : (
-            <AttendanceCardView
-              students={filteredStudents}
-              attendanceMap={attendanceMap}
-              isLoading={isRosterLoading}
-              onStatusChange={handleStatusChange}
-              onRemarkChange={handleRemarkChange}
-              onPromoteStudent={handleOpenPromote}
-            />
-          )}
+          {/* Main Roster View (Lazy-loaded only when a session is opened) */}
+          <Suspense fallback={<Skeleton className="h-64 w-full rounded-2xl" />}>
+            {viewMode === "table" ? (
+              <AttendanceTableView
+                students={filteredStudents}
+                attendanceMap={attendanceMap}
+                isLoading={isRosterLoading}
+                onStatusChange={handleStatusChange}
+                onRemarkChange={handleRemarkChange}
+                onPromoteStudent={handleOpenPromote}
+              />
+            ) : (
+              <AttendanceCardView
+                students={filteredStudents}
+                attendanceMap={attendanceMap}
+                isLoading={isRosterLoading}
+                onStatusChange={handleStatusChange}
+                onRemarkChange={handleRemarkChange}
+                onPromoteStudent={handleOpenPromote}
+              />
+            )}
+          </Suspense>
         </div>
       )}
 
-      {/* Take Daily Attendance Modal - Mount only when opened to prevent background polling & state loops */}
+      {/* Take Daily Attendance Modal - Lazy-loaded only when opened */}
       {isTakeModalOpen && (
-        <TakeAttendanceModal
-          isOpen={isTakeModalOpen}
-          onClose={closeTakeModal}
-          initialStandard={modalStandard}
-          onSuccess={handleModalSuccess}
-        />
+        <Suspense fallback={null}>
+          <TakeAttendanceModal
+            isOpen={isTakeModalOpen}
+            onClose={closeTakeModal}
+            initialStandard={modalStandard}
+            onSuccess={handleModalSuccess}
+          />
+        </Suspense>
       )}
 
-      {/* Student Promotion Modal (Accessible directly from Attendance Register & Take Attendance) */}
-      <PromoteStudentModal
-        isOpen={Boolean(promotingStudent)}
-        onClose={() => setPromotingStudent(null)}
-        student={promotingStudent}
-        existingStudents={directoryStudents as StudentItem[]}
-        onSuccess={() => {
-          queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.all });
-          queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
-          refetchOverview();
-          refetchSessions();
-          refetchRoster();
-        }}
-      />
+      {/* Student Promotion Modal - Lazy-loaded only when opened */}
+      {Boolean(promotingStudent) && (
+        <Suspense fallback={null}>
+          <PromoteStudentModal
+            isOpen={Boolean(promotingStudent)}
+            onClose={() => setPromotingStudent(null)}
+            student={promotingStudent}
+            existingStudents={directoryStudents as StudentItem[]}
+            onSuccess={() => {
+              queryClient.invalidateQueries({ queryKey: attendanceQueryKeys.all });
+              queryClient.invalidateQueries({ queryKey: studentQueryKeys.all });
+              refetchOverview();
+              refetchSessions();
+              refetchRoster();
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   Button,
   Avatar,
   Chip,
+  Tooltip,
 } from "@heroui/react";
 import {
   TagUser,
@@ -16,6 +17,7 @@ import {
   ArrowRightIcon,
   ArrowLeftIcon,
   CheckIcon,
+  CloseIcon,
 } from "@heroui/shared-icons";
 import { toast } from "sonner";
 import { studentsApi } from "../students.api";
@@ -88,10 +90,10 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         (batchStr.includes("10th")
           ? "10th"
           : batchStr.includes("12th")
-          ? "12th"
-          : batchStr.includes("9th")
-          ? "9th"
-          : "11th");
+            ? "12th"
+            : batchStr.includes("9th")
+              ? "9th"
+              : "11th");
 
       const batchCycle = batchStr.includes("Batch B") ? "Batch B" : "Batch A";
 
@@ -346,8 +348,8 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
         err instanceof Error
           ? err.message
           : isEdit
-          ? "Failed to update student"
-          : "Failed to enroll student";
+            ? "Failed to update student"
+            : "Failed to enroll student";
       toast.error(msg);
     } finally {
       setIsSubmitting(false);
@@ -406,8 +408,8 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                         activeTab === "personal"
                           ? "0%"
                           : activeTab === "academic"
-                          ? "50%"
-                          : "100%",
+                            ? "50%"
+                            : "100%",
                     }}
                   />
                 </div>
@@ -422,13 +424,12 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     aria-current={activeTab === "personal" ? "step" : undefined}
                   >
                     <div
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ring-4 ${
-                        activeTab === "personal"
-                          ? "bg-meraki-teal text-white ring-meraki-teal/15 dark:ring-teal-400/20 shadow-sm shadow-meraki-teal/30 scale-105"
-                          : activeTab === "academic" || activeTab === "batch-fee"
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ring-4 ${activeTab === "personal"
+                        ? "bg-meraki-teal text-white ring-meraki-teal/15 dark:ring-teal-400/20 shadow-sm shadow-meraki-teal/30 scale-105"
+                        : activeTab === "academic" || activeTab === "batch-fee"
                           ? "bg-emerald-500 text-white ring-emerald-500/15 dark:ring-emerald-400/20 shadow-xs hover:scale-105"
                           : "bg-white dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 ring-slate-100 dark:ring-zinc-800 border border-slate-200 dark:border-zinc-700"
-                      }`}
+                        }`}
                     >
                       {activeTab === "academic" || activeTab === "batch-fee" ? (
                         <CheckIcon className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -438,13 +439,12 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     </div>
                     <div className="mt-1.5 sm:mt-2 min-w-0 max-w-full">
                       <p
-                        className={`text-[11px] sm:text-xs font-heading font-bold tracking-tight truncate transition-colors ${
-                          activeTab === "personal"
-                            ? "text-meraki-teal dark:text-teal-400"
-                            : activeTab === "academic" || activeTab === "batch-fee"
+                        className={`text-[11px] sm:text-xs font-heading font-bold tracking-tight truncate transition-colors ${activeTab === "personal"
+                          ? "text-meraki-teal dark:text-teal-400"
+                          : activeTab === "academic" || activeTab === "batch-fee"
                             ? "text-zinc-800 dark:text-zinc-200"
                             : "text-zinc-400 dark:text-zinc-500"
-                        }`}
+                          }`}
                       >
                         Personal
                       </p>
@@ -464,13 +464,12 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     aria-current={activeTab === "academic" ? "step" : undefined}
                   >
                     <div
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ring-4 ${
-                        activeTab === "academic"
-                          ? "bg-meraki-teal text-white ring-meraki-teal/15 dark:ring-teal-400/20 shadow-sm shadow-meraki-teal/30 scale-105"
-                          : activeTab === "batch-fee"
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ring-4 ${activeTab === "academic"
+                        ? "bg-meraki-teal text-white ring-meraki-teal/15 dark:ring-teal-400/20 shadow-sm shadow-meraki-teal/30 scale-105"
+                        : activeTab === "batch-fee"
                           ? "bg-emerald-500 text-white ring-emerald-500/15 dark:ring-emerald-400/20 shadow-xs hover:scale-105"
                           : "bg-white dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 ring-slate-100 dark:ring-zinc-800 border border-slate-200 dark:border-zinc-700"
-                      }`}
+                        }`}
                     >
                       {activeTab === "batch-fee" ? (
                         <CheckIcon className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -480,13 +479,12 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     </div>
                     <div className="mt-1.5 sm:mt-2 min-w-0 max-w-full">
                       <p
-                        className={`text-[11px] sm:text-xs font-heading font-bold tracking-tight truncate transition-colors ${
-                          activeTab === "academic"
-                            ? "text-meraki-teal dark:text-teal-400"
-                            : activeTab === "batch-fee"
+                        className={`text-[11px] sm:text-xs font-heading font-bold tracking-tight truncate transition-colors ${activeTab === "academic"
+                          ? "text-meraki-teal dark:text-teal-400"
+                          : activeTab === "batch-fee"
                             ? "text-zinc-800 dark:text-zinc-200"
                             : "text-zinc-400 dark:text-zinc-500"
-                        }`}
+                          }`}
                       >
                         Academic
                       </p>
@@ -506,21 +504,19 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                     aria-current={activeTab === "batch-fee" ? "step" : undefined}
                   >
                     <div
-                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ring-4 ${
-                        activeTab === "batch-fee"
-                          ? "bg-meraki-teal text-white ring-meraki-teal/15 dark:ring-teal-400/20 shadow-sm shadow-meraki-teal/30 scale-105"
-                          : "bg-white dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 ring-slate-100 dark:ring-zinc-800 border border-slate-200 dark:border-zinc-700"
-                      }`}
+                      className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-mono font-bold text-xs transition-all duration-300 ring-4 ${activeTab === "batch-fee"
+                        ? "bg-meraki-teal text-white ring-meraki-teal/15 dark:ring-teal-400/20 shadow-sm shadow-meraki-teal/30 scale-105"
+                        : "bg-white dark:bg-zinc-800 text-zinc-400 dark:text-zinc-500 ring-slate-100 dark:ring-zinc-800 border border-slate-200 dark:border-zinc-700"
+                        }`}
                     >
                       <span>3</span>
                     </div>
                     <div className="mt-1.5 sm:mt-2 min-w-0 max-w-full">
                       <p
-                        className={`text-[11px] sm:text-xs font-heading font-bold tracking-tight truncate transition-colors ${
-                          activeTab === "batch-fee"
-                            ? "text-meraki-teal dark:text-teal-400"
-                            : "text-zinc-400 dark:text-zinc-500"
-                        }`}
+                        className={`text-[11px] sm:text-xs font-heading font-bold tracking-tight truncate transition-colors ${activeTab === "batch-fee"
+                          ? "text-meraki-teal dark:text-teal-400"
+                          : "text-zinc-400 dark:text-zinc-500"
+                          }`}
                       >
                         Fee & Batch
                       </p>
@@ -772,17 +768,17 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                         options={
                           formData.paymentPlan === "1_MONTH"
                             ? [
-                                { value: "5", label: "5th of every month (Standard)" },
-                                { value: "10", label: "10th of every month" },
-                                { value: "15", label: "15th of every month" },
-                                { value: "20", label: "20th of every month" },
-                              ]
+                              { value: "5", label: "5th of every month (Standard)" },
+                              { value: "10", label: "10th of every month" },
+                              { value: "15", label: "15th of every month" },
+                              { value: "20", label: "20th of every month" },
+                            ]
                             : [
-                                { value: "5", label: "5th of every 2 months (Standard)" },
-                                { value: "10", label: "10th of every 2 months" },
-                                { value: "15", label: "15th of every 2 months" },
-                                { value: "20", label: "20th of every 2 months" },
-                              ]
+                              { value: "5", label: "5th of every 2 months (Standard)" },
+                              { value: "10", label: "10th of every 2 months" },
+                              { value: "15", label: "15th of every 2 months" },
+                              { value: "20", label: "20th of every 2 months" },
+                            ]
                         }
                       />
                     </div>
@@ -816,21 +812,24 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
               </ModalBody>
 
               {/* Modal Footer: Step Navigation & Submit */}
-              <ModalFooter className="flex items-center justify-between">
+              <ModalFooter className="flex items-center justify-between gap-2 border-t border-slate-200/70 dark:border-zinc-800 bg-slate-50/50 dark:bg-zinc-900/50 px-5 py-3.5">
                 <div className="flex items-center gap-2">
                   {activeTab !== "personal" && (
-                    <Button
-                      size="sm"
-                      variant="flat"
-                      startContent={<ArrowLeftIcon className="w-3.5 h-3.5" />}
-                      className="text-xs font-bold rounded-xl h-9 touch-manipulation cursor-pointer"
-                      onPress={() => {
-                        if (activeTab === "batch-fee") setActiveTab("academic");
-                        else if (activeTab === "academic") setActiveTab("personal");
-                      }}
-                    >
-                      Back
-                    </Button>
+                    <Tooltip content="Back" placement="top">
+                      <Button
+                        isIconOnly
+                        size="sm"
+                        variant="flat"
+                        aria-label="Back"
+                        className="w-9 h-9 rounded-xl bg-white hover:bg-slate-100 text-meraki-deep-teal dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-200 border border-slate-200/80 dark:border-zinc-700/80 shadow-2xs touch-manipulation cursor-pointer transition-colors"
+                        onPress={() => {
+                          if (activeTab === "batch-fee") setActiveTab("academic");
+                          else if (activeTab === "academic") setActiveTab("personal");
+                        }}
+                      >
+                        <ArrowLeftIcon className="w-4 h-4" />
+                      </Button>
+                    </Tooltip>
                   )}
                   <span className="text-[11px] font-mono font-medium text-zinc-400 dark:text-zinc-500 hidden sm:inline-block">
                     {activeTab === "personal" ? "Step 1 of 3" : activeTab === "academic" ? "Step 2 of 3" : "Step 3 of 3"}
@@ -838,14 +837,18 @@ export const StudentFormModal: React.FC<StudentFormModalProps> = ({
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <Button
-                    size="sm"
-                    variant="light"
-                    className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 rounded-xl h-9 touch-manipulation cursor-pointer"
-                    onPress={handleSafeClose}
-                  >
-                    Cancel
-                  </Button>
+                  <Tooltip content="Cancel" placement="top">
+                    <Button
+                      isIconOnly
+                      size="sm"
+                      variant="flat"
+                      aria-label="Cancel"
+                      className="w-9 h-9 rounded-xl bg-white hover:bg-rose-50 hover:text-rose-600 text-zinc-600 dark:bg-zinc-800 dark:hover:bg-rose-950/50 dark:hover:text-rose-400 dark:text-zinc-300 border border-slate-200/80 dark:border-zinc-700/80 shadow-2xs touch-manipulation cursor-pointer transition-colors"
+                      onPress={handleSafeClose}
+                    >
+                      <CloseIcon className="w-4 h-4" />
+                    </Button>
+                  </Tooltip>
 
                   {activeTab !== "batch-fee" ? (
                     <Button

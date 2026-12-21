@@ -1,0 +1,9 @@
+# Meraki Group Tuition Classes
+
+> Student, Faculty, and Administration Management Portal for Meraki Group Tuition Classes (Std. 9th–12th).
+
+## Portal Sections
+
+- [Sign In](/login): Authenticated access for students, teachers, and administrators.
+- [Admin Portal](/admin): Attendance, student directory, fees, timetables, and marks management.
+- [Student Portal](/student): Student schedules, attendance, marks, fees, and study materials.

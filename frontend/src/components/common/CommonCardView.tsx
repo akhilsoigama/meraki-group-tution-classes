@@ -132,7 +132,7 @@ export default function CommonCardView<T>({
     return (
       <div className="w-full">
         {emptyContent || (
-          <div className="p-8 text-center text-xs text-meraki-muted">
+          <div className="p-8 text-center text-xs text-slate-600 dark:text-zinc-400">
             No records found.
           </div>
         )}

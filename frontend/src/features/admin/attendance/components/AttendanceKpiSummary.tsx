@@ -34,7 +34,7 @@ export const AttendanceKpiSummary: React.FC<AttendanceKpiSummaryProps> = ({
           <span className="text-2xl sm:text-3xl font-extrabold font-mono text-zinc-900 dark:text-white tracking-tight block">
             {stats.total}
           </span>
-          <span className="text-[11px] font-sans text-zinc-400 dark:text-zinc-500 block truncate mt-0.5">
+          <span className="text-[11px] font-sans text-zinc-600 dark:text-zinc-400 block truncate mt-0.5">
             Total Students
           </span>
         </div>

@@ -49,9 +49,9 @@ export const WorksheetsDataView: React.FC<WorksheetsDataViewProps> = ({
       <div className="w-14 h-14 rounded-2xl bg-meraki-teal/10 text-meraki-teal flex items-center justify-center mb-3">
         <NewFile size={28} fill="currentColor" />
       </div>
-      <h3 className="font-bold text-base text-meraki-deep-teal dark:text-white font-heading">
+      <h2 className="font-bold text-base text-meraki-deep-teal dark:text-white font-heading">
         {search ? "No Worksheets Found" : "No Worksheets Uploaded Yet"}
-      </h3>
+      </h2>
       <p className="text-xs text-meraki-muted dark:text-zinc-400 max-w-sm mt-1 mb-4 leading-relaxed">
         {search
           ? "No worksheets match your current filter or search criteria."

@@ -565,9 +565,9 @@ export default function FeesCollectionPage() {
         emptyContent={
           <div className="p-10 text-center space-y-2">
             <FileText className="w-10 h-10 text-meraki-muted mx-auto opacity-40" />
-            <h3 className="font-bold text-sm text-meraki-deep-teal dark:text-white font-heading">
+            <h2 className="font-bold text-sm text-meraki-deep-teal dark:text-white font-heading">
               No Fee Installments Found
-            </h3>
+            </h2>
             <p className="text-xs text-meraki-muted max-w-sm mx-auto">
               {fees.length === 0
                 ? "No fee installment records in database."

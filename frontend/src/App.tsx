@@ -10,8 +10,9 @@ import LoginPage from "./features/auth/LoginPage";
 
 const AppLayout = lazy(() => import("./components/layout/AppLayout"));
 
+import AdminDashboard from "./features/admin/dashboard/AdminDashboard";
+
 // Admin Feature Pages (Lazy Loaded for Fast Initial Bundle)
-const AdminDashboard = lazy(() => import("./features/admin/dashboard/AdminDashboard"));
 const StudentsDirectoryPage = lazy(() => import("./features/admin/students/StudentsDirectoryPage"));
 const AttendanceManagerPage = lazy(() => import("./features/admin/attendance/AttendanceManagerPage"));
 const TimetableGridPage = lazy(() => import("./features/admin/timetable/TimetableGridPage"));

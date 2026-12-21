@@ -6,6 +6,7 @@ export * from "./fees.types.js";
 export * from "./academic.types.js";
 export * from "./marksheets.types.js";
 export * from "./operations.types.js";
+export * from "./dashboard.types.js";
 /**
  * Format any date (ISO string, YYYY-MM-DD, or Date object) into Indian DD-MM-YYYY standard.
  * Example: "2026-11-28" -> "28-11-2026"

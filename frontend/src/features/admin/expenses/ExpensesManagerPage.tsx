@@ -232,9 +232,9 @@ export default function ExpensesManagerPage() {
               <p className="text-[11px] text-meraki-muted dark:text-zinc-400 font-bold uppercase tracking-wider font-heading">
                 Total Outflow (Kharch)
               </p>
-              <h3 className="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400 font-mono mt-1">
+              <h2 className="text-xl sm:text-2xl font-black text-rose-600 dark:text-rose-400 font-mono mt-1">
                 ₹{totalExpense.toLocaleString("en-IN")}
-              </h3>
+              </h2>
             </div>
             <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
               <TrendingDown className="w-5 h-5" />
@@ -248,9 +248,9 @@ export default function ExpensesManagerPage() {
               <p className="text-[11px] text-meraki-muted dark:text-zinc-400 font-bold uppercase tracking-wider font-heading">
                 Rent & Electricity
               </p>
-              <h3 className="text-xl sm:text-2xl font-black text-meraki-deep-teal dark:text-white font-mono mt-1">
+              <h2 className="text-xl sm:text-2xl font-black text-meraki-deep-teal dark:text-white font-mono mt-1">
                 ₹{rentAndPower.toLocaleString("en-IN")}
-              </h3>
+              </h2>
             </div>
             <div className="w-10 h-10 rounded-xl bg-meraki-teal/10 dark:bg-teal-950/50 text-meraki-teal dark:text-teal-300 flex items-center justify-center shrink-0">
               <Building2 className="w-5 h-5" />
@@ -264,9 +264,9 @@ export default function ExpensesManagerPage() {
               <p className="text-[11px] text-meraki-muted dark:text-zinc-400 font-bold uppercase tracking-wider font-heading">
                 Printing & Xerox
               </p>
-              <h3 className="text-xl sm:text-2xl font-black text-meraki-deep-teal dark:text-white font-mono mt-1">
+              <h2 className="text-xl sm:text-2xl font-black text-meraki-deep-teal dark:text-white font-mono mt-1">
                 ₹{printingXerox.toLocaleString("en-IN")}
-              </h3>
+              </h2>
             </div>
             <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
               <Printer className="w-5 h-5" />

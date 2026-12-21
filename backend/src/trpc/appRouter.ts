@@ -13,6 +13,7 @@ import { materialsRouter } from "../modules/materials/materials.router.js";
 import { revisionRouter } from "../modules/revision/revision.router.js";
 import { testPapersRouter } from "../modules/test-papers/test-papers.router.js";
 import { marksheetsRouter } from "../modules/marksheets/marksheets.router.js";
+import { dashboardRouter } from "../modules/dashboard/dashboard.router.js";
 
 export const appRouter = router({
   auth: authRouter,
@@ -29,6 +30,7 @@ export const appRouter = router({
   revision: revisionRouter,
   testPapers: testPapersRouter,
   marksheets: marksheetsRouter,
+  dashboard: dashboardRouter,
 });
 
 export type AppRouter = typeof appRouter;

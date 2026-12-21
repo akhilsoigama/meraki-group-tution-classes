@@ -6,6 +6,7 @@ export * from "./fees.types.js";
 export * from "./academic.types.js";
 export * from "./marksheets.types.js";
 export * from "./operations.types.js";
+export * from "./dashboard.types.js";
 
 // Common UI Contracts
 export type ViewMode = "card" | "table";

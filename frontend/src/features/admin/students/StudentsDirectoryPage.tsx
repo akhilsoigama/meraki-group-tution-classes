@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback } from "react";
+import React, { Suspense, lazy, useState, useEffect, useMemo, useCallback } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { Pagination } from "@heroui/react";
 import {
@@ -12,10 +12,15 @@ import { StudentItem } from "./students.types";
 import { StudentsFilterBar } from "./components/StudentsFilterBar";
 import { StudentsStandardTabs } from "./components/StudentsStandardTabs";
 import { StudentsDataView } from "./components/StudentsDataView";
-import { StudentFormModal } from "./components/StudentFormModal";
 import { PromoteStudentModal } from "./components/PromoteStudentModal";
 import { BulkPromoteModal } from "./components/BulkPromoteModal";
 import { ConfirmDeleteModal, SEOHead, CommonSearchModal } from "../../../components/common";
+
+const StudentFormModal = lazy(() =>
+  import("./components/StudentFormModal").then((m) => ({
+    default: m.StudentFormModal,
+  }))
+);
 
 export default function StudentsDirectoryPage() {
   const queryClient = useQueryClient();
@@ -40,10 +45,10 @@ export default function StudentsDirectoryPage() {
         className: item.batch?.includes("12th")
           ? "12th"
           : item.batch?.includes("11th")
-          ? "11th"
-          : item.batch?.includes("9th")
-          ? "9th"
-          : "10th",
+            ? "11th"
+            : item.batch?.includes("9th")
+              ? "9th"
+              : "10th",
         attendancePct: typeof item.attendancePct === "number" ? item.attendancePct : 100,
         feeStatus: "PAID",
         parentPhone: item.parentPhone || "",
@@ -242,7 +247,7 @@ export default function StudentsDirectoryPage() {
       {/* Pre-Results Toolbar: Live Count & Unified Segmented Switch */}
       <div className="flex items-center justify-between gap-3 pt-1 select-none">
         <div className="flex items-center gap-2 min-w-0">
-          <p className="text-xs font-heading font-medium text-zinc-500 dark:text-zinc-400 truncate">
+          <p className="text-xs font-heading font-medium text-zinc-600 dark:text-zinc-400 truncate">
             Showing{" "}
             <span className="font-mono font-bold text-zinc-800 dark:text-zinc-200">
               {filteredStudents.length}
@@ -259,11 +264,10 @@ export default function StudentsDirectoryPage() {
           <button
             type="button"
             onClick={() => setViewMode("card")}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-heading transition-all duration-200 cursor-pointer ${
-              viewMode === "card"
-                ? "bg-white dark:bg-zinc-900 text-meraki-teal dark:text-teal-400 font-bold shadow-xs scale-[1.02]"
-                : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white font-medium"
-            }`}
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-heading transition-all duration-200 cursor-pointer ${viewMode === "card"
+              ? "bg-white dark:bg-zinc-900 text-meraki-teal dark:text-teal-400 font-bold shadow-xs scale-[1.02]"
+              : "text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white font-medium"
+              }`}
             aria-label="Cards View"
             aria-pressed={viewMode === "card"}
           >
@@ -273,11 +277,10 @@ export default function StudentsDirectoryPage() {
           <button
             type="button"
             onClick={() => setViewMode("table")}
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-heading transition-all duration-200 cursor-pointer ${
-              viewMode === "table"
-                ? "bg-white dark:bg-zinc-900 text-meraki-teal dark:text-teal-400 font-bold shadow-xs scale-[1.02]"
-                : "text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-white font-medium"
-            }`}
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-lg text-xs font-heading transition-all duration-200 cursor-pointer ${viewMode === "table"
+              ? "bg-white dark:bg-zinc-900 text-meraki-teal dark:text-teal-400 font-bold shadow-xs scale-[1.02]"
+              : "text-zinc-700 hover:text-zinc-900 dark:text-zinc-300 dark:hover:text-white font-medium"
+              }`}
             aria-label="Table View"
             aria-pressed={viewMode === "table"}
           >
@@ -323,14 +326,18 @@ export default function StudentsDirectoryPage() {
         </div>
       )}
 
-      <StudentFormModal
-        isOpen={isFormOpen}
-        onClose={handleCloseForm}
-        studentId={activeStudent?.id}
-        initialData={activeStudent}
-        existingStudents={students}
-        onSuccess={handleFormSuccess}
-      />
+      {isFormOpen && (
+        <Suspense fallback={null}>
+          <StudentFormModal
+            isOpen={isFormOpen}
+            onClose={handleCloseForm}
+            studentId={activeStudent?.id}
+            initialData={activeStudent}
+            existingStudents={students}
+            onSuccess={handleFormSuccess}
+          />
+        </Suspense>
+      )}
 
       <PromoteStudentModal
         isOpen={Boolean(promotingStudent)}

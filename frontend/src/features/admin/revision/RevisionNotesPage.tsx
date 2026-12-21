@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { Suspense, lazy, useState, useMemo, useEffect } from "react";
 import { useDisclosure, Pagination } from "@heroui/react";
 import { toast } from "sonner";
 import {
@@ -8,10 +8,15 @@ import {
 import { RevisionNoteItem } from "@meraki/shared";
 import { useRevisionQuery, useDeleteRevisionMutation } from "./revision.queries";
 import {
-  UploadRevisionModal,
   RevisionFilterBar,
   RevisionDataView,
 } from "./components";
+
+const UploadRevisionModal = lazy(() =>
+  import("./components/UploadRevisionModal").then((m) => ({
+    default: m.UploadRevisionModal,
+  }))
+);
 
 export default function RevisionNotesPage() {
   const { data: dbItems = [], isLoading } = useRevisionQuery();
@@ -127,11 +132,15 @@ export default function RevisionNotesPage() {
         </div>
       )}
 
-      {/* 3. Upload Revision Material Modal (Powered by CommonModal) */}
-      <UploadRevisionModal
-        isOpen={isUploadOpen}
-        onClose={closeUpload}
-      />
+      {/* 3. Upload Revision Material Modal (Lazy-loaded on demand) */}
+      {isUploadOpen && (
+        <Suspense fallback={null}>
+          <UploadRevisionModal
+            isOpen={isUploadOpen}
+            onClose={closeUpload}
+          />
+        </Suspense>
+      )}
 
       {/* 4. Delete Confirmation Modal */}
       <ConfirmDeleteModal

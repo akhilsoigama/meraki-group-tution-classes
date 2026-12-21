@@ -136,19 +136,17 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
           <button
             type="button"
             onClick={() => setSelectedMonth("ALL")}
-            className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-              selectedMonth === "ALL"
-                ? "bg-meraki-teal text-white shadow-xs font-bold font-heading"
-                : "bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-300"
-            }`}
+            className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${selectedMonth === "ALL"
+              ? "bg-meraki-teal text-white shadow-xs font-bold font-heading"
+              : "bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-300"
+              }`}
           >
             All Months
             <span
-              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                selectedMonth === "ALL"
-                  ? "bg-white/20 text-white"
-                  : "bg-slate-200 dark:bg-zinc-700 text-meraki-muted dark:text-zinc-400"
-              }`}
+              className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${selectedMonth === "ALL"
+                ? "bg-white/20 text-white"
+                : "bg-slate-200 dark:bg-zinc-700 text-meraki-muted dark:text-zinc-400"
+                }`}
             >
               {tests.length}
             </span>
@@ -160,19 +158,17 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
                 key={ym}
                 type="button"
                 onClick={() => setSelectedMonth(ym)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                  selectedMonth === ym
-                    ? "bg-meraki-teal text-white shadow-xs font-bold font-heading"
-                    : "bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-300"
-                }`}
+                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${selectedMonth === ym
+                  ? "bg-meraki-teal text-white shadow-xs font-bold font-heading"
+                  : "bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-300"
+                  }`}
               >
                 {formatMonthName(ym)}
                 <span
-                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                    selectedMonth === ym
-                      ? "bg-white/20 text-white"
-                      : "bg-slate-200 dark:bg-zinc-700 text-meraki-muted dark:text-zinc-400"
-                  }`}
+                  className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${selectedMonth === ym
+                    ? "bg-white/20 text-white"
+                    : "bg-slate-200 dark:bg-zinc-700 text-meraki-muted dark:text-zinc-400"
+                    }`}
                 >
                   {count}
                 </span>
@@ -191,11 +187,10 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
               key={sub}
               type="button"
               onClick={() => setSelectedSubject(sub)}
-              className={`px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${
-                selectedSubject === sub
-                  ? "bg-meraki-lavender text-white shadow-xs font-bold font-heading"
-                  : "bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-300"
-              }`}
+              className={`px-3 py-1 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${selectedSubject === sub
+                ? "bg-meraki-lavender text-white shadow-xs font-bold font-heading"
+                : "bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 text-meraki-deep-teal dark:text-zinc-300"
+                }`}
             >
               {sub === "ALL" ? "All Subjects" : sub}
             </button>
@@ -218,11 +213,12 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
             value={selectedBatch}
             onValueChange={setSelectedBatch}
             options={[
-              { value: "all", label: "All Batches" },
+              { value: "all", label: "All Batch" },
               { value: "Batch A", label: "Batch A (MWF)" },
               { value: "Batch B", label: "Batch B (TTS)" },
-            ]}
-          />
+            ]}>
+
+          </CommonSelect>
         </div>
       </div>
 
@@ -360,9 +356,9 @@ export const TestCardsCatalog: React.FC<TestCardsCatalogProps> = ({
       ) : (
         <Card className="p-12 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 shadow-xs">
           <Activity fill="currentColor" className="w-10 h-10 text-meraki-muted/50 mx-auto mb-3" />
-          <h3 className="font-bold text-sm text-meraki-deep-teal dark:text-white font-heading">
+          <h2 className="font-bold text-sm text-meraki-deep-teal dark:text-white font-heading">
             No {testType === "CT" ? "Daily Tests" : "General Tests"} found for this filter
-          </h3>
+          </h2>
           <p className="text-xs text-meraki-muted dark:text-zinc-400 mt-1 max-w-sm mx-auto">
             No tests match the selected month, subject, or search term.
           </p>

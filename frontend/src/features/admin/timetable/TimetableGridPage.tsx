@@ -221,7 +221,7 @@ export default function TimetableGridPage() {
             size="sm"
             variant="flat"
             startContent={<SendFilledIcon width={13} height={13} />}
-            className="flex-1 sm:flex-none rounded-xl font-bold text-xs bg-meraki-teal/15 text-meraki-teal hover:bg-meraki-teal/25 font-heading"
+            className="flex-1 sm:flex-none rounded-xl font-bold text-xs bg-meraki-teal/15 dark:bg-teal-950/70 !text-meraki-deep-teal dark:!text-teal-200 hover:bg-meraki-teal/25 font-heading"
             onPress={() => handleSendNotification("Batch A")}
           >
             Alert Batch A
@@ -230,7 +230,7 @@ export default function TimetableGridPage() {
             size="sm"
             variant="flat"
             startContent={<SendFilledIcon width={13} height={13} />}
-            className="flex-1 sm:flex-none rounded-xl font-bold text-xs bg-meraki-soft-lavender text-meraki-lavender hover:bg-purple-200/50 dark:hover:bg-purple-900/40 font-heading"
+            className="flex-1 sm:flex-none rounded-xl font-bold text-xs bg-meraki-soft-lavender dark:bg-purple-950/70 !text-purple-900 dark:!text-purple-200 hover:bg-purple-200/50 dark:hover:bg-purple-900/40 font-heading"
             onPress={() => handleSendNotification("Batch B")}
           >
             Alert Batch B
@@ -264,14 +264,14 @@ export default function TimetableGridPage() {
                     <ClockCircleLinearIcon width={16} height={16} />
                   </div>
                   <div>
-                    <h3
+                    <h2
                       className={`text-xs font-black tracking-wider uppercase font-heading ${
-                        isSlot1 ? "text-meraki-deep-teal dark:text-white" : "text-meraki-lavender dark:text-purple-300"
+                        isSlot1 ? "text-meraki-deep-teal dark:text-white" : "text-purple-800 dark:text-purple-300"
                       }`}
                     >
                       {slot.slotLabel}
-                    </h3>
-                    <span className="text-xs text-meraki-muted font-mono">{slot.time}</span>
+                    </h2>
+                    <span className="text-xs text-slate-700 dark:text-zinc-300 font-mono">{slot.time}</span>
                   </div>
                 </div>
 
@@ -280,8 +280,8 @@ export default function TimetableGridPage() {
                   variant="flat"
                   className={`${
                     isSlot1
-                      ? "bg-meraki-teal/15 text-meraki-teal"
-                      : "bg-meraki-lavender/15 text-meraki-lavender"
+                      ? "bg-meraki-teal/15 !text-meraki-deep-teal dark:!text-teal-200"
+                      : "bg-meraki-lavender/15 !text-purple-900 dark:!text-purple-200"
                   } text-[11px] font-bold border-none`}
                 >
                   {selectedDayCycle}
@@ -303,7 +303,7 @@ export default function TimetableGridPage() {
                           <span className="text-xs font-black text-meraki-deep-teal dark:text-white uppercase tracking-wider font-heading">
                             Class {className}
                           </span>
-                          <span className="text-[10px] text-meraki-muted font-semibold">2 Batches</span>
+                          <span className="text-[10px] text-slate-600 dark:text-zinc-400 font-semibold">2 Batches</span>
                         </div>
 
                         {/* Batch A Cell (Click to Edit) */}
@@ -312,7 +312,7 @@ export default function TimetableGridPage() {
                           className="w-full text-left p-2.5 rounded-xl bg-white dark:bg-zinc-900 border-none shadow-2xs hover:ring-2 hover:ring-meraki-teal/20 transition-all group flex items-start justify-between gap-2 min-h-[44px]"
                         >
                           <div className="min-w-0">
-                            <Chip size="sm" variant="flat" color="primary" className="text-[9px] font-bold h-5 mb-1 bg-meraki-teal/15 text-meraki-teal border-none">
+                            <Chip size="sm" variant="flat" className="text-[9px] font-bold h-5 mb-1 bg-meraki-teal/15 dark:bg-teal-950/70 !text-meraki-deep-teal dark:!text-teal-200 border-none">
                               Batch A
                             </Chip>
                             <p className="text-xs font-bold text-meraki-deep-teal dark:text-white truncate">
@@ -328,7 +328,7 @@ export default function TimetableGridPage() {
                           className="w-full text-left p-2.5 rounded-xl bg-white dark:bg-zinc-900 border-none shadow-2xs hover:ring-2 hover:ring-meraki-lavender/20 transition-all group flex items-start justify-between gap-2 min-h-[44px]"
                         >
                           <div className="min-w-0">
-                            <Chip size="sm" variant="flat" color="secondary" className="text-[9px] font-bold h-5 mb-1 bg-meraki-soft-lavender text-meraki-lavender border-none">
+                            <Chip size="sm" variant="flat" className="text-[9px] font-bold h-5 mb-1 bg-meraki-soft-lavender dark:bg-purple-950/70 !text-purple-900 dark:!text-purple-200 border-none">
                               Batch B
                             </Chip>
                             <p className="text-xs font-bold text-meraki-deep-teal dark:text-white truncate">

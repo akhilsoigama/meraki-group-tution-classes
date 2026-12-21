@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from "react";
+import React, { Suspense, lazy, useState, useMemo, useRef } from "react";
 import {
   Modal,
   ModalContent,
@@ -31,9 +31,19 @@ import {
   CommonInput,
   CommonButton,
   PrimaryActionButton,
-  CommonFileDropzone,
-  DocumentPreviewModal,
 } from "../../../components/common";
+
+const CommonFileDropzone = lazy(() =>
+  import("../../../components/common/CommonFileDropzone").then((m) => ({
+    default: m.CommonFileDropzone,
+  }))
+);
+
+const DocumentPreviewModal = lazy(() =>
+  import("../../../components/common/DocumentPreviewModal").then((m) => ({
+    default: m.DocumentPreviewModal,
+  }))
+);
 import { useStudentsQuery } from "../students/students.queries";
 import {
   useMarksheetsQuery,
@@ -476,9 +486,9 @@ export default function StudentMarksheetPage() {
       {!isLoadingMarksheets && !isLoadingStudents && groupedStudents.length === 0 && (
         <div className="p-12 text-center bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-zinc-800 rounded-2xl shadow-2xs space-y-3">
           <Camera className="w-12 h-12 text-meraki-muted mx-auto opacity-30" />
-          <h3 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
+          <h2 className="text-sm font-bold text-meraki-deep-teal dark:text-white font-heading">
             No Students or Marksheets Found
-          </h3>
+          </h2>
           <p className="text-xs text-meraki-muted dark:text-zinc-400 max-w-sm mx-auto">
             {selectedStandard !== "ALL"
               ? `No enrolled students or marksheets found for Class ${selectedStandard}.`
@@ -509,12 +519,12 @@ export default function StudentMarksheetPage() {
                       {(group.student.name || "S").slice(0, 2).toUpperCase()}
                     </div>
                     <div className="min-w-0">
-                      <h3
+                      <h2
                         className="font-bold text-xs sm:text-sm text-meraki-deep-teal dark:text-white font-heading group-hover:text-meraki-teal transition-colors truncate"
                         title={group.student.name}
                       >
                         {group.student.name}
-                      </h3>
+                      </h2>
                       {group.student.rollNo && (
                         <p className="text-[11px] text-meraki-muted dark:text-zinc-400 font-mono truncate">
                           Roll {group.student.rollNo}
@@ -840,20 +850,22 @@ export default function StudentMarksheetPage() {
               />
             </div>
 
-            {/* Document Photo / File Attachment using CommonFileDropzone */}
-            <CommonFileDropzone
-              label="Marksheet Photo or Document File"
-              required
-              value={selectedDropFile}
-              currentFileUrl={formFileUrl}
-              onFileChange={handleDropzoneChange}
-              helperText="JPG, PNG, WEBP, or PDF up to 25MB"
-              maxSize={25 * 1024 * 1024}
-              accept={{
-                "image/*": [".jpg", ".jpeg", ".png", ".webp"],
-                "application/pdf": [".pdf"],
-              }}
-            />
+            {/* Document Photo / File Attachment using lazy-loaded CommonFileDropzone */}
+            <Suspense fallback={<Skeleton className="h-32 w-full rounded-2xl" />}>
+              <CommonFileDropzone
+                label="Marksheet Photo or Document File"
+                required
+                value={selectedDropFile}
+                currentFileUrl={formFileUrl}
+                onFileChange={handleDropzoneChange}
+                helperText="JPG, PNG, WEBP, or PDF up to 25MB"
+                maxSize={25 * 1024 * 1024}
+                accept={{
+                  "image/*": [".jpg", ".jpeg", ".png", ".webp"],
+                  "application/pdf": [".pdf"],
+                }}
+              />
+            </Suspense>
           </ModalBody>
 
           <ModalFooter>
@@ -872,9 +884,10 @@ export default function StudentMarksheetPage() {
         </ModalContent>
       </Modal>
 
-      {/* 7. Unified Marksheet PDF & Image Preview Modal */}
+      {/* 7. Unified Marksheet PDF & Image Preview Modal (Lazy-loaded on demand) */}
       {activePreview && (
-        <DocumentPreviewModal
+        <Suspense fallback={null}>
+          <DocumentPreviewModal
           isOpen={Boolean(activePreview)}
           onClose={() => setActivePreview(null)}
           title={activePreview.title}
@@ -941,7 +954,8 @@ export default function StudentMarksheetPage() {
               </Chip>
             </div>
           }
-        />
+          />
+        </Suspense>
       )}
       {/* 7. HeroUI Delete Confirmation Modal */}
       <Modal

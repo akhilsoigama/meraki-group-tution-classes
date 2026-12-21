@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from "react";
+import React, { Suspense, lazy, useState, useEffect, useMemo } from "react";
 import { Button, useDisclosure } from "@heroui/react";
 import { ArrowLeftIcon, EditIcon, CheckIcon, SearchIcon } from "@heroui/shared-icons";
 import { toast } from "sonner";
@@ -6,14 +6,24 @@ import { api } from "../../../lib/api";
 import { useRecordTestMarksMutation } from "./marks.queries";
 import { CommonInput } from "../../../components/common";
 import { TestItem, StudentScoreRow, formatDateDMY } from "./marks.types";
-import {
-  TestCardsCatalog,
-  TestKpiSummaryBar,
-  MarksheetTable,
-  MarksheetCardList,
-  CreateTestModal,
-  EditTestModal,
-} from "./components";
+import { TestCardsCatalog } from "./components/TestCardsCatalog";
+
+const TestKpiSummaryBar = lazy(() =>
+  import("./components/TestKpiSummaryBar").then((m) => ({ default: m.TestKpiSummaryBar }))
+);
+
+const MarksheetTable = lazy(() =>
+  import("./components/MarksheetTable").then((m) => ({ default: m.MarksheetTable }))
+);
+const MarksheetCardList = lazy(() =>
+  import("./components/MarksheetCardList").then((m) => ({ default: m.MarksheetCardList }))
+);
+const CreateTestModal = lazy(() =>
+  import("./components/CreateTestModal").then((m) => ({ default: m.CreateTestModal }))
+);
+const EditTestModal = lazy(() =>
+  import("./components/EditTestModal").then((m) => ({ default: m.EditTestModal }))
+);
 
 export default function GrandTestMarksPage() {
   const [tests, setTests] = useState<TestItem[]>([]);
@@ -325,7 +335,9 @@ export default function GrandTestMarksPage() {
 
           {/* Test KPI Cards */}
           {currentTest && (
-            <TestKpiSummaryBar test={currentTest} studentsList={studentsList} />
+            <Suspense fallback={null}>
+              <TestKpiSummaryBar test={currentTest} studentsList={studentsList} />
+            </Suspense>
           )}
 
           {/* Student Search within Test */}
@@ -338,27 +350,28 @@ export default function GrandTestMarksPage() {
             />
           </div>
 
-          {/* Desktop Spreadsheet Table */}
-          <MarksheetTable
-            students={filteredStudents}
-            totalMaxMarks={totalMaxMarks}
-            loading={loadingStudents}
-            rankMap={rankMap}
-            searchQuery={studentSearchQuery}
-            onToggleAbsent={handleToggleAbsent}
-            onUpdateRow={handleUpdateRow}
-          />
+          {/* Desktop Spreadsheet Table & Mobile Card List (Lazy-loaded on demand) */}
+          <Suspense fallback={null}>
+            <MarksheetTable
+              students={filteredStudents}
+              totalMaxMarks={totalMaxMarks}
+              loading={loadingStudents}
+              rankMap={rankMap}
+              searchQuery={studentSearchQuery}
+              onToggleAbsent={handleToggleAbsent}
+              onUpdateRow={handleUpdateRow}
+            />
 
-          {/* Mobile Touch Card List */}
-          <MarksheetCardList
-            students={filteredStudents}
-            totalMaxMarks={totalMaxMarks}
-            loading={loadingStudents}
-            rankMap={rankMap}
-            searchQuery={studentSearchQuery}
-            onToggleAbsent={handleToggleAbsent}
-            onUpdateRow={handleUpdateRow}
-          />
+            <MarksheetCardList
+              students={filteredStudents}
+              totalMaxMarks={totalMaxMarks}
+              loading={loadingStudents}
+              rankMap={rankMap}
+              searchQuery={studentSearchQuery}
+              onToggleAbsent={handleToggleAbsent}
+              onUpdateRow={handleUpdateRow}
+            />
+          </Suspense>
 
           {/* Mobile Sticky Floating Save Bar */}
           {currentTest && studentsList.length > 0 && (
@@ -384,28 +397,36 @@ export default function GrandTestMarksPage() {
       )}
 
       {/* 5. Create General Test Modal */}
-      <CreateTestModal
-        isOpen={isCreateOpen}
-        onOpenChange={onCreateOpenChange}
-        testType="GT"
-        defaultTotalMarks="80"
-        onSuccess={(newId) => fetchGeneralTests(newId)}
-      />
+      {isCreateOpen && (
+        <Suspense fallback={null}>
+          <CreateTestModal
+            isOpen={isCreateOpen}
+            onOpenChange={onCreateOpenChange}
+            testType="GT"
+            defaultTotalMarks="80"
+            onSuccess={(newId) => fetchGeneralTests(newId)}
+          />
+        </Suspense>
+      )}
 
       {/* 6. Edit General Test Modal */}
-      <EditTestModal
-        isOpen={isEditOpen}
-        onOpenChange={onEditOpenChange}
-        test={editingTest}
-        onSuccess={() => fetchGeneralTests(editingTest?.id)}
-        onDeleteSuccess={() => {
-          if (selectedTestId === editingTest?.id) {
-            setSelectedTestId(null);
-            setViewMode("grid");
-          }
-          fetchGeneralTests();
-        }}
-      />
+      {isEditOpen && (
+        <Suspense fallback={null}>
+          <EditTestModal
+            isOpen={isEditOpen}
+            onOpenChange={onEditOpenChange}
+            test={editingTest}
+            onSuccess={() => fetchGeneralTests(editingTest?.id)}
+            onDeleteSuccess={() => {
+              if (selectedTestId === editingTest?.id) {
+                setSelectedTestId(null);
+                setViewMode("grid");
+              }
+              fetchGeneralTests();
+            }}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

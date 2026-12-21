@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from "react";
+import React, { Suspense, lazy, useState, useMemo, useEffect } from "react";
 import { useDisclosure, Pagination } from "@heroui/react";
 import { toast } from "sonner";
 import {
@@ -8,10 +8,15 @@ import {
 import { TestPaperItem } from "@meraki/shared";
 import { useTestPapersQuery, useDeleteTestPaperMutation } from "./test-papers.queries";
 import {
-  UploadTestPaperModal,
   TestPapersFilterBar,
   TestPapersDataView,
 } from "./components";
+
+const UploadTestPaperModal = lazy(() =>
+  import("./components/UploadTestPaperModal").then((m) => ({
+    default: m.UploadTestPaperModal,
+  }))
+);
 
 export default function TestPapersPage() {
   const { data: dbPapers = [], isLoading } = useTestPapersQuery();
@@ -127,11 +132,15 @@ export default function TestPapersPage() {
         </div>
       )}
 
-      {/* 3. Upload Question Paper Modal (Powered by CommonModal) */}
-      <UploadTestPaperModal
-        isOpen={isUploadOpen}
-        onClose={closeUpload}
-      />
+      {/* 3. Upload Question Paper Modal (Lazy-loaded on demand) */}
+      {isUploadOpen && (
+        <Suspense fallback={null}>
+          <UploadTestPaperModal
+            isOpen={isUploadOpen}
+            onClose={closeUpload}
+          />
+        </Suspense>
+      )}
 
       {/* 4. Delete Confirmation Modal */}
       <ConfirmDeleteModal

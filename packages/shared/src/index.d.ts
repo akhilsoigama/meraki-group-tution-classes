@@ -5,6 +5,7 @@ export * from "./fees.types.js";
 export * from "./academic.types.js";
 export * from "./marksheets.types.js";
 export * from "./operations.types.js";
+export * from "./dashboard.types.js";
 export type ViewMode = "card" | "table";
 export interface FilterOption {
     key: string;
